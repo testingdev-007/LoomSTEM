@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoomSTEM — one language, four worlds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14162B; --ink-2:#1B1E3A; --ink-3:#262A52; --ink-4:#333870;
+  --gold:#E8B34D; --gold-dim:#9c7a3c; --teal:#4FD1C5; --rose:#D9667A;
+  --paper:#F2EFE6; --paper-dim:#B9B6C9;
+  --loop:#9C8CF2; --action:#6FB1E8; --define:#E8834D;
+  --radius:14px;
+  --display:'Fraunces', Georgia, serif;
+  --ui:'Work Sans', system-ui, sans-serif;
+  --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{margin:0; background:var(--ink); color:var(--paper); font-family:var(--ui);}
+button{font-family:var(--ui); cursor:pointer;}
+::selection{background:var(--gold); color:var(--ink);}
+
+/* ---------- shell ---------- */
+#app{display:flex; flex-direction:column; min-height:100vh;}
+
+.topbar{display:flex; align-items:center; gap:16px; padding:14px 20px; background:var(--ink-2); border-bottom:1px solid var(--ink-4); flex-wrap:wrap; row-gap:10px;}
+.brand{display:flex; align-items:center; gap:9px;}
+.brand svg{width:26px; height:26px;}
+.brand span{font-family:var(--display); font-weight:600; font-size:20px;}
+.tagline{color:var(--paper-dim); font-size:13px; margin-left:2px;}
+
+.worldNav{display:flex; gap:4px; background:var(--ink-3); border-radius:999px; padding:4px; margin-left:auto;}
+.worldNav button{border:none; background:transparent; color:var(--paper-dim); padding:8px 16px; border-radius:999px; font-size:13.5px; font-weight:600; display:flex; align-items:center; gap:7px; transition:background .15s,color .15s;}
+.worldNav button.active{background:var(--gold); color:var(--ink);}
+.worldNav button:not(.active):hover{color:var(--paper); background:var(--ink-4);}
+
+.docsNav{display:flex; gap:14px; margin-left:14px;}
+.docsNav a{color:var(--paper-dim); font-size:12.5px; text-decoration:none; font-weight:600;}
+.docsNav a:hover{color:var(--teal);}
+@media (max-width:720px){.docsNav{width:100%; order:3; margin-left:0;}}
+
+.firstBanner{background:var(--ink-2); border-bottom:1px solid var(--gold);}
+.firstBanner.hidden{display:none;}
+.firstBannerInner{
+  max-width:1200px; margin:0 auto; padding:12px 20px; display:flex; align-items:center;
+  justify-content:space-between; gap:16px; flex-wrap:wrap;
+}
+.fb-text{font-size:13px; color:var(--paper-dim); flex:1; min-width:240px; line-height:1.6;}
+.fb-text strong{color:var(--paper);}
+.fb-actions{display:flex; gap:8px; flex-shrink:0;}
+.fb-actions .runBtn{text-decoration:none; display:inline-flex; align-items:center;}
+
+main{flex:1; padding:24px; max-width:1200px; margin:0 auto; width:100%;}
+
+.world-head{margin-bottom:18px;}
+.world-head h1{font-family:var(--display); font-weight:600; font-size:26px; margin:0 0 4px; display:flex; align-items:center; gap:10px;}
+.world-head p{color:var(--paper-dim); font-size:14px; margin:0; max-width:60ch; line-height:1.6;}
+.stemTags{display:flex; gap:6px; margin-top:10px; flex-wrap:wrap;}
+.stemTags span{font-size:11px; font-weight:700; letter-spacing:0.03em; color:var(--ink); background:var(--paper-dim); padding:3px 9px; border-radius:999px;}
+.stemTags span.on{background:var(--gold);}
+
+/* concept legend — the through-line across all three worlds */
+.legend{display:flex; gap:14px; flex-wrap:wrap; margin:16px 0 20px; padding:12px 16px; background:var(--ink-2); border:1px solid var(--ink-4); border-radius:12px;}
+.legend .item{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--paper-dim);}
+.legend .dot{width:10px; height:10px; border-radius:50%; flex-shrink:0;}
+
+.workarea{display:grid; grid-template-columns:220px 1fr; gap:18px;}
+@media (max-width:820px){.workarea{grid-template-columns:1fr;}}
+
+.palette{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:var(--radius); padding:14px; align-self:start;}
+.palette h3{font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:var(--paper-dim); margin:0 0 10px;}
+.palette-item{
+  border-radius:8px; padding:9px 11px; margin-bottom:8px; font-size:13px; font-weight:600;
+  color:var(--ink); cursor:grab; user-select:none; box-shadow:0 2px 0 rgba(0,0,0,0.15);
+}
+.palette-item:active{cursor:grabbing;}
+.palette-hint{font-size:11.5px; color:var(--paper-dim); margin-top:4px; line-height:1.5;}
+
+.stage{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:var(--radius); padding:16px; min-height:420px; display:flex; flex-direction:column;}
+.stage-toolbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.stage-toolbar .label{font-size:12px; color:var(--paper-dim); text-transform:uppercase; letter-spacing:0.06em;}
+.viewToggle{display:flex; gap:3px; background:var(--ink-3); border-radius:999px; padding:3px;}
+.viewToggle button{border:none; background:transparent; color:var(--paper-dim); padding:6px 14px; border-radius:999px; font-size:12.5px; font-weight:600;}
+.viewToggle button.active{background:var(--teal); color:var(--ink);}
+
+.dropzone{flex:1; border:1.5px dashed var(--ink-4); border-radius:10px; padding:16px 16px 16px 30px; position:relative; min-height:320px;}
+.dropzone.dragover{border-color:var(--gold);}
+.dropzone.hidden{display:none;}
+
+.thread{position:absolute; left:16px; top:16px; bottom:16px; width:2px; background:var(--ink-4);}
+
+.blockRow{position:relative; display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+.blockRow .stitch{position:absolute; left:-14px; width:10px; height:2px; background:var(--ink-4); top:50%;}
+.block{
+  border-radius:8px; padding:9px 12px; font-size:13px; font-weight:600; color:var(--ink);
+  display:flex; align-items:center; gap:8px; flex:1; box-shadow:0 2px 0 rgba(0,0,0,0.15);
+}
+.block input{width:44px; border:none; border-radius:5px; padding:2px 5px; font-family:var(--mono); font-size:12.5px; font-weight:700; color:var(--ink); background:rgba(255,255,255,0.45);}
+.removeBtn{border:none; background:transparent; color:var(--paper-dim); font-size:15px; line-height:1; padding:4px 6px; border-radius:6px; flex-shrink:0;}
+.removeBtn:hover{color:var(--rose); background:var(--ink-3);}
+
+.codeview{flex:1; min-height:320px;}
+.codeview.hidden{display:none;}
+.codeview pre{margin:0; height:100%; overflow:auto; font-family:var(--mono); font-size:13px; line-height:1.9; padding:14px 16px;}
+.codeline{display:flex; gap:10px;}
+.codeline .cdot{width:8px; height:8px; border-radius:50%; margin-top:8px; flex-shrink:0;}
+.codeline .ctext{white-space:pre;}
+
+footer{text-align:center; color:var(--paper-dim); font-size:12px; padding:18px 20px 26px; line-height:1.7;}
+footer a{color:var(--teal); text-decoration:none;}
+
+/* ---------- Lab world: live simulation ---------- */
+.labPanel{border-top:1px solid var(--ink-4); margin-top:14px; padding-top:14px;}
+.labPanel.hidden{display:none;}
+.labRow{display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;}
+.labTrack{
+  position:relative; width:120px; height:260px; background:var(--ink-3);
+  border:1px solid var(--ink-4); border-radius:10px; overflow:hidden; flex-shrink:0;
+}
+.labGround{position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--gold);}
+.labBall{
+  position:absolute; left:50%; width:20px; height:20px; margin-left:-10px;
+  border-radius:50%; background:var(--teal); top:4px; transition:top 90ms linear;
+}
+.labInfo{flex:1; min-width:180px;}
+.labReadout{display:grid; grid-template-columns:auto auto; gap:4px 14px; font-family:var(--mono); font-size:12.5px; color:var(--paper-dim); margin-bottom:12px;}
+.labReadout b{color:var(--paper); font-weight:600;}
+.labMsg{min-height:20px; font-size:13px; color:var(--gold); font-weight:600; margin-bottom:12px;}
+.labRunBtn{background:var(--teal); color:var(--ink); border:none; border-radius:9px; padding:9px 18px; font-size:13.5px; font-weight:700; font-family:var(--ui); cursor:pointer;}
+.labRunBtn:disabled{opacity:0.5; cursor:default;}
+.labNote{font-size:11.5px; color:var(--paper-dim); margin-top:10px; line-height:1.6; max-width:44ch;}
+.hidden{display:none;}
+
+.coasterBox{position:relative; width:380px; height:200px; background:#0e0f22; border:1px solid var(--ink-4); border-radius:10px; flex-shrink:0; overflow:hidden;}
+.riderFace{
+  position:absolute; left:8px; bottom:8px; width:44px; height:44px; border-radius:50%;
+  background:var(--ink-2); border:2px solid var(--ink-4); display:flex; align-items:center; justify-content:center;
+  font-size:24px; transition:background .2s, border-color .2s;
+}
+
+.chemBox{width:260px; flex-shrink:0;}
+.chemBox canvas{background:#0e0f22; border:1px solid var(--ink-4); border-radius:10px; display:block;}
+.chemScale{margin-top:10px; position:relative; height:14px;}
+.chemScaleBar{height:8px; border-radius:999px; background:linear-gradient(90deg, #E0524A, #4FD1C5, #8C6FE0); margin-top:2px;}
+.chemScaleMarker{position:absolute; top:-4px; width:2px; height:16px; background:var(--paper); transition:left .3s;}
+
+/* ---------- Art world: editable code + live canvas ---------- */
+.codeEditor{flex:1; min-height:320px; display:flex; flex-direction:column;}
+.codeEditor.hidden{display:none;}
+.codeEditor textarea{
+  flex:1; min-height:260px; background:var(--ink); border:1px solid var(--ink-4); border-radius:10px;
+  color:var(--paper); font-family:var(--mono); font-size:13px; line-height:1.7; padding:14px 16px; resize:vertical;
+}
+.codeEditorBtns{display:flex; gap:8px; margin-top:10px;}
+.runBtn{background:var(--teal); color:var(--ink); border:none; border-radius:9px; padding:8px 16px; font-size:13px; font-weight:700; font-family:var(--ui); cursor:pointer;}
+.runBtn.ghost{background:transparent; border:1px solid var(--ink-4); color:var(--paper);}
+.runBtn:disabled{opacity:0.5; cursor:default;}
+
+.artPanel{border-top:1px solid var(--ink-4); margin-top:14px; padding-top:14px;}
+.artPanel.hidden{display:none;}
+.artRow{display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;}
+.artCanvasBox{width:260px; height:260px; background:#0e0f22; border:1px solid var(--ink-4); border-radius:10px; flex-shrink:0; overflow:hidden;}
+.artControls{flex:1; min-width:200px;}
+.artControls select{
+  background:var(--ink-3); color:var(--paper); border:1px solid var(--ink-4); border-radius:8px;
+  padding:7px 10px; font-family:var(--ui); font-size:13px; margin-bottom:10px; width:100%;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <a class="brand" href="index.html" style="text-decoration:none; color:inherit;">
+      <svg viewBox="0 0 26 26" fill="none">
+        <path d="M2 6C8 6 8 20 13 20C18 20 18 6 24 6" stroke="#E8B34D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M2 13C8 13 8 13 13 13C18 13 18 13 24 13" stroke="#4FD1C5" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+      <span>LoomSTEM</span>
+    </a>
+    <div class="tagline">Same six ideas — science, technology, engineering, maths.</div>
+    <div class="worldNav" id="worldNav"></div>
+    <div class="docsNav">
+      <a href="quickstart.html">Quick start</a>
+      <a href="how-to.html">How-to guide</a>
+      <a href="intro-module.html">Intro session</a>
+      <a href="loom.html">↗ Loom (write real stories)</a>
+    </div>
+  </div>
+
+  <div class="firstBanner hidden" id="firstBanner">
+    <div class="firstBannerInner">
+      <div class="fb-text"><strong>New here?</strong> Drag a block (or type in Code mode), press ▶ Run, and watch it actually happen — that's the whole idea. Art, Lab, and functions genuinely run; Story and Game are still previews for now.</div>
+      <div class="fb-actions">
+        <a href="quickstart.html" class="runBtn">60-second quick start →</a>
+        <button class="runBtn ghost" id="fbDismiss">Got it, let me explore</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="world-head">
+      <h1 id="worldTitle"></h1>
+      <p id="worldDesc"></p>
+      <div class="stemTags" id="stemTags"></div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+
+    <div class="workarea">
+      <div class="palette">
+        <h3>Drag a block in</h3>
+        <div id="paletteItems"></div>
+        <div class="palette-hint">New blocks land at the end of the sequence — try one, then check what it does to the code.</div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-toolbar">
+          <span class="label" id="stageLabel">Workspace</span>
+          <div class="viewToggle">
+            <button id="btnBlocks" class="active">Blocks</button>
+            <button id="btnCode">Code</button>
+          </div>
+        </div>
+        <div class="dropzone" id="dropzone">
+          <div class="thread"></div>
+          <div id="blockList"></div>
+        </div>
+        <div class="codeview hidden" id="codeview">
+          <pre id="codeLines"></pre>
+        </div>
+
+        <div class="codeEditor hidden" id="artCodeEditor">
+          <textarea id="artCode" spellcheck="false"></textarea>
+          <div class="codeEditorBtns">
+            <button class="runBtn" id="artRunBtn">▶ Run</button>
+            <button class="runBtn ghost" id="artRebuildBtn">↻ Rebuild blocks from this code</button>
+          </div>
+        </div>
+
+        <div class="artPanel hidden" id="artPanel">
+          <div class="artRow">
+            <div class="artCanvasBox"><canvas id="artCanvas" width="260" height="260"></canvas></div>
+            <div class="artControls">
+              <label style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--paper-dim);">Try an example</label>
+              <select id="artExamples">
+                <option value="polygon">Regular polygon (sides + colour rule)</option>
+                <option value="square">Square</option>
+                <option value="triangle">Triangle</option>
+                <option value="star">Five-pointed star</option>
+                <option value="spiral">Growing spiral</option>
+                <option value="function">Reusable shape (a real function)</option>
+              </select>
+              <button class="runBtn" id="artRunBtn2">▶ Run drawing</button>
+              <div class="labNote">Predict the shape from the angles before you press Run — that's the actual lesson. Works from either Blocks or the Code editor above.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="labPanel hidden" id="labPanel">
+          <label style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--paper-dim);">Experiment</label>
+          <select id="labExperiment" style="background:var(--ink-3); color:var(--paper); border:1px solid var(--ink-4); border-radius:8px; padding:7px 10px; font-family:var(--ui); font-size:13px; margin:6px 0 12px; width:220px;">
+            <option value="fall">Falling object</option>
+            <option value="coaster">Rollercoaster</option>
+            <option value="chemistry">Chemistry: states &amp; pH</option>
+          </select>
+
+          <div class="labRow" id="labFallView">
+            <div class="labTrack"><div class="labGround"></div><div class="labBall" id="labBall"></div></div>
+            <div class="labInfo">
+              <div class="labReadout" id="labReadout"></div>
+              <div class="labMsg" id="labMsg"></div>
+              <button class="labRunBtn" id="labRunBtn">▶ Run experiment</button>
+              <div class="labNote">This is the one world where the code actually runs — the blocks above are parsed by a real (small) LoomScript interpreter, not just displayed.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labCoasterView">
+            <div class="coasterBox">
+              <canvas id="coasterCanvas" width="380" height="200"></canvas>
+              <div class="riderFace" id="riderFace">🙂</div>
+            </div>
+            <div class="labInfo">
+              <div class="labReadout" id="coasterReadout"></div>
+              <div class="labMsg" id="coasterMsg"></div>
+              <button class="labRunBtn" id="coasterRunBtn">▶ Launch cart</button>
+              <div class="labNote">Each <code>trackPoint(height)</code> is a hill or dip, in metres. Speed comes from real energy conservation (v = √(2·gravity·Δheight)) — big drops mean big speed, and big <em>changes</em> in speed are what make a rider queasy. Real coaster g-force also depends on how sharply the track curves, which this simplified model doesn't capture.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labChemView">
+            <div class="chemBox">
+              <canvas id="chemCanvas" width="260" height="200"></canvas>
+              <div class="chemScale">
+                <div class="chemScaleBar"></div>
+                <div class="chemScaleMarker" id="phMarker"></div>
+              </div>
+            </div>
+            <div class="labInfo">
+              <div class="labReadout" id="chemReadout"></div>
+              <div class="labMsg" id="chemMsg"></div>
+              <button class="labRunBtn" id="chemRunBtn">▶ Run reaction</button>
+              <div class="labNote"><code>heat(n)</code> / <code>cool(n)</code> change temperature (°C) and how the particles move — under 0° they lock into a solid, up to 100° they slosh as a liquid, above that they spread out as a gas. <code>addDrops("acid"|"alkali", n)</code> shifts pH and the indicator colour, the same red–green–purple scale as real universal indicator paper.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Shell prototype — Story and Game still just display matching code. Art and Lab are the exceptions: their code is parsed by a real LoomScript interpreter and actually runs, in both Blocks and Code view.<br>
+    New to LoomSTEM? Try the <a href="quickstart.html">quick start</a> or the full <a href="how-to.html">how-to guide</a>, with a worked example — and the grammar — for each STEM strand.
+  </footer>
+</div>
+
+<script>
+const COLORS = {
+  event:     'var(--gold)',
+  variable:  'var(--rose)',
+  condition: 'var(--teal)',
+  loop:      'var(--loop)',
+  action:    'var(--action)',
+  define:    'var(--define)',
+  close:     'var(--paper-dim)'
+};
+const LEGEND = [
+  {type:'event',     label:'When it starts (sequence)'},
+  {type:'variable',  label:'Remember something (variable)'},
+  {type:'condition', label:'If / else (condition)'},
+  {type:'loop',      label:'Repeat (loop)'},
+  {type:'define',    label:'Reusable block (function)'},
+  {type:'action',    label:'Do something (action)'}
+];
+
+// each block: {type, indent, label(html-safe with optional <input>), code(fn(vals)=>string), vals:{}}
+const WORLDS = {
+  story: {
+    label:'Story', emoji:'🪡', stem:['Technology'],
+    title:'Story world', desc:'The same branching, flags, and choices from Loom — now framed as the first place these ideas show up.',
+    palette:[
+      {type:'action', label:'Say something', code:'say("...")'},
+      {type:'condition', label:'If / else', code:'if <flag> { ... } else { ... }'}
+    ],
+    starter:[
+      {type:'event', indent:0, label:'When the story begins', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>hasKey</b> to <input type="number" value="0" data-k="v1"/>', code:v=>`set hasKey = ${v.v1?'true':'false'}`, vals:{v1:0}},
+      {type:'action', indent:1, label:'Say "You find a locked door."', code:'say("You find a locked door.")'},
+      {type:'loop', indent:1, label:'Repeat <input type="number" value="3" min="1" max="9" data-k="v2"/> times', code:v=>`repeat ${v.v2} times {`, vals:{v2:3}},
+      {type:'action', indent:2, label:'Say "You knock on the door."', code:'say("You knock on the door.")'},
+      {type:'close', indent:1, label:'End repeat', code:'}'},
+      {type:'condition', indent:1, label:'If hasKey', code:'if hasKey {'},
+      {type:'action', indent:2, label:'Say "You unlock it and step through."', code:'say("You unlock it and step through.")'},
+      {type:'close', indent:1, label:'End if', code:'}'}
+    ]
+  },
+  game: {
+    label:'Game', emoji:'🎮', stem:['Technology','Engineering'],
+    title:'Game world', desc:'A sprite on a grid — the same loop and condition blocks now move something and react to it.',
+    palette:[
+      {type:'action', label:'Move forward', code:'forward(1)'},
+      {type:'condition', label:'If touching wall', code:'if touchingWall { ... }'}
+    ],
+    starter:[
+      {type:'event', indent:0, label:'When the game starts', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>score</b> to <input type="number" value="0" data-k="v1"/>', code:v=>`set score = ${v.v1}`, vals:{v1:0}},
+      {type:'loop', indent:1, label:'Repeat <input type="number" value="4" min="1" max="9" data-k="v2"/> times', code:v=>`repeat ${v.v2} times {`, vals:{v2:4}},
+      {type:'action', indent:2, label:'Move forward 1 step', code:'forward(1)'},
+      {type:'close', indent:1, label:'End repeat', code:'}'},
+      {type:'condition', indent:1, label:'If touching wall', code:'if touchingWall {'},
+      {type:'action', indent:2, label:'Say "Bumped!"', code:'say("Bumped!")'},
+      {type:'close', indent:1, label:'End if', code:'}'},
+      {type:'variable', indent:1, label:'Add <input type="number" value="1" data-k="v3"/> to score', code:v=>`score = score + ${v.v3}`, vals:{v3:1}}
+    ]
+  },
+  art: {
+    label:'Art', emoji:'🎨', stem:['Maths','Engineering'],
+    title:'Art world', desc:'A turtle on a real canvas — the only world so far where both Blocks and Code genuinely draw. Every example exists to test a real angle prediction, not just to look nice.',
+    palette:[
+      {type:'action', label:'Move forward', code:'forward(50)'},
+      {type:'action', label:'Turn right', code:'turn(90)'},
+      {type:'action', label:'Lift pen (stop drawing)', code:'penUp()'},
+      {type:'action', label:'Put pen down (start drawing)', code:'penDown()'}
+    ],
+    starter:[
+      {type:'event', indent:0, label:'When you press "Draw"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>size</b> to <input type="number" value="50" data-k="v1"/>', code:v=>`set size = ${v.v1}`, vals:{v1:50}},
+      {type:'loop', indent:1, label:'Repeat <input type="number" value="4" min="1" max="12" data-k="v2"/> times', code:v=>`repeat ${v.v2} times {`, vals:{v2:4}},
+      {type:'action', indent:2, label:'Move forward (size)', code:'forward(size)'},
+      {type:'action', indent:2, label:'Turn right 90°', code:'turn(90)'},
+      {type:'close', indent:1, label:'End repeat', code:'}'},
+      {type:'condition', indent:1, label:'If size &gt; 100', code:'if size > 100 {'},
+      {type:'action', indent:2, label:'Change color to teal', code:'setColor("teal")'},
+      {type:'close', indent:1, label:'End if', code:'}'}
+    ]
+  },
+  lab: {
+    label:'Lab', emoji:'🔬', stem:['Science','Maths'],
+    title:'Lab world', desc:'Real virtual experiments — pick one below. Same blocks and the same interpreter, just pointed at a different piece of physics.',
+    palette:[
+      {type:'action', label:'Add friction', code:'velocity = velocity * 0.98'},
+      {type:'action', label:'Bounce off ground', code:'velocity = velocity * -0.6'}
+    ],
+    starter:[
+      {type:'event', indent:0, label:'When you press "Run experiment"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>gravity</b> to <input type="number" value="2" step="0.5" data-k="v1"/>', code:v=>`set gravity = ${v.v1}`, vals:{v1:2}},
+      {type:'variable', indent:1, label:'Set <b>velocity</b> to 0', code:'set velocity = 0'},
+      {type:'variable', indent:1, label:'Set <b>position</b> to 0', code:'set position = 0'},
+      {type:'loop', indent:1, label:'Repeat <input type="number" value="30" min="5" max="60" data-k="v2"/> ticks', code:v=>`repeat ${v.v2} times {`, vals:{v2:30}},
+      {type:'action', indent:2, label:'velocity = velocity + gravity', code:'velocity = velocity + gravity'},
+      {type:'action', indent:2, label:'position = position + velocity', code:'position = position + velocity'},
+      {type:'condition', indent:2, label:'If position &gt;= <input type="number" value="230" min="50" max="230" data-k="v3"/>', code:v=>`if position >= ${v.v3} {`, vals:{v3:230}},
+      {type:'action', indent:3, label:'Say "Landed!"', code:'say("Landed!")'},
+      {type:'close', indent:2, label:'End if', code:'}'},
+      {type:'close', indent:1, label:'End repeat', code:'}'}
+    ]
+  }
+};
+
+// per-world runtime state
+const state = {};
+Object.keys(WORLDS).forEach(id=>{
+  state[id] = {
+    view:'blocks',
+    experiment:'fall',
+    blocks: WORLDS[id].starter.map((b,i)=>({...b, id:'b'+id+i, vals: b.vals?{...b.vals}:undefined}))
+  };
+});
+let current = 'art';
+try {
+  const wanted = new URLSearchParams(location.search).get('world');
+  if(wanted && WORLDS[wanted]) current = wanted;
+} catch(e){ /* URL parsing unavailable — fall back to the default */ }
+
+function codeFor(b){
+  if(typeof b.code === 'function') return b.code(b.vals);
+  return b.code;
+}
+
+function render(){
+  const w = WORLDS[current];
+  const s = state[current];
+
+  document.getElementById('worldTitle').innerHTML = `${w.emoji} ${w.title}`;
+  document.getElementById('worldDesc').textContent = w.desc;
+  document.getElementById('stageLabel').textContent = w.label + ' workspace';
+
+  const allStem = ['Science','Technology','Engineering','Maths'];
+  document.getElementById('stemTags').innerHTML = allStem.map(s=>
+    `<span class="${w.stem.includes(s)?'on':''}">${s}</span>`
+  ).join('');
+
+  // world nav
+  const nav = document.getElementById('worldNav');
+  nav.innerHTML = '';
+  Object.entries(WORLDS).forEach(([id,ww])=>{
+    const btn = document.createElement('button');
+    btn.textContent = ww.emoji + ' ' + ww.label;
+    if(id===current) btn.classList.add('active');
+    btn.onclick = ()=>{ current = id; render(); };
+    nav.appendChild(btn);
+  });
+
+  // legend
+  const legend = document.getElementById('legend');
+  legend.innerHTML = '';
+  LEGEND.forEach(l=>{
+    const el = document.createElement('div');
+    el.className='item';
+    el.innerHTML = `<span class="dot" style="background:${COLORS[l.type]}"></span>${l.label}`;
+    legend.appendChild(el);
+  });
+
+  // palette
+  const pal = document.getElementById('paletteItems');
+  pal.innerHTML = '';
+  w.palette.forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'palette-item';
+    el.style.background = COLORS[p.type];
+    el.textContent = p.label;
+    el.draggable = true;
+    el.ondragstart = e=>{ e.dataTransfer.setData('text/plain', JSON.stringify({type:p.type, label:p.label, code:p.code})); };
+    pal.appendChild(el);
+  });
+
+  // view toggle
+  document.getElementById('btnBlocks').classList.toggle('active', s.view==='blocks');
+  document.getElementById('btnCode').classList.toggle('active', s.view==='code');
+  document.getElementById('dropzone').classList.toggle('hidden', s.view!=='blocks');
+  document.getElementById('codeview').classList.toggle('hidden', !(s.view==='code' && current!=='art'));
+  document.getElementById('artCodeEditor').classList.toggle('hidden', !(s.view==='code' && current==='art'));
+  document.getElementById('artPanel').classList.toggle('hidden', current!=='art');
+  if(current==='art' && s.view==='code'){
+    document.getElementById('artCode').value = s.blocks.map(b=>codeFor(b)).join('\n');
+  }
+  document.getElementById('labPanel').classList.toggle('hidden', current!=='lab');
+  if(current==='lab'){
+    document.getElementById('labExperiment').value = s.experiment;
+    document.getElementById('labFallView').classList.toggle('hidden', s.experiment!=='fall');
+    document.getElementById('labCoasterView').classList.toggle('hidden', s.experiment!=='coaster');
+    document.getElementById('labChemView').classList.toggle('hidden', s.experiment!=='chemistry');
+    renderLabReadout({gravity:0, velocity:0, position:0}, 0);
+  }
+
+  // blocks
+  const list = document.getElementById('blockList');
+  list.innerHTML = '';
+  s.blocks.forEach(b=>{
+    const row = document.createElement('div');
+    row.className = 'blockRow';
+    row.style.marginLeft = (b.indent*22)+'px';
+    const stitch = document.createElement('div');
+    stitch.className='stitch';
+    row.appendChild(stitch);
+    const block = document.createElement('div');
+    block.className='block';
+    block.style.background = COLORS[b.type];
+    block.innerHTML = b.label;
+    row.appendChild(block);
+    const rm = document.createElement('button');
+    rm.className='removeBtn'; rm.textContent='×'; rm.title='Remove block';
+    rm.onclick = ()=>{ s.blocks = s.blocks.filter(x=>x.id!==b.id); render(); };
+    row.appendChild(rm);
+    list.appendChild(row);
+
+    // wire up any inline inputs
+    block.querySelectorAll('input[data-k]').forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        b.vals[inp.dataset.k] = Number(inp.value);
+        renderCode();
+      });
+    });
+  });
+
+  renderCode();
+}
+
+function renderCode(){
+  const s = state[current];
+  const pre = document.getElementById('codeLines');
+  pre.innerHTML = '';
+  s.blocks.forEach(b=>{
+    const line = document.createElement('div');
+    line.className='codeline';
+    const dot = document.createElement('span');
+    dot.className='cdot'; dot.style.background = COLORS[b.type];
+    const txt = document.createElement('span');
+    txt.className='ctext';
+    txt.style.color = 'var(--paper)';
+    txt.textContent = '  '.repeat(b.indent) + codeFor(b);
+    line.appendChild(dot); line.appendChild(txt);
+    pre.appendChild(line);
+  });
+}
+
+document.getElementById('btnBlocks').onclick = ()=>{ state[current].view='blocks'; render(); };
+document.getElementById('btnCode').onclick = ()=>{ state[current].view='code'; render(); };
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', ()=> dz.classList.remove('dragover'));
+dz.addEventListener('drop', e=>{
+  e.preventDefault(); dz.classList.remove('dragover');
+  const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+  const s = state[current];
+  s.blocks.push({...data, indent:1, id:'b'+Date.now()});
+  render();
+});
+
+render();
+
+// First-visit banner — shown once per browser, not on every load. If storage
+// is blocked (some school networks lock it down), default to showing it once
+// this session rather than silently hiding useful orientation.
+(function(){
+  const KEY = 'loomstem_seen_intro';
+  const banner = document.getElementById('firstBanner');
+  let seen = false;
+  try { seen = !!localStorage.getItem(KEY); } catch(e){ seen = false; }
+  if(!seen) banner.classList.remove('hidden');
+  document.getElementById('fbDismiss').addEventListener('click', ()=>{
+    try { localStorage.setItem(KEY, '1'); } catch(e){}
+    banner.classList.add('hidden');
+  });
+})();
+
+/* =========================================================================
+   LoomScript — a small, real interpreter.
+
+   v3 note: this is what replaces ink's knots/diverts now that Ink Lab is
+   gone. LoomScript gets one mechanism — named, parameterised, returning
+   blocks (`define`) — used for both "compute a value" (a real function,
+   with parameters and a return value) and "go to the next story beat"
+   (call it as the last statement in a section and there's nothing to
+   return to, which behaves like a divert). One construct, two uses,
+   rather than two separate ones — same principle as everything else
+   in this language.
+
+   Grammar (line-oriented — one statement per line; blocks open with a
+   trailing "{" and close on a standalone "}"):
+
+     program    ::= statement*
+     statement  ::= onStart | defineStmt | setStmt | assignStmt | ifStmt
+                  | repeatStmt | callStmt | returnStmt
+     onStart    ::= "on" "start" ":"
+     defineStmt ::= "define" IDENT "(" (IDENT ("," IDENT)*)? ")" "{" statement* "}"
+     setStmt    ::= "set" IDENT "=" expr
+     assignStmt ::= IDENT "=" expr
+     ifStmt     ::= "if" expr "{"  statement*  "}"  ("else" "{" statement* "}")?
+     repeatStmt ::= "repeat" expr "times" "{" statement* "}"
+     callStmt   ::= IDENT "(" (expr ("," expr)*)? ")"   (a verb OR a user function; return value discarded)
+     returnStmt ::= "return" expr?
+     expr       ::= comparison
+     comparison ::= additive (("=="|">"|"<"|">="|"<=") additive)?
+     additive   ::= term (("+"|"-") term)*
+     term       ::= unary (("*"|"/") unary)*
+     unary      ::= "-"? primary
+     primary    ::= NUMBER | STRING | IDENT | IDENT "(" (expr ("," expr)*)? ")" | "(" expr ")"
+
+   A user function's parameters live in their own frame (a fresh object
+   prototyped off the *global* environment, not whichever frame happened
+   to call it) — so a function can read globals and its own parameters,
+   but can't see another function's locals, and recursion works correctly
+   because each call gets its own frame. `return` unwinds to the nearest
+   call boundary via a thrown signal, which naturally works even from
+   inside a nested if or repeat.
+   ========================================================================= */
+
+class ReturnSignal { constructor(value){ this.value = value; } }
+
+function tokenizeExpr(src){
+  const re = /\s*(==|>=|<=|[()+\-*/=<>,]|"[^"]*"|[A-Za-z_][A-Za-z0-9_]*|[0-9]+(\.[0-9]+)?)/y;
+  const toks = []; let m;
+  while(re.lastIndex < src.length && (m = re.exec(src))){
+    if(m[1] === undefined) break;
+    toks.push(m[1]);
+  }
+  return toks;
+}
+function parseExprTokens(toks){
+  let i = 0;
+  function peek(){ return toks[i]; }
+  function next(){ return toks[i++]; }
+  function primary(){
+    const t = next();
+    if(t === '('){ const e = comparison(); next(); return e; }
+    if(t[0] === '"') return { k:'str', v:t.slice(1,-1) };
+    if(/^[0-9]/.test(t)) return { k:'num', v:parseFloat(t) };
+    if(peek() === '('){
+      next(); // consume '('
+      const args = [];
+      if(peek() !== ')'){
+        args.push(comparison());
+        while(peek() === ','){ next(); args.push(comparison()); }
+      }
+      next(); // consume ')'
+      return { k:'call', name:t, args };
+    }
+    return { k:'ident', v:t };
+  }
+  function unary(){
+    if(peek() === '-'){ next(); return { k:'neg', v:unary() }; }
+    return primary();
+  }
+  function term(){
+    let left = unary();
+    while(peek()==='*' || peek()==='/'){ const op = next(); left = { k:'bin', op, l:left, r:unary() }; }
+    return left;
+  }
+  function additive(){
+    let left = term();
+    while(peek()==='+' || peek()==='-'){ const op = next(); left = { k:'bin', op, l:left, r:term() }; }
+    return left;
+  }
+  function comparison(){
+    let left = additive();
+    if(['==','>','<','>=','<='].includes(peek())){ const op = next(); left = { k:'cmp', op, l:left, r:additive() }; }
+    return left;
+  }
+  return comparison();
+}
+async function evalExpr(node, env, hooks){
+  switch(node.k){
+    case 'num': return node.v;
+    case 'str': return node.v;
+    case 'ident': return env[node.v] !== undefined ? env[node.v] : 0;
+    case 'neg': return -(await evalExpr(node.v, env, hooks));
+    case 'bin': {
+      const l = await evalExpr(node.l, env, hooks), r = await evalExpr(node.r, env, hooks);
+      if(node.op==='+') return (typeof l==='string'||typeof r==='string') ? String(l)+String(r) : l+r;
+      if(node.op==='-') return l-r;
+      if(node.op==='*') return l*r;
+      if(node.op==='/') return l/r;
+      break;
+    }
+    case 'cmp': {
+      const l = await evalExpr(node.l, env, hooks), r = await evalExpr(node.r, env, hooks);
+      if(node.op==='==') return l===r;
+      if(node.op==='>')  return l>r;
+      if(node.op==='<')  return l<r;
+      if(node.op==='>=') return l>=r;
+      if(node.op==='<=') return l<=r;
+      break;
+    }
+    case 'call': {
+      const argVals = [];
+      for(const a of node.args) argVals.push(await evalExpr(a, env, hooks));
+      return await callNamed(node.name, argVals, env, hooks);
+    }
+  }
+  return 0;
+}
+
+// Dispatch a call by name: a user-defined function if one's registered,
+// otherwise a host verb (say, or whatever the current world understands).
+async function callNamed(name, argVals, env, hooks){
+  const fn = hooks.functions && hooks.functions[name];
+  if(fn){
+    const localEnv = Object.create(hooks.globalEnv || env);
+    fn.params.forEach((p,i)=>{ localEnv[p] = argVals[i] !== undefined ? argVals[i] : 0; });
+    try {
+      await runLoomScript(fn.body, localEnv, hooks);
+    } catch(e){
+      if(e instanceof ReturnSignal) return e.value;
+      throw e;
+    }
+    return 0; // fell through without an explicit return
+  }
+  if(name === 'say'){ if(hooks.onSay) hooks.onSay(argVals[0]); return 0; }
+  if(hooks.onAction){ const r = await hooks.onAction(name, argVals, env); return r === undefined ? 0 : r; }
+  return 0;
+}
+
+// Scan the top level of a parsed program for `define` statements and
+// register them, so a function can be called before its definition is
+// reached textually (matches how most beginner languages hoist these).
+function collectFunctions(stmts){
+  const fns = {};
+  stmts.forEach(st=>{ if(st.type === 'define') fns[st.name] = { params: st.params, body: st.body }; });
+  return fns;
+}
+
+// Split "a, b(1,2), \"x,y\"" into top-level comma-separated argument strings,
+// respecting nested parens and string literals.
+function splitArgs(s){
+  const args = []; let depth = 0, inStr = false, cur = '';
+  for(let i=0; i<s.length; i++){
+    const c = s[i];
+    if(c === '"') inStr = !inStr;
+    if(!inStr){
+      if(c === '(') depth++;
+      if(c === ')') depth--;
+      if(c === ',' && depth === 0){ args.push(cur); cur = ''; continue; }
+    }
+    cur += c;
+  }
+  if(cur.trim().length) args.push(cur);
+  return args.map(a => a.trim());
+}
+
+// Parse a flat list of source lines into a nested statement tree.
+function parseLoomScript(lines){
+  let i = 0;
+  const callRe = /^([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)$/;
+  function parseBlock(){
+    const stmts = [];
+    while(i < lines.length){
+      let line = lines[i].trim();
+      if(line === '}'){ i++; break; }
+      if(/^on\s+start\s*:?$/.test(line)){ i++; continue; }
+      if(line.endsWith('{')){
+        const head = line.slice(0, -1).trim();
+        if(head.startsWith('if ')){
+          const cond = parseExprTokens(tokenizeExpr(head.slice(3)));
+          i++;
+          const body = parseBlock();
+          let elseBody = [];
+          if(lines[i] && lines[i].trim() === '} else {'){ i++; elseBody = parseBlock(); }
+          stmts.push({ type:'if', cond, body, elseBody });
+        } else if(head.startsWith('repeat ') && head.endsWith('times')){
+          const countExpr = parseExprTokens(tokenizeExpr(head.slice(7, -6)));
+          i++;
+          const body = parseBlock();
+          stmts.push({ type:'repeat', countExpr, body });
+        } else if(head.startsWith('define ')){
+          const sig = head.slice(7).trim();
+          const m = sig.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*\((.*)\)$/);
+          i++;
+          const body = parseBlock();
+          if(m){
+            const name = m[1];
+            const params = m[2].trim().length ? m[2].split(',').map(p=>p.trim()) : [];
+            stmts.push({ type:'define', name, params, body });
+          }
+        } else { i++; }
+        continue;
+      }
+      if(/^return(\s|\(|$)/.test(line)){
+        const rest = line.slice(6).trim();
+        stmts.push({ type:'return', expr: rest ? parseExprTokens(tokenizeExpr(rest)) : null });
+        i++; continue;
+      }
+      if(line.startsWith('set ')){
+        const [ident, rhs] = line.slice(4).split('=');
+        stmts.push({ type:'set', ident: ident.trim(), expr: parseExprTokens(tokenizeExpr(rhs)) });
+        i++; continue;
+      }
+      const callMatch = line.match(callRe);
+      if(callMatch){
+        const name = callMatch[1];
+        const argStrs = callMatch[2].trim().length ? splitArgs(callMatch[2]) : [];
+        const args = argStrs.map(a => parseExprTokens(tokenizeExpr(a)));
+        stmts.push({ type:'call', name, args });
+        i++; continue;
+      }
+      const eq = line.indexOf('=');
+      const lhs = eq > -1 ? line.slice(0,eq).trim() : '';
+      if(eq > -1 && lhs && !lhs.includes(' ') && line[eq+1] !== '='){
+        stmts.push({ type:'assign', ident: lhs, expr: parseExprTokens(tokenizeExpr(line.slice(eq+1))) });
+        i++; continue;
+      }
+      i++; // unrecognised line — skip rather than crash
+    }
+    return stmts;
+  }
+  return parseBlock();
+}
+
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+
+async function runLoomScript(stmts, env, hooks){
+  for(const st of stmts){
+    if(st.type==='define'){
+      continue; // already registered by collectFunctions before this ran
+    } else if(st.type==='return'){
+      throw new ReturnSignal(st.expr ? await evalExpr(st.expr, env, hooks) : undefined);
+    } else if(st.type==='set' || st.type==='assign'){
+      env[st.ident] = await evalExpr(st.expr, env, hooks);
+    } else if(st.type==='if'){
+      if(await evalExpr(st.cond, env, hooks)) await runLoomScript(st.body, env, hooks);
+      else if(st.elseBody.length) await runLoomScript(st.elseBody, env, hooks);
+    } else if(st.type==='repeat'){
+      const n = await evalExpr(st.countExpr, env, hooks);
+      for(let k=0; k<n; k++){
+        await runLoomScript(st.body, env, hooks);
+        if(hooks.onTick) await hooks.onTick(env);
+      }
+    } else if(st.type==='call'){
+      const argVals = [];
+      for(const a of st.args) argVals.push(await evalExpr(a, env, hooks));
+      await callNamed(st.name, argVals, env, hooks);
+    }
+  }
+}
+
+// Runs a program's statements, wiring up its own function registry and
+// swallowing a stray top-level `return` (a handy, harmless way to end a
+// program early, even outside any function).
+async function runProgram(stmts, env, hooks){
+  hooks.functions = collectFunctions(stmts);
+  hooks.globalEnv = env;
+  try {
+    await runLoomScript(stmts, env, hooks);
+  } catch(e){
+    if(!(e instanceof ReturnSignal)) throw e;
+  }
+}
+
+function sourceForCurrentLab(){
+  return state.lab.blocks.map(b => codeFor(b)).join('\n');
+}
+
+function renderLabReadout(env, tick){
+  const r = document.getElementById('labReadout');
+  r.innerHTML = `
+    <span>tick</span><b>${tick}</b>
+    <span>gravity</span><b>${(env.gravity ?? 0)}</b>
+    <span>velocity</span><b>${(env.velocity ?? 0).toFixed ? env.velocity.toFixed(1) : env.velocity}</b>
+    <span>position</span><b>${(env.position ?? 0).toFixed ? env.position.toFixed(1) : env.position}</b>`;
+}
+
+document.getElementById('labRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('labRunBtn');
+  const ball = document.getElementById('labBall');
+  const msg = document.getElementById('labMsg');
+  btn.disabled = true; msg.textContent = '';
+  const lines = sourceForCurrentLab().split('\n');
+  const ast = parseLoomScript(lines);
+  const env = {};
+  let tick = 0;
+  let lastMsg = '';
+  ball.style.top = '4px';
+  await runProgram(ast, env, {
+    onTick: async (env)=>{
+      tick++;
+      const trackHeight = 236; // 260 track - 20 ball - 4 top margin
+      const y = Math.max(0, Math.min(trackHeight, (env.position||0) / 230 * trackHeight));
+      ball.style.top = (4+y) + 'px';
+      renderLabReadout(env, tick);
+      await sleep(90);
+    },
+    onSay: (text)=>{ if(text!==lastMsg){ msg.textContent = text; lastMsg = text; } }
+  });
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Rollercoaster experiment — same interpreter, a new host action (trackPoint)
+   and a physically real bit of maths: v = sqrt(2 * g * drop-in-height),
+   energy conservation between one track point and the next.
+   ========================================================================= */
+
+const LAB_EXPERIMENTS = {
+  fall: WORLDS.lab.starter,
+  coaster: [
+    {type:'event', indent:0, label:'When you press "Launch"', code:'on start:'},
+    {type:'variable', indent:1, label:'Set <b>gravity</b> to <input type="number" value="9.8" step="0.1" data-k="v1"/>', code:v=>`set gravity = ${v.v1}`, vals:{v1:9.8}},
+    {type:'action', indent:1, label:'Track point: height <input type="number" value="80" min="0" max="100" data-k="v2"/>m (start)', code:v=>`trackPoint(${v.v2})`, vals:{v2:80}},
+    {type:'action', indent:1, label:'Track point: height <input type="number" value="10" min="0" max="100" data-k="v3"/>m (big drop!)', code:v=>`trackPoint(${v.v3})`, vals:{v3:10}},
+    {type:'action', indent:1, label:'Track point: height <input type="number" value="55" min="0" max="100" data-k="v4"/>m', code:v=>`trackPoint(${v.v4})`, vals:{v4:55}},
+    {type:'action', indent:1, label:'Track point: height <input type="number" value="20" min="0" max="100" data-k="v5"/>m', code:v=>`trackPoint(${v.v5})`, vals:{v5:20}},
+    {type:'action', indent:1, label:'Track point: height <input type="number" value="45" min="0" max="100" data-k="v6"/>m (end)', code:v=>`trackPoint(${v.v6})`, vals:{v6:45}}
+  ],
+  chemistry: [
+    {type:'event', indent:0, label:'When you press "Run reaction"', code:'on start:'},
+    {type:'variable', indent:1, label:'Set <b>temperature</b> to <input type="number" value="20" data-k="v1"/>', code:v=>`set temperature = ${v.v1}`, vals:{v1:20}},
+    {type:'variable', indent:1, label:'Set <b>pH</b> to <input type="number" value="7" min="0" max="14" data-k="v2"/>', code:v=>`set pH = ${v.v2}`, vals:{v2:7}},
+    {type:'action', indent:1, label:'Heat by <input type="number" value="60" data-k="v3"/>°', code:v=>`heat(${v.v3})`, vals:{v3:60}},
+    {type:'action', indent:1, label:'Add <input type="number" value="4" data-k="v4"/> drops of "acid"', code:v=>`addDrops("acid", ${v.v4})`, vals:{v4:4}},
+    {type:'action', indent:1, label:'Cool by <input type="number" value="90" data-k="v5"/>°', code:v=>`cool(${v.v5})`, vals:{v5:90}},
+    {type:'action', indent:1, label:'Add <input type="number" value="6" data-k="v6"/> drops of "alkali"', code:v=>`addDrops("alkali", ${v.v6})`, vals:{v6:6}}
+  ]
+};
+
+const LAB_PALETTES = {
+  fall: WORLDS.lab.palette,
+  coaster: [
+    {type:'action', label:'Add a track point', code:'trackPoint(30)'}
+  ],
+  chemistry: [
+    {type:'action', label:'Heat by 20°', code:'heat(20)'},
+    {type:'action', label:'Cool by 20°', code:'cool(20)'},
+    {type:'action', label:'Add 2 drops of acid', code:'addDrops("acid", 2)'},
+    {type:'action', label:'Add 2 drops of alkali', code:'addDrops("alkali", 2)'}
+  ]
+};
+
+document.getElementById('labExperiment').addEventListener('change', e=>{
+  const key = e.target.value;
+  state.lab.experiment = key;
+  WORLDS.lab.palette = LAB_PALETTES[key];
+  const def = LAB_EXPERIMENTS[key];
+  state.lab.blocks = def.map((b,i)=>({...b, id:'lab'+key+i, vals: b.vals?{...b.vals}:undefined}));
+  state.lab.view = 'blocks';
+  render();
+});
+
+function renderCoasterReadout(height, v, jolt, thrill, tick){
+  const r = document.getElementById('coasterReadout');
+  r.innerHTML = `
+    <span>point</span><b>${tick}</b>
+    <span>height</span><b>${height.toFixed(1)} m</b>
+    <span>speed</span><b>${v.toFixed(1)} m/s</b>
+    <span>speed change</span><b>${jolt.toFixed(1)} m/s</b>
+    <span>total thrill</span><b>${thrill.toFixed(0)}</b>`;
+}
+
+document.getElementById('coasterRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('coasterRunBtn');
+  const face = document.getElementById('riderFace');
+  const msg = document.getElementById('coasterMsg');
+  const canvas = document.getElementById('coasterCanvas');
+  const ctx = canvas.getContext('2d');
+  btn.disabled = true; msg.textContent = ''; face.textContent = '🙂';
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+  let prevHeight = null, prevV = 0, thrill = 0, tick = 0, stalled = false;
+  const scaleY = 1.6, stepX = 65, startX = 20;
+  const toCanvasY = h => canvas.height - 15 - h*scaleY;
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(name !== 'trackPoint') return;
+      const val = args[0];
+      const x = startX + tick*stepX;
+      const y = toCanvasY(val);
+      if(prevHeight === null){
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fillStyle = '#E8B34D'; ctx.fill();
+        prevHeight = val; prevV = 0;
+      } else {
+        const vSq = prevV*prevV + 2*env.gravity*(prevHeight - val);
+        const newV = vSq > 0 ? Math.sqrt(vSq) : 0;
+        if(vSq <= 0) stalled = true;
+        const jolt = Math.abs(newV - prevV);
+        thrill += jolt;
+        // draw the segment
+        const px = startX + (tick-1)*stepX, py = toCanvasY(prevHeight);
+        ctx.strokeStyle = '#4FD1C5'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fillStyle = '#E8B34D'; ctx.fill();
+        renderCoasterReadout(val, newV, jolt, thrill, tick+1);
+        face.textContent = thrill > 55 ? '🤢' : thrill > 30 ? '😲' : thrill > 12 ? '😃' : '🙂';
+        prevHeight = val; prevV = newV;
+      }
+      tick++;
+      await sleep(500);
+    }
+  });
+
+  if(stalled) msg.textContent = "The cart didn't have enough speed to make it over a hill — try a bigger first drop.";
+  else if(thrill > 55) msg.textContent = 'Rider feels sick 🤢 — try smaller changes in speed between points.';
+  else if(thrill < 12) msg.textContent = 'Bit tame — a bigger first drop would help.';
+  else msg.textContent = 'Nice — thrilling, and the rider kept their lunch. 🎢';
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Chemistry experiment — same interpreter again, two new host actions
+   (heat/cool, addDrops) driving one particle simulation. Chrome (buttons,
+   borders, panel) stays in LoomSTEM's standard palette; only the particles
+   and the pH scale use the red–green–purple universal-indicator convention,
+   because that colour scheme IS the science content, not a style choice.
+   ========================================================================= */
+
+const CHEM_PARTICLES = Array.from({length: 26}, () => ({
+  x: 20 + Math.random()*220, y: 20 + Math.random()*160,
+  vx: (Math.random()-0.5), vy: (Math.random()-0.5)
+}));
+
+function phColor(pH){
+  // 0 = red, 7 = teal/green, 14 = purple — matches the on-screen scale bar
+  const stops = [[224,82,74],[79,209,197],[140,111,224]];
+  const t = Math.max(0, Math.min(14, pH)) / 7; // 0..2
+  const seg = t < 1 ? [stops[0], stops[1], t] : [stops[1], stops[2], t-1];
+  const [a,b,f] = seg;
+  const c = a.map((v,i)=> Math.round(v + (b[i]-v)*f));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+async function chemAnimateFrames(ctx, canvas, temperature, pH, frames){
+  const color = phColor(pH);
+  const speedScale = Math.max(0.15, Math.min(4, temperature/40));
+  // how tall a region the particles are allowed to roam in: solid < liquid < gas
+  const roamHeight = temperature < 0 ? 36 : temperature <= 100 ? 110 : 175;
+  const floor = canvas.height - 12, ceiling = floor - roamHeight;
+  for(let f=0; f<frames; f++){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle = 'rgba(185,182,201,0.35)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(10,10,canvas.width-20,canvas.height-20);
+    CHEM_PARTICLES.forEach(p=>{
+      p.x += p.vx*speedScale; p.y += p.vy*speedScale;
+      if(p.x<20||p.x>canvas.width-20) p.vx *= -1;
+      if(p.y<ceiling||p.y>floor) p.vy *= -1;
+      p.x = Math.max(20, Math.min(canvas.width-20, p.x));
+      p.y = Math.max(ceiling, Math.min(floor, p.y));
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2);
+      ctx.fillStyle = color; ctx.fill();
+    });
+    await sleep(30);
+  }
+}
+
+function renderChemReadout(temperature, pH, state){
+  const r = document.getElementById('chemReadout');
+  r.innerHTML = `
+    <span>temperature</span><b>${temperature.toFixed(0)}°C</b>
+    <span>state</span><b>${state}</b>
+    <span>pH</span><b>${pH.toFixed(1)}</b>`;
+  document.getElementById('phMarker').style.left = (Math.max(0,Math.min(14,pH))/14*100)+'%';
+}
+
+document.getElementById('chemRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('chemRunBtn');
+  const msg = document.getElementById('chemMsg');
+  const canvas = document.getElementById('chemCanvas');
+  const ctx = canvas.getContext('2d');
+  btn.disabled = true; msg.textContent = '';
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+  const stateName = t => t < 0 ? 'solid' : t <= 100 ? 'liquid' : 'gas';
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(name === 'heat') env.temperature = (env.temperature||0) + args[0];
+      else if(name === 'cool') env.temperature = (env.temperature||0) - args[0];
+      else if(name === 'addDrops'){
+        const kind = args[0], amount = args[1];
+        env.pH = Math.max(0, Math.min(14, (env.pH ?? 7) + (kind === 'acid' ? -amount : amount)));
+      } else return;
+      renderChemReadout(env.temperature, env.pH ?? 7, stateName(env.temperature));
+      await chemAnimateFrames(ctx, canvas, env.temperature, env.pH ?? 7, 16);
+    }
+  });
+
+  const finalState = stateName(env.temperature||0);
+  const pH = env.pH ?? 7;
+  if(pH < 3) msg.textContent = 'Strongly acidic — think vinegar or lemon juice.';
+  else if(pH > 11) msg.textContent = 'Strongly alkaline — think oven cleaner or bleach.';
+  else if(Math.abs(pH-7) < 0.5) msg.textContent = 'Neutral — acid and alkali have cancelled each other out.';
+  else msg.textContent = pH < 7 ? 'Mildly acidic.' : 'Mildly alkaline.';
+  msg.textContent += ` Ended as a ${finalState}.`;
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Art world: a turtle on a real <canvas>, driven by the same interpreter.
+   ========================================================================= */
+
+function makeArtBlock(type, indent, label, code, vals){
+  return { type, indent, label, code, vals };
+}
+const ART_EXAMPLES = {
+  polygon: WORLDS.art.starter,
+  square: [
+    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
+    makeArtBlock('loop', 1, 'Repeat <input type="number" value="4" min="3" max="12" data-k="v1"/> times', v=>`repeat ${v.v1} times {`, {v1:4}),
+    makeArtBlock('action', 2, 'Move forward 60', 'forward(60)'),
+    makeArtBlock('action', 2, 'Turn right 90°', 'turn(90)'),
+    makeArtBlock('close', 1, 'End repeat', '}')
+  ],
+  triangle: [
+    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
+    makeArtBlock('loop', 1, 'Repeat 3 times', 'repeat 3 times {'),
+    makeArtBlock('action', 2, 'Move forward 80', 'forward(80)'),
+    makeArtBlock('action', 2, 'Turn right 120° (360 ÷ 3)', 'turn(120)'),
+    makeArtBlock('close', 1, 'End repeat', '}')
+  ],
+  star: [
+    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
+    makeArtBlock('loop', 1, 'Repeat 5 times', 'repeat 5 times {'),
+    makeArtBlock('action', 2, 'Move forward 100', 'forward(100)'),
+    makeArtBlock('action', 2, 'Turn right 144° — predict this one first!', 'turn(144)'),
+    makeArtBlock('close', 1, 'End repeat', '}')
+  ],
+  spiral: [
+    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
+    makeArtBlock('variable', 1, 'Set <b>len</b> to <input type="number" value="4" data-k="v1"/>', v=>`set len = ${v.v1}`, {v1:4}),
+    makeArtBlock('loop', 1, 'Repeat 40 times', 'repeat 40 times {'),
+    makeArtBlock('action', 2, 'Move forward (len)', 'forward(len)'),
+    makeArtBlock('action', 2, 'Turn right 91°', 'turn(91)'),
+    makeArtBlock('variable', 2, 'len = len + 4', 'len = len + 4'),
+    makeArtBlock('close', 1, 'End repeat', '}')
+  ],
+  function: [
+    makeArtBlock('define', 0, 'Define <b>drawSquare</b>(size)', 'define drawSquare(size) {'),
+    makeArtBlock('loop', 1, 'Repeat 4 times', 'repeat 4 times {'),
+    makeArtBlock('action', 2, 'Move forward (size)', 'forward(size)'),
+    makeArtBlock('action', 2, 'Turn right 90°', 'turn(90)'),
+    makeArtBlock('close', 1, 'End repeat', '}'),
+    makeArtBlock('close', 0, 'End define', '}'),
+    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
+    makeArtBlock('action', 1, 'drawSquare(40)', 'drawSquare(40)'),
+    makeArtBlock('action', 1, 'drawSquare(80)', 'drawSquare(80)')
+  ]
+};
+function loadArtExample(key){
+  const def = ART_EXAMPLES[key];
+  state.art.blocks = def.map((b,i)=>({...b, id:'ex'+key+i, vals: b.vals?{...b.vals}:undefined}));
+  state.art.view = 'blocks';
+  render();
+}
+
+const artCtx = document.getElementById('artCanvas').getContext('2d');
+async function runArtProgram(sourceText){
+  const [runBtn1, runBtn2] = [document.getElementById('artRunBtn'), document.getElementById('artRunBtn2')];
+  runBtn1.disabled = true; runBtn2.disabled = true;
+  artCtx.setTransform(1,0,0,1,0,0);
+  artCtx.clearRect(0,0,260,260);
+  artCtx.translate(130,130);
+  const turtle = { x:0, y:0, heading:0, color:'#4FD1C5', penDown:true };
+  const ast = parseLoomScript(sourceText.split('\n'));
+  const env = {};
+  const draw = async (name, args)=>{
+    const val = args[0];
+    if(name==='forward'){
+      const rad = turtle.heading * Math.PI/180;
+      const nx = turtle.x + Math.sin(rad)*val;
+      const ny = turtle.y - Math.cos(rad)*val;
+      if(turtle.penDown){
+        artCtx.strokeStyle = turtle.color; artCtx.lineWidth = 2;
+        artCtx.beginPath(); artCtx.moveTo(turtle.x, turtle.y); artCtx.lineTo(nx, ny); artCtx.stroke();
+      }
+      turtle.x = nx; turtle.y = ny;
+      await sleep(30);
+    } else if(name==='turn'){
+      turtle.heading += val;
+      await sleep(10);
+    } else if(name==='setColor'){
+      turtle.color = val==='teal' ? '#4FD1C5' : val==='gold' ? '#E8B34D' : val==='rose' ? '#D9667A' : val;
+    } else if(name==='penUp'){
+      turtle.penDown = false;
+    } else if(name==='penDown'){
+      turtle.penDown = true;
+    }
+  };
+  await runProgram(ast, env, { onAction: draw });
+  runBtn1.disabled = false; runBtn2.disabled = false;
+}
+function currentArtSource(){
+  // Code editor is the source of truth when it's the visible view; otherwise use the blocks.
+  if(state.art.view === 'code') return document.getElementById('artCode').value;
+  return state.art.blocks.map(b=>codeFor(b)).join('\n');
+}
+document.getElementById('artRunBtn').addEventListener('click', ()=> runArtProgram(currentArtSource()));
+document.getElementById('artRunBtn2').addEventListener('click', ()=> runArtProgram(currentArtSource()));
+
+document.getElementById('artRebuildBtn').addEventListener('click', ()=>{
+  const code = document.getElementById('artCode').value;
+  const lines = code.split('\n').map(l=>l.trim()).filter(l=>l.length);
+  let depth = 0;
+  const blocks = [];
+  lines.forEach((line, idx)=>{
+    if(/^on\s+start\s*:?$/.test(line)){
+      blocks.push({type:'event', indent:0, label:line, code:line, id:'rb'+idx});
+      return;
+    }
+    if(line === '}'){
+      depth = Math.max(0, depth-1);
+      blocks.push({type:'close', indent:depth+1, label:'End block', code:'}', id:'rb'+idx});
+      return;
+    }
+    let type = 'action';
+    if(line.startsWith('define ')) type = 'define';
+    else if(line.startsWith('if ')) type = 'condition';
+    else if(line.startsWith('repeat ')) type = 'loop';
+    else if(line.startsWith('return')) type = 'define';
+    else if(line.startsWith('set ')) type = 'variable';
+    else if(/^[A-Za-z_][A-Za-z0-9_]*\s*=[^=]/.test(line)) type = 'variable';
+    const thisIndent = depth + 1;
+    const isOpen = line.endsWith('{');
+    blocks.push({ type, indent: thisIndent, label: isOpen ? line.slice(0,-1).trim() : line, code: line, id:'rb'+idx });
+    if(isOpen) depth++;
+  });
+  state.art.blocks = blocks;
+  state.art.view = 'blocks';
+  render();
+});
+document.getElementById('artExamples').addEventListener('change', e=> loadArtExample(e.target.value));
+</script>
+</body>
+</html>

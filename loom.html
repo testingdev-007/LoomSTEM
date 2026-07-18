@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loom — build interactive fiction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14162B;
+  --ink-2:#1B1E3A;
+  --ink-3:#262A52;
+  --ink-4:#333870;
+  --gold:#E8B34D;
+  --gold-dim:#9c7a3c;
+  --teal:#4FD1C5;
+  --rose:#D9667A;
+  --paper:#F2EFE6;
+  --paper-dim:#B9B6C9;
+  --radius:14px;
+  --display: 'Fraunces', Georgia, serif;
+  --ui: 'Work Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--ink); color:var(--paper);
+  font-family:var(--ui); overflow:hidden;
+}
+button{font-family:var(--ui); cursor:pointer;}
+input,textarea,select{font-family:var(--ui); color:var(--paper);}
+::selection{background:var(--gold); color:var(--ink);}
+a{color:var(--teal);}
+
+/* ---------- Layout shell ---------- */
+#app{display:flex; flex-direction:column; height:100vh;}
+
+.topbar{
+  display:flex; align-items:center; gap:14px;
+  padding:10px 16px; background:var(--ink-2);
+  border-bottom:1px solid var(--ink-4);
+  flex-wrap:wrap; row-gap:8px;
+}
+.brand{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+.brand-mark{width:26px;height:26px;flex-shrink:0;}
+.brand-name{font-family:var(--display); font-weight:600; font-size:20px; letter-spacing:0.02em;}
+.title-input{
+  background:transparent; border:none; border-bottom:1px dashed transparent;
+  color:var(--paper-dim); font-family:var(--display); font-size:15px;
+  padding:4px 2px; min-width:80px; max-width:260px;
+}
+.title-input:hover, .title-input:focus{border-bottom-color:var(--gold-dim); outline:none; color:var(--paper);}
+
+.modeNav{display:flex; gap:4px; background:var(--ink-3); border-radius:999px; padding:4px; margin-left:4px;}
+.modeNav button{
+  border:none; background:transparent; color:var(--paper-dim);
+  padding:7px 14px; border-radius:999px; font-size:13.5px; font-weight:600;
+  letter-spacing:0.01em; transition:background .15s, color .15s;
+}
+.modeNav button.active{background:var(--gold); color:var(--ink);}
+.modeNav button:not(.active):hover{color:var(--paper); background:var(--ink-4);}
+
+.topActions{display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;}
+.btn{
+  border:1px solid var(--ink-4); background:var(--ink-3); color:var(--paper);
+  padding:7px 13px; border-radius:9px; font-size:13px; font-weight:600;
+  display:inline-flex; align-items:center; gap:6px; white-space:nowrap;
+}
+.btn:hover{background:var(--ink-4);}
+.btn.primary{background:var(--gold); border-color:var(--gold); color:var(--ink);}
+.btn.primary:hover{filter:brightness(1.08);}
+.btn.ghost{background:transparent;}
+.btn.small{padding:4px 9px; font-size:12px;}
+.btn.danger{border-color:var(--rose); color:var(--rose); background:transparent;}
+.btn.danger:hover{background:rgba(217,102,122,0.12);}
+.btn:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{
+  outline:2px solid var(--teal); outline-offset:2px;
+}
+
+main{flex:1; min-height:0; position:relative;}
+.view{position:absolute; inset:0; overflow:auto; display:none;}
+.view.active{display:block;}
+
+/* ---------- Thread progress (signature element) ---------- */
+.thread-strip{
+  display:flex; align-items:center; gap:0; padding:14px 20px; overflow-x:auto;
+  background:linear-gradient(180deg, var(--ink-2), transparent);
+}
+.thread-dot{
+  width:10px; height:10px; border-radius:50%; background:var(--ink-4); flex-shrink:0;
+  position:relative; z-index:2; border:2px solid var(--ink);
+}
+.thread-dot.visited{background:var(--gold);}
+.thread-dot.current{background:var(--teal); width:13px; height:13px;}
+.thread-line{height:2px; width:26px; background:var(--ink-4); flex-shrink:0;}
+.thread-line.visited{background:var(--gold);}
+
+/* ---------- Play mode ---------- */
+.play-wrap{max-width:680px; margin:0 auto; padding:10px 24px 80px;}
+.story-card{
+  background:var(--ink-2); border:1px solid var(--ink-4); border-radius:var(--radius);
+  padding:34px 30px; margin-top:8px;
+}
+.story-card .story-text{
+  font-family:var(--display); font-size:19px; line-height:1.7; color:var(--paper);
+  white-space:pre-wrap;
+}
+.ending-tag{
+  display:inline-block; font-family:var(--ui); font-size:12px; font-weight:700;
+  letter-spacing:0.08em; text-transform:uppercase; color:var(--ink);
+  background:var(--gold); padding:4px 10px; border-radius:999px; margin-bottom:14px;
+}
+.choices{display:flex; flex-direction:column; gap:10px; margin-top:26px;}
+.choice-btn{
+  text-align:left; background:var(--ink-3); border:1px solid var(--ink-4); color:var(--paper);
+  padding:14px 16px; border-radius:10px; font-size:15.5px; font-weight:500;
+  display:flex; align-items:center; gap:10px; transition:border-color .15s, background .15s, transform .1s;
+}
+.choice-btn:hover{border-color:var(--gold); background:var(--ink-4); transform:translateX(2px);}
+.choice-btn .arrow{color:var(--gold); font-family:var(--display);}
+.replay-row{margin-top:26px; display:flex; gap:10px; flex-wrap:wrap;}
+.empty-note{color:var(--paper-dim); font-size:14px; margin-top:16px; line-height:1.6;}
+
+/* ---------- Wizard mode ---------- */
+.wizard-wrap{max-width:640px; margin:0 auto; padding:30px 24px 80px;}
+.wizard-step-label{color:var(--paper-dim); font-size:12.5px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700;}
+.wizard-question{font-family:var(--display); font-size:25px; margin:8px 0 22px; font-weight:600;}
+.option-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+@media (max-width:520px){.option-grid{grid-template-columns:1fr;}}
+.option-card{
+  background:var(--ink-2); border:1.5px solid var(--ink-4); border-radius:var(--radius);
+  padding:18px; text-align:left; color:var(--paper); transition:border-color .15s, background .15s;
+}
+.option-card .emoji{font-size:26px; display:block; margin-bottom:8px;}
+.option-card .opt-title{font-weight:700; font-size:15px;}
+.option-card .opt-sub{color:var(--paper-dim); font-size:12.5px; margin-top:3px;}
+.option-card:hover{border-color:var(--gold);}
+.option-card.selected{border-color:var(--gold); background:var(--ink-3); box-shadow:0 0 0 1px var(--gold) inset;}
+.wizard-input{
+  width:100%; background:var(--ink-2); border:1.5px solid var(--ink-4); border-radius:10px;
+  padding:14px 16px; color:var(--paper); font-size:16px; font-family:var(--display);
+}
+.wizard-input:focus{outline:none; border-color:var(--gold);}
+.wizard-nav{display:flex; justify-content:space-between; margin-top:28px;}
+.wizard-result{background:var(--ink-2); border:1px solid var(--gold); border-radius:var(--radius); padding:26px; margin-top:10px;}
+
+/* ---------- Build mode ---------- */
+.build-toolbar{
+  display:flex; align-items:center; gap:10px; padding:10px 16px;
+  background:var(--ink-2); border-bottom:1px solid var(--ink-4); flex-wrap:wrap;
+}
+.build-viewport{position:absolute; inset:44px 0 0 0; overflow:auto; background:
+  radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px) 0 0/22px 22px, var(--ink);}
+.build-canvas{position:relative; width:2600px; height:1700px;}
+.node-card{
+  position:absolute; width:280px; background:var(--ink-2); border:1.5px solid var(--ink-4);
+  border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.3); z-index:2;
+}
+.node-card.is-start{border-color:var(--gold);}
+.node-card.is-ending{border-color:var(--teal);}
+.node-head{
+  display:flex; align-items:center; gap:6px; padding:8px 10px; background:var(--ink-3);
+  border-radius:11px 11px 0 0; cursor:grab; border-bottom:1px solid var(--ink-4);
+}
+.node-head:active{cursor:grabbing;}
+.node-id-input{
+  flex:1; min-width:0; background:transparent; border:none; color:var(--paper);
+  font-weight:700; font-size:13px; font-family:var(--mono);
+}
+.node-badge{font-size:9.5px; font-weight:800; letter-spacing:0.06em; padding:2px 6px; border-radius:5px;}
+.node-badge.start{background:var(--gold); color:var(--ink);}
+.node-badge.ending{background:var(--teal); color:var(--ink);}
+.node-body{padding:10px;}
+.node-body textarea{
+  width:100%; min-height:70px; background:var(--ink); border:1px solid var(--ink-4);
+  border-radius:7px; color:var(--paper); font-size:12.5px; padding:8px; resize:vertical; font-family:var(--ui);
+}
+.field-row{display:flex; align-items:center; gap:6px; margin-top:7px; font-size:11.5px; color:var(--paper-dim);}
+.advanced-toggle-btn{width:100%; margin-top:9px; background:none; border:1px dashed var(--ink-4); color:var(--teal); border-radius:7px; padding:5px; font-size:11.5px; font-weight:600;}
+.advanced-toggle-btn:hover{border-color:var(--teal);}
+.advanced-fields{margin-top:2px; padding-top:4px; border-top:1px dashed var(--ink-4);}
+.field-row input[type=text]{
+  flex:1; background:var(--ink); border:1px solid var(--ink-4); border-radius:6px; color:var(--paper);
+  padding:5px 7px; font-size:12px; min-width:0;
+}
+.choice-row{background:var(--ink); border:1px solid var(--ink-4); border-radius:7px; padding:6px; margin-top:6px;}
+.choice-row-line{display:flex; gap:5px; align-items:center;}
+.choice-row-line input[type=text]{flex:1; min-width:0; background:var(--ink-3); border:1px solid var(--ink-4); border-radius:5px; color:var(--paper); padding:5px 6px; font-size:12px;}
+.choice-row select{background:var(--ink-3); border:1px solid var(--ink-4); border-radius:5px; color:var(--paper); font-size:11.5px; padding:4px;}
+.choice-row .reqrow{display:flex; align-items:center; gap:5px; margin-top:4px; font-size:11px; color:var(--paper-dim);}
+.choice-row .reqrow input{flex:1; background:var(--ink-3); border:1px solid var(--ink-4); border-radius:5px; color:var(--paper); padding:4px 6px; font-size:11px;}
+.icon-btn{background:none; border:none; color:var(--paper-dim); font-size:14px; padding:2px 6px; border-radius:5px;}
+.icon-btn:hover{color:var(--rose); background:rgba(217,102,122,0.12);}
+.add-choice-btn{width:100%; margin-top:7px; background:var(--ink-3); border:1px dashed var(--ink-4); color:var(--paper-dim); border-radius:7px; padding:6px; font-size:12px;}
+.add-choice-btn:hover{color:var(--gold); border-color:var(--gold);}
+#threadSvg{position:absolute; top:0; left:0; z-index:1; pointer-events:none;}
+.validate-badge{font-size:12px; padding:4px 10px; border-radius:999px; font-weight:700;}
+.validate-badge.ok{background:rgba(79,209,197,0.18); color:var(--teal);}
+.validate-badge.bad{background:rgba(217,102,122,0.18); color:var(--rose);}
+.error-panel{position:absolute; right:16px; bottom:16px; max-width:320px; background:var(--ink-2); border:1px solid var(--rose); border-radius:10px; padding:12px 14px; font-size:12.5px; z-index:5; max-height:220px; overflow:auto;}
+.error-panel h4{margin:0 0 6px; color:var(--rose); font-size:12px;}
+.error-panel li{margin-bottom:5px; color:var(--paper-dim);}
+
+/* ---------- Code mode ---------- */
+.code-wrap{display:flex; height:100%; gap:0;}
+.code-pane, .preview-pane{flex:1; min-width:0; display:flex; flex-direction:column;}
+.code-pane{border-right:1px solid var(--ink-4);}
+.code-toolbar{display:flex; align-items:center; gap:6px; padding:8px 12px; background:var(--ink-2); border-bottom:1px solid var(--ink-4); flex-wrap:wrap;}
+.code-toolbar .sep{width:1px; align-self:stretch; background:var(--ink-4); margin:0 4px;}
+.snippet-btn{background:var(--ink-3); border:1px solid var(--ink-4); color:var(--paper-dim); font-size:12px; font-weight:600; padding:5px 10px; border-radius:7px; font-family:var(--mono);}
+.snippet-btn:hover{color:var(--gold); border-color:var(--gold);}
+.compile-status{font-size:12px; margin-left:auto; padding:3px 10px; border-radius:999px; font-weight:700;}
+.compile-status.ok{background:rgba(79,209,197,0.15); color:var(--teal);}
+.compile-status.bad{background:rgba(217,102,122,0.15); color:var(--rose);}
+
+.code-editor-shell{flex:1; display:flex; min-height:0; background:var(--ink);}
+.code-gutter{
+  width:46px; flex-shrink:0; background:var(--ink-2); color:var(--paper-dim);
+  font-family:var(--mono); font-size:13.5px; line-height:20px; padding:16px 8px 16px 0;
+  text-align:right; overflow:hidden; user-select:none; border-right:1px solid var(--ink-4);
+}
+.code-gutter pre{margin:0; font-family:var(--mono); font-size:13.5px; line-height:20px;}
+.code-editor-inner{position:relative; flex:1; min-width:0; overflow:hidden;}
+.code-highlight, #codeText{
+  position:absolute; inset:0; width:100%; height:100%; margin:0;
+  padding:16px 18px; font-family:var(--mono); font-size:13.5px; line-height:20px;
+  white-space:pre; overflow:auto; tab-size:2; box-sizing:border-box;
+}
+.code-highlight{color:var(--paper); pointer-events:none;}
+.code-highlight code{font-family:var(--mono);}
+#codeText{background:transparent; color:transparent; caret-color:var(--gold); border:none; resize:none; z-index:1;}
+#codeText.flash-line{ }
+.tok-mark{color:var(--gold); font-weight:700;}
+.tok-node-line{color:var(--paper); font-weight:700;}
+.tok-ending{color:var(--teal);}
+.tok-bracket{color:var(--paper);}
+.tok-arrow{color:var(--gold);}
+.tok-target{color:var(--teal); font-weight:600;}
+.tok-flag{color:var(--teal); opacity:0.85;}
+.tok-flagset{color:var(--teal);}
+
+.preview-pane .preview-inner{padding:16px 20px; overflow:auto; flex:1;}
+.cheatsheet{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:10px; padding:14px 16px; font-size:12.5px; color:var(--paper-dim); margin-bottom:14px;}
+.cheatsheet code{color:var(--teal); font-family:var(--mono); background:var(--ink); padding:1px 5px; border-radius:4px;}
+.compile-errors{background:rgba(217,102,122,0.1); border:1px solid var(--rose); border-radius:10px; padding:12px 14px; font-size:13px; color:var(--paper);}
+.compile-errors li{margin-bottom:2px;}
+.compile-errors button.err-line{
+  background:none; border:none; color:var(--paper); text-align:left; padding:6px 4px; font-size:13px;
+  width:100%; border-radius:6px; line-height:1.5;
+}
+.compile-errors button.err-line:hover{background:rgba(217,102,122,0.15); color:var(--rose);}
+@media (max-width:820px){.code-wrap{flex-direction:column;} .code-pane{border-right:none; border-bottom:1px solid var(--ink-4);}}
+
+/* ---------- Landing / tool picker ---------- */
+#landing{
+  position:fixed; inset:0; z-index:100; background:radial-gradient(circle at 30% 20%, #1c2050 0%, var(--ink) 65%);
+  display:flex; align-items:center; justify-content:center; padding:24px;
+}
+.landing-card{max-width:640px; width:100%; text-align:center;}
+.landing-brand{display:flex; align-items:center; justify-content:center; gap:9px; margin-bottom:22px;}
+.landing-brand svg{width:30px;height:30px;}
+.landing-brand span{font-family:var(--display); font-weight:600; font-size:22px;}
+.landing-card h1{font-size:27px; margin:0 0 10px;}
+.landing-card > p{color:var(--paper-dim); font-size:15px; margin:0 0 26px;}
+.landing-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; text-align:left;}
+@media (max-width:560px){.landing-grid{grid-template-columns:1fr;}}
+.landing-option{
+  background:var(--ink-2); border:1.5px solid var(--ink-4); border-radius:16px; padding:22px;
+  color:var(--paper); cursor:pointer; transition:border-color .15s, transform .1s;
+}
+.landing-option:hover{border-color:var(--gold); transform:translateY(-2px);}
+.landing-option .lo-emoji{font-size:26px; display:block; margin-bottom:10px;}
+.landing-option .lo-title{font-family:var(--display); font-weight:600; font-size:18px; margin-bottom:6px;}
+.landing-option .lo-sub{color:var(--paper-dim); font-size:13px; line-height:1.55;}
+.landing-confirm{background:var(--ink-2); border:1px solid var(--teal); border-radius:14px; padding:22px; text-align:left;}
+.landing-confirm a{font-weight:700;}
+.landing-back{margin-top:16px; font-size:13px; color:var(--paper-dim); background:none; border:none; text-decoration:underline; cursor:pointer;}
+
+.hidden{display:none !important;}
+
+/* ---------- Guided tour ---------- */
+#tourDim{position:fixed; inset:0; background:rgba(8,9,20,0.6); z-index:200; pointer-events:none;}
+#tourHighlight{
+  position:fixed; border:2.5px solid var(--gold); border-radius:12px; pointer-events:none; z-index:201;
+  box-shadow:0 0 0 4000px rgba(8,9,20,0.6), 0 0 0 4px rgba(232,179,77,0.25);
+  transition:top .25s ease, left .25s ease, width .25s ease, height .25s ease;
+}
+#tourTooltip{
+  position:fixed; z-index:202; width:300px; max-width:calc(100vw - 28px); background:var(--ink-2);
+  border:1.5px solid var(--gold); border-radius:14px; padding:18px 18px 16px; box-shadow:0 14px 34px rgba(0,0,0,0.4);
+  transition:top .25s ease, left .25s ease;
+}
+#tourTooltip.centered{top:50% !important; left:50% !important; transform:translate(-50%,-50%); width:340px;}
+.tour-step-count{font-size:11px; color:var(--paper-dim); font-weight:700; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:6px;}
+.tour-title{font-family:var(--display); font-weight:600; font-size:17px; margin-bottom:8px;}
+.tour-text{font-size:13.5px; color:var(--paper-dim); line-height:1.55; margin-bottom:14px;}
+.tour-try{color:var(--gold); font-weight:700;}
+.tour-actions{display:flex; align-items:center; gap:8px;}
+.tour-actions .spacer{flex:1;}
+.tour-actions button{font-size:12.5px; padding:6px 12px;}
+#tourSkip{background:none; border:none; color:var(--paper-dim); text-decoration:underline; padding:4px;}
+.toast{
+  position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--gold); color:var(--ink);
+  padding:10px 18px; border-radius:999px; font-size:13.5px; font-weight:700; z-index:50; box-shadow:0 8px 20px rgba(0,0,0,0.35);
+}
+/* ---------- Junior skin (default, simple mode) ---------- */
+body.skin-junior .modeNav button[data-mode="code"]{display:none;}
+body.skin-junior .brand-name{font-size:23px;}
+body.skin-junior .modeNav button{font-size:15px; padding:9px 18px;}
+body.skin-junior .btn{font-size:14.5px; padding:9px 16px; border-radius:11px;}
+body.skin-junior .btn.small{font-size:13px; padding:7px 13px;}
+body.skin-junior .story-card{padding:40px 34px; border-radius:20px;}
+body.skin-junior .story-card .story-text{font-size:21px; line-height:1.8;}
+body.skin-junior .choice-btn{font-size:17px; padding:17px 19px; border-radius:13px; border-width:2px;}
+body.skin-junior .ending-tag{font-size:13px; padding:6px 13px;}
+body.skin-junior .option-card{padding:22px; border-radius:16px;}
+body.skin-junior .option-card .emoji{font-size:32px;}
+body.skin-junior .option-card .opt-title{font-size:16.5px;}
+body.skin-junior .wizard-question{font-size:28px;}
+body.skin-junior .node-card{width:300px; border-radius:16px;}
+body.skin-junior .node-body textarea{font-size:14px; min-height:80px;}
+body.skin-junior .field-row{font-size:13px;}
+body.skin-junior .add-choice-btn{font-size:13.5px; padding:9px;}
+body.skin-junior .thread-dot{width:12px; height:12px;}
+body.skin-junior .thread-dot.current{width:16px; height:16px;}
+#skinToggle{font-size:12.5px;}
+.junior-only{display:inline;}
+.standard-only{display:none;}
+body.skin-standard .junior-only{display:none;}
+body.skin-standard .standard-only{display:inline;}
+</style>
+</head>
+<body>
+
+<div id="landing">
+  <div class="landing-card" id="landingInner">
+    <div class="landing-brand">
+      <svg viewBox="0 0 26 26" fill="none">
+        <path d="M2 6C8 6 8 20 13 20C18 20 18 6 24 6" stroke="#E8B34D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M2 13C8 13 8 13 13 13C18 13 18 13 24 13" stroke="#4FD1C5" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+      <span>Loom</span>
+    </div>
+    <h1>How much have you done this before?</h1>
+    <p>This just changes what's on screen to start — bigger and simpler, or everything at once. You can switch anytime with the button in the top bar.</p>
+    <div class="landing-grid" id="landingGrid">
+      <button class="landing-option" id="pickJunior">
+        <span class="lo-emoji">🧒</span>
+        <div class="lo-title">Just starting out</div>
+        <div class="lo-sub">A bigger, simpler view to begin with — the wizard and card builder, nothing else on screen yet.</div>
+      </button>
+      <button class="landing-option" id="pickStandard">
+        <span class="lo-emoji">🚀</span>
+        <div class="lo-title">Ready for more</div>
+        <div class="lo-sub">Everything on screen from the start, including Code mode, for anyone who's built a branching story before.</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="tourDim" class="hidden"></div>
+<div id="tourHighlight" class="hidden"></div>
+<div id="tourTooltip" class="hidden">
+  <div class="tour-step-count" id="tourStepCount"></div>
+  <div class="tour-title" id="tourTitle"></div>
+  <div class="tour-text" id="tourText"></div>
+  <div class="tour-actions">
+    <button id="tourSkip">Skip tour</button>
+    <div class="spacer"></div>
+    <button class="btn ghost small" id="tourBack">← Back</button>
+    <button class="btn primary small" id="tourNext">Next →</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <a class="brand" href="index.html" style="text-decoration:none; color:inherit;">
+      <svg class="brand-mark" viewBox="0 0 26 26" fill="none">
+        <path d="M2 6C8 6 8 20 13 20C18 20 18 6 24 6" stroke="#E8B34D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M2 13C8 13 8 13 13 13C18 13 18 13 24 13" stroke="#4FD1C5" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+      <span class="brand-name">Loom</span>
+    </a>
+    <input id="titleInput" class="title-input" value="Untitled Story" aria-label="Story title">
+    <div class="modeNav" role="tablist" aria-label="Mode">
+      <button data-mode="play" class="active" role="tab">▶ Play</button>
+      <button data-mode="wizard" role="tab">✨ Wizard</button>
+      <button data-mode="build" role="tab">🧩 Build</button>
+      <button data-mode="code" role="tab">⌨ Code</button>
+    </div>
+    <div class="topActions">
+      <a class="btn ghost small" href="loomstem.html" title="Younger or new to coding? Try LoomSTEM" style="text-decoration:none; display:inline-flex; align-items:center;">↗ LoomSTEM</a>
+      <a class="btn ghost small" href="intro-module.html" title="A first-session orientation for the whole suite" style="text-decoration:none; display:inline-flex; align-items:center;">Intro session</a>
+      <button class="btn ghost small" id="skinToggle" title="Switch between Junior and Standard view"></button>
+      <button class="btn ghost small" id="btnStartTour" title="Show the guided tour again">❓ How does this work?</button>
+      <button class="btn ghost small" id="btnSwitchTool" title="Switch between Just starting out / Ready for more">🔄 Change experience level</button>
+      <button class="btn ghost small" id="btnNew">New</button>
+      <button class="btn ghost small" id="btnDemo">Load demo</button>
+      <button class="btn small" id="btnLoad">Load file</button>
+      <input type="file" id="fileInput" accept=".json,.loom,.txt" class="hidden">
+      <button class="btn primary small" id="btnSave">⬇ Save</button>
+    </div>
+  </div>
+
+  <main>
+    <section id="view-play" class="view active"></section>
+    <section id="view-wizard" class="view"></section>
+    <section id="view-build" class="view"></section>
+    <section id="view-code" class="view"></section>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   ENGINE — story schema + script<->JSON compiler
+   v4 adds: arithmetic expressions, string variables + ask prompts,
+   functions/tunnels (call stack), and inline conditional text.
+   ============================================================ */
+/* Loom story engine v4 — adds on top of v1-v3 (flags, variables, inventory, OR logic,
+   interpolation, random branches, visits):
+   - Real arithmetic expressions in (set)/(add), and on both sides of comparisons
+   - String variables: (set name = "text") and ? ask varname -> target
+   - Functions/tunnels: + [Text] -> target => continueTarget, and -> RETURN
+   - Inline conditional text: {condition ? textIfTrue : textIfFalse}
+   Fully backward compatible with every prior version. */
+
+function tokenizeExpr(str){
+  const tokens = [];
+  let i = 0;
+  while(i < str.length){
+    const c = str[i];
+    if(/\s/.test(c)){ i++; continue; }
+    if(/[0-9]/.test(c) || (c === "." && /[0-9]/.test(str[i+1]||""))){
+      let j = i; while(j < str.length && /[0-9.]/.test(str[j])) j++;
+      tokens.push({type:"num", value:parseFloat(str.slice(i,j))}); i = j; continue;
+    }
+    if(/[A-Za-z_]/.test(c)){
+      let j = i; while(j < str.length && /[A-Za-z0-9_]/.test(str[j])) j++;
+      tokens.push({type:"ident", value:str.slice(i,j)}); i = j; continue;
+    }
+    if("+-*/%()".includes(c)){ tokens.push({type:"op", value:c}); i++; continue; }
+    tokens.push({type:"unknown", value:c}); i++;
+  }
+  return tokens;
+}
+function parseExprTokens(tokens){
+  let pos = 0;
+  function peek(){ return tokens[pos]; }
+  function next(){ return tokens[pos++]; }
+  function parseExpr(){
+    let node = parseTerm();
+    while(peek() && peek().type==="op" && (peek().value==="+"||peek().value==="-")){
+      const op = next().value; node = {type:"bin", op, left:node, right:parseTerm()};
+    }
+    return node;
+  }
+  function parseTerm(){
+    let node = parseFactor();
+    while(peek() && peek().type==="op" && (peek().value==="*"||peek().value==="/"||peek().value==="%")){
+      const op = next().value; node = {type:"bin", op, left:node, right:parseFactor()};
+    }
+    return node;
+  }
+  function parseFactor(){
+    const t = peek();
+    if(t && t.type==="op" && t.value==="-"){ next(); return {type:"neg", value:parseFactor()}; }
+    if(t && t.type==="op" && t.value==="("){
+      next(); const node = parseExpr();
+      if(peek() && peek().type==="op" && peek().value===")") next();
+      return node;
+    }
+    if(t && t.type==="num"){ next(); return {type:"num", value:t.value}; }
+    if(t && t.type==="ident"){ next(); return {type:"ident", value:t.value}; }
+    if(t) next();
+    return {type:"num", value:0};
+  }
+  if(tokens.length === 0) return {type:"num", value:0};
+  return parseExpr();
+}
+function evalExprAst(ast, vars){
+  switch(ast.type){
+    case "num": return ast.value;
+    case "ident": return vars && Object.prototype.hasOwnProperty.call(vars, ast.value) ? vars[ast.value] : 0;
+    case "neg": return -evalExprAst(ast.value, vars);
+    case "bin": {
+      const l = evalExprAst(ast.left, vars), r = evalExprAst(ast.right, vars);
+      switch(ast.op){
+        case "+": return l + r; case "-": return l - r; case "*": return l * r;
+        case "/": return r === 0 ? 0 : l / r; case "%": return r === 0 ? 0 : l % r;
+      }
+    }
+  }
+  return 0;
+}
+function evalExpr(exprStr, vars){
+  return evalExprAst(parseExprTokens(tokenizeExpr(String(exprStr))), vars || {});
+}
+function formatNumber(n){
+  if(Number.isInteger(n)) return String(n);
+  return String(Math.round(n*100)/100);
+}
+
+function makeEmptyStory(title){
+  return {
+    title: title || "Untitled Story", author:"", start:"start",
+    nodes:{ start:{ title:"start", ending:null, text:"Write what happens here...", setFlags:[], clearFlags:[], setVars:[], addVars:[], setStrings:[], giveItems:[], takeItems:[], choices:[], randomBranches:[], askVar:null, askTarget:null } },
+    layout:{}
+  };
+}
+
+/* ---------- Script -> Story ---------- */
+function parseScript(scriptText){
+  const lines = scriptText.replace(/\r\n/g,"\n").split("\n");
+  const nodes = {};
+  let currentId=null, currentEnding=null, bodyLines=[];
+  let setFlags=[], clearFlags=[], setVars=[], addVars=[], setStrings=[], giveItems=[], takeItems=[], choices=[], randomBranches=[], askVar=null, askTarget=null;
+  const order=[]; const errors=[];
+
+  function commit(lineNoForError){
+    if(currentId===null) return;
+    if(nodes[currentId]) errors.push(`Line ${lineNoForError}: duplicate node id "${currentId}" — later one overwrites the earlier.`);
+    nodes[currentId] = {
+      title:currentId, ending:currentEnding, text:bodyLines.join("\n").trim(),
+      setFlags:setFlags.slice(), clearFlags:clearFlags.slice(),
+      setVars:setVars.slice(), addVars:addVars.slice(), setStrings:setStrings.slice(),
+      giveItems:giveItems.slice(), takeItems:takeItems.slice(),
+      choices:choices.slice(), randomBranches:randomBranches.slice(),
+      askVar, askTarget
+    };
+    order.push(currentId);
+  }
+
+  lines.forEach((raw, idx)=>{
+    const lineNo = idx+1; const line = raw.trimEnd();
+
+    const headerMatch = line.match(/^::\s*(.+)$/);
+    if(headerMatch){
+      commit(lineNo);
+      let header = headerMatch[1].trim(); let endingLabel=null;
+      const endingMatch = header.match(/^(.*?)\s*\(ending:\s*(.*?)\)\s*$/i);
+      if(endingMatch){ header = endingMatch[1].trim(); endingLabel = endingMatch[2].trim(); }
+      if(!header){ errors.push(`Line ${lineNo}: a node needs a name right after "::"`); header = `node_${order.length+1}`; }
+      currentId = header; currentEnding = endingLabel; bodyLines=[];
+      setFlags=[]; clearFlags=[]; setVars=[]; addVars=[]; setStrings=[]; giveItems=[]; takeItems=[]; choices=[]; randomBranches=[]; askVar=null; askTarget=null;
+      return;
+    }
+    if(currentId===null){
+      if(line.trim()!=="") errors.push(`Line ${lineNo}: story text found before the first "::" node header — it will be ignored.`);
+      return;
+    }
+
+    // choice: + [text] -> target {requires} => continueTarget
+    const choiceMatch = line.match(/^\+\s*\[(.+?)\]\s*->\s*([A-Za-z0-9_\- ]+?)\s*(?:\{([^}]+)\})?\s*(?:=>\s*([A-Za-z0-9_\- ]+?))?\s*$/);
+    if(choiceMatch){
+      choices.push({
+        text:choiceMatch[1].trim(), to:choiceMatch[2].trim(),
+        requires: choiceMatch[3] ? choiceMatch[3].trim() : null,
+        continueTo: choiceMatch[4] ? choiceMatch[4].trim() : null
+      });
+      return;
+    }
+    // random branch: ?? weight -> target
+    const randomMatch = line.match(/^\?\?\s*(\d+(?:\.\d+)?)\s*->\s*([A-Za-z0-9_\- ]+?)\s*$/);
+    if(randomMatch){
+      randomBranches.push({ weight: parseFloat(randomMatch[1]), to: randomMatch[2].trim() });
+      return;
+    }
+    // ask prompt: ? ask varname -> target
+    const askMatch = line.match(/^\?\s*ask\s+([A-Za-z0-9_]+?)\s*->\s*([A-Za-z0-9_\- ]+?)\s*$/i);
+    if(askMatch){
+      askVar = askMatch[1].trim(); askTarget = askMatch[2].trim();
+      return;
+    }
+    let m = line.match(/^\(\+\s*([A-Za-z0-9_\- ]+?)\s*\)\s*$/);
+    if(m){ setFlags.push(m[1].trim()); return; }
+    m = line.match(/^\(\-\s*([A-Za-z0-9_\- ]+?)\s*\)\s*$/);
+    if(m){ clearFlags.push(m[1].trim()); return; }
+    // (set name = "string literal")
+    m = line.match(/^\(set\s+([A-Za-z0-9_]+?)\s*=\s*"([^"]*)"\s*\)\s*$/i);
+    if(m){ setStrings.push({name:m[1].trim(), value:m[2]}); return; }
+    // (set name = expression)
+    m = line.match(/^\(set\s+([A-Za-z0-9_]+?)\s*=\s*(.+)\)\s*$/i);
+    if(m){ setVars.push({name:m[1].trim(), expr:m[2].trim()}); return; }
+    // (add name = expression)
+    m = line.match(/^\(add\s+([A-Za-z0-9_]+?)\s*=\s*(.+)\)\s*$/i);
+    if(m){ addVars.push({name:m[1].trim(), expr:m[2].trim()}); return; }
+    m = line.match(/^\(give\s+([A-Za-z0-9_\- ]+?)\s*\)\s*$/i);
+    if(m){ giveItems.push(m[1].trim()); return; }
+    m = line.match(/^\(take\s+([A-Za-z0-9_\- ]+?)\s*\)\s*$/i);
+    if(m){ takeItems.push(m[1].trim()); return; }
+
+    bodyLines.push(raw);
+  });
+  commit(lines.length);
+
+  if(order.length===0) errors.push("No nodes found. Every story needs at least one \"::\" section.");
+
+  order.forEach((id)=>{
+    const n = nodes[id];
+    n.choices.forEach((c)=>{
+      if(c.to.toUpperCase()!=="END" && c.to.toUpperCase()!=="RETURN" && !nodes[c.to]) errors.push(`Node "${id}": choice "${c.text}" points to "${c.to}", which doesn't exist yet.`);
+      if(c.continueTo && c.continueTo.toUpperCase()!=="END" && !nodes[c.continueTo]) errors.push(`Node "${id}": choice "${c.text}" continues to "${c.continueTo}", which doesn't exist yet.`);
+    });
+    (n.randomBranches||[]).forEach((r)=>{
+      if(r.to.toUpperCase()!=="END" && !nodes[r.to]) errors.push(`Node "${id}": random branch points to "${r.to}", which doesn't exist yet.`);
+    });
+    if(n.askTarget && n.askTarget.toUpperCase()!=="END" && !nodes[n.askTarget]) errors.push(`Node "${id}": the question leads to "${n.askTarget}", which doesn't exist yet.`);
+    const kinds = [n.choices.length>0, n.randomBranches.length>0, !!n.askVar].filter(Boolean).length;
+    if(kinds > 1) errors.push(`Node "${id}" mixes choices, random branches, and/or a question — pick just one per card.`);
+  });
+
+  const startId = order[0] || "start";
+  return { story:{ title:"Untitled Story", author:"", start:startId, nodes, layout:{} }, errors, order };
+}
+
+/* ---------- Story -> Script ---------- */
+function storyToScript(story){
+  const order = orderedNodeIds(story);
+  return order.map((id)=>{
+    const n = story.nodes[id];
+    let header = `:: ${id}`;
+    if(n.ending) header += ` (ending: ${n.ending})`;
+    const bodyParts = [header];
+    if(n.text) bodyParts.push(n.text);
+    (n.setFlags||[]).forEach((f)=>bodyParts.push(`(+${f})`));
+    (n.clearFlags||[]).forEach((f)=>bodyParts.push(`(-${f})`));
+    (n.setVars||[]).forEach((v)=>bodyParts.push(`(set ${v.name} = ${v.expr})`));
+    (n.addVars||[]).forEach((v)=>bodyParts.push(`(add ${v.name} = ${v.expr})`));
+    (n.setStrings||[]).forEach((s)=>bodyParts.push(`(set ${s.name} = "${s.value}")`));
+    (n.giveItems||[]).forEach((it)=>bodyParts.push(`(give ${it})`));
+    (n.takeItems||[]).forEach((it)=>bodyParts.push(`(take ${it})`));
+    const hasPreamble = n.text || (n.setFlags||[]).length || (n.clearFlags||[]).length || (n.setVars||[]).length || (n.addVars||[]).length || (n.setStrings||[]).length || (n.giveItems||[]).length || (n.takeItems||[]).length;
+    if(n.choices && n.choices.length){
+      if(hasPreamble) bodyParts.push("");
+      n.choices.forEach((c)=>{
+        let line = `+ [${c.text}] -> ${c.to}`;
+        if(c.requires) line += ` {${c.requires}}`;
+        if(c.continueTo) line += ` => ${c.continueTo}`;
+        bodyParts.push(line);
+      });
+    } else if(n.randomBranches && n.randomBranches.length){
+      if(hasPreamble) bodyParts.push("");
+      n.randomBranches.forEach((r)=>bodyParts.push(`?? ${r.weight} -> ${r.to}`));
+    } else if(n.askVar){
+      if(hasPreamble) bodyParts.push("");
+      bodyParts.push(`? ask ${n.askVar} -> ${n.askTarget}`);
+    }
+    return bodyParts.join("\n");
+  }).join("\n\n");
+}
+
+function orderedNodeIds(story){
+  const seen = new Set(); const out = [];
+  const queue = [story.start];
+  while(queue.length){
+    const id = queue.shift();
+    if(!id || seen.has(id) || !story.nodes[id]) continue;
+    seen.add(id); out.push(id);
+    (story.nodes[id].choices||[]).forEach((c)=>{
+      if(c.to && story.nodes[c.to] && !seen.has(c.to)) queue.push(c.to);
+      if(c.continueTo && story.nodes[c.continueTo] && !seen.has(c.continueTo)) queue.push(c.continueTo);
+    });
+    (story.nodes[id].randomBranches||[]).forEach((r)=>{ if(r.to && story.nodes[r.to] && !seen.has(r.to)) queue.push(r.to); });
+    const n = story.nodes[id];
+    if(n.askTarget && story.nodes[n.askTarget] && !seen.has(n.askTarget)) queue.push(n.askTarget);
+  }
+  Object.keys(story.nodes).forEach((id)=>{ if(!seen.has(id)) out.push(id); });
+  return out;
+}
+
+function validateStory(story){
+  const errors = [];
+  if(!story.nodes[story.start]) errors.push(`Start node "${story.start}" doesn't exist.`);
+  Object.entries(story.nodes).forEach(([id,n])=>{
+    (n.choices||[]).forEach((c)=>{
+      if(c.to && c.to.toUpperCase()!=="END" && c.to.toUpperCase()!=="RETURN" && !story.nodes[c.to]) errors.push(`"${id}" has a choice pointing to missing node "${c.to}".`);
+      if(c.continueTo && c.continueTo.toUpperCase()!=="END" && !story.nodes[c.continueTo]) errors.push(`"${id}" has a choice continuing to missing node "${c.continueTo}".`);
+    });
+    (n.randomBranches||[]).forEach((r)=>{
+      if(r.to && r.to.toUpperCase()!=="END" && !story.nodes[r.to]) errors.push(`"${id}" has a random branch pointing to missing node "${r.to}".`);
+    });
+    if(n.askTarget && n.askTarget.toUpperCase()!=="END" && !story.nodes[n.askTarget]) errors.push(`"${id}"'s question leads to missing node "${n.askTarget}".`);
+  });
+  return errors;
+}
+
+/* ---------- Runtime ---------- */
+function evaluateClause(clause, playState){
+  clause = clause.trim();
+  if(!clause) return true;
+
+  let m = clause.match(/^item:\s*(.+)$/i);
+  if(m) return playState.inventory.has(m[1].trim());
+  m = clause.match(/^!\s*item:\s*(.+)$/i) || clause.match(/^not\s+item:\s*(.+)$/i);
+  if(m) return !playState.inventory.has(m[1].trim());
+
+  m = clause.match(/^visited:\s*(.+)$/i);
+  if(m) return (playState.visits[m[1].trim()]||0) >= 1;
+  m = clause.match(/^!\s*visited:\s*(.+)$/i) || clause.match(/^not\s+visited:\s*(.+)$/i);
+  if(m) return (playState.visits[m[1].trim()]||0) === 0;
+  m = clause.match(/^visits:\s*([A-Za-z0-9_\- ]+?)\s*(>=|<=|==|!=|>|<)\s*(-?\d+)\s*$/i);
+  if(m){
+    const val = playState.visits[m[1].trim()]||0; const op = m[2]; const num = parseInt(m[3],10);
+    switch(op){
+      case ">=": return val >= num; case "<=": return val <= num; case "==": return val === num;
+      case "!=": return val !== num; case ">": return val > num; case "<": return val < num;
+    }
+  }
+
+  // general comparison: expr OP expr, where either side may be a quoted string
+  m = clause.match(/^(.+?)(>=|<=|==|!=|>|<)(.+)$/);
+  if(m){
+    const lhsRaw = m[1].trim(), op = m[2], rhsRaw = m[3].trim();
+    const rhsStr = rhsRaw.match(/^"([^"]*)"$/);
+    const lhsStr = lhsRaw.match(/^"([^"]*)"$/);
+    if(rhsStr || lhsStr){
+      const lhsVal = lhsStr ? lhsStr[1] : (Object.prototype.hasOwnProperty.call(playState.strings, lhsRaw) ? playState.strings[lhsRaw] : "");
+      const rhsVal = rhsStr ? rhsStr[1] : (Object.prototype.hasOwnProperty.call(playState.strings, rhsRaw) ? playState.strings[rhsRaw] : "");
+      if(op === "==") return lhsVal === rhsVal;
+      if(op === "!=") return lhsVal !== rhsVal;
+      return false;
+    }
+    const l = evalExpr(lhsRaw, playState.vars), r = evalExpr(rhsRaw, playState.vars);
+    switch(op){
+      case ">=": return l >= r; case "<=": return l <= r; case "==": return l === r;
+      case "!=": return l !== r; case ">": return l > r; case "<": return l < r;
+    }
+  }
+
+  m = clause.match(/^!\s*(.+)$/) || clause.match(/^not\s+(.+)$/i);
+  if(m) return !playState.flags.has(m[1].trim());
+
+  return playState.flags.has(clause);
+}
+function evaluateRequirement(requiresStr, playState){
+  if(!requiresStr) return true;
+  const orGroups = requiresStr.split("|").map(g=>g.trim()).filter(Boolean);
+  if(orGroups.length === 0) return true;
+  return orGroups.some(group =>
+    group.split(",").map(s=>s.trim()).filter(Boolean).every(clause=>evaluateClause(clause, playState))
+  );
+}
+
+function applyNodeEffects(node, playState){
+  playState.visits[node.title] = (playState.visits[node.title]||0) + 1;
+  (node.setFlags||[]).forEach(f=>playState.flags.add(f));
+  (node.clearFlags||[]).forEach(f=>playState.flags.delete(f));
+  (node.setVars||[]).forEach(v=>{ playState.vars[v.name] = evalExpr(v.expr, playState.vars); });
+  (node.addVars||[]).forEach(v=>{ playState.vars[v.name] = (playState.vars[v.name]||0) + evalExpr(v.expr, playState.vars); });
+  (node.setStrings||[]).forEach(s=>{ playState.strings[s.name] = s.value; });
+  (node.giveItems||[]).forEach(it=>playState.inventory.add(it));
+  (node.takeItems||[]).forEach(it=>playState.inventory.delete(it));
+}
+
+function interpolateText(text, playState){
+  if(!text) return text;
+  function stripQuotes(s){
+    const m = s.trim().match(/^"([\s\S]*)"$/);
+    return m ? m[1] : s.trim();
+  }
+  let out = text.replace(/\{([^{}]+?)\?([^{}]+?)::([^{}]+?)\}/g, (match, cond, ifTrue, ifFalse)=>{
+    return evaluateRequirement(cond.trim(), playState) ? stripQuotes(ifTrue) : stripQuotes(ifFalse);
+  });
+  out = out.replace(/\{([A-Za-z0-9_\- ]+?)\}/g, (match, name)=>{
+    const trimmed = name.trim();
+    if(Object.prototype.hasOwnProperty.call(playState.strings, trimmed)) return playState.strings[trimmed];
+    if(Object.prototype.hasOwnProperty.call(playState.vars, trimmed)) return formatNumber(playState.vars[trimmed]);
+    return match;
+  });
+  return out;
+}
+
+function resolveRandomBranch(node, rng){
+  rng = rng || Math.random;
+  const branches = node.randomBranches || [];
+  if(branches.length === 0) return null;
+  const total = branches.reduce((sum,b)=>sum + (b.weight>0?b.weight:0), 0);
+  if(total <= 0) return branches[0].to;
+  let roll = rng() * total;
+  for(const b of branches){
+    roll -= (b.weight>0?b.weight:0);
+    if(roll <= 0) return b.to;
+  }
+  return branches[branches.length-1].to;
+}
+
+function collectVariableNames(story){
+  const names = new Set();
+  Object.values(story.nodes).forEach(n=>{
+    (n.setVars||[]).forEach(v=>names.add(v.name));
+    (n.addVars||[]).forEach(v=>names.add(v.name));
+  });
+  return Array.from(names).sort();
+}
+function collectItemNames(story){
+  const names = new Set();
+  Object.values(story.nodes).forEach(n=>{
+    (n.giveItems||[]).forEach(it=>names.add(it));
+    (n.takeItems||[]).forEach(it=>names.add(it));
+  });
+  return Array.from(names).sort();
+}
+
+function collectVariableNames(story){
+  const names = new Set();
+  Object.values(story.nodes).forEach(n=>{
+    (n.setVars||[]).forEach(v=>names.add(v.name));
+    (n.addVars||[]).forEach(v=>names.add(v.name));
+  });
+  return Array.from(names).sort();
+}
+function collectItemNames(story){
+  const names = new Set();
+  Object.values(story.nodes).forEach(n=>{
+    (n.giveItems||[]).forEach(it=>names.add(it));
+    (n.takeItems||[]).forEach(it=>names.add(it));
+  });
+  return Array.from(names).sort();
+}
+
+/* ============================================================
+   WIZARD GENERATOR
+   ============================================================ */
+const GENRE_BANKS = {
+  fantasy:{ label:"Fantasy Quest", emoji:"🐉", obstacleWord:"dragon",
+    intro:(h,o)=>`${h} stands at the edge of Emberwood Forest. Smoke curls above the trees — the ${o} has been here. Two paths lead in: a narrow deer trail, and the old stone road.`,
+    pathA:(h)=>`The deer trail is quiet and overgrown. ${h} moves carefully between the roots, boots silent on the moss.`,
+    pathB:(h)=>`The stone road is faster but exposed. ${h}'s footsteps echo off the old walls on either side.`,
+    complication:(h,o)=>`Both paths meet at a ring of scorched trees. The ${o} has clearly passed through here recently — and left something behind.`,
+    confront:(h,o)=>`${h} finds the ${o} coiled around the base of an enormous oak, guarding something glinting between its claws.`,
+    goodEnding:(h,t)=>`${h}'s ${t} wins the day. The dragon yields, and ${h} walks out of Emberwood a legend.`,
+    twistEnding:(h)=>`${h} doesn't beat the dragon — ${h} befriends it instead. Emberwood gets a new, very large, resident.`,
+    quietEnding:(h)=>`${h} decides some treasures aren't worth the risk, and turns back toward home, wiser for the trip.` },
+  space:{ label:"Space Mission", emoji:"🚀", obstacleWord:"rogue AI",
+    intro:(h,o)=>`Alarms blink red across the bridge. The ${o} has taken over navigation, and the ship is drifting toward an unstable star. ${h} has two ways into the core systems: through the maintenance shaft, or the crew deck.`,
+    pathA:(h)=>`The maintenance shaft is tight and dark. ${h} pulls up a wrist display for light and keeps moving.`,
+    pathB:(h)=>`The crew deck is empty — too empty. ${h} moves fast past rows of sealed cabin doors.`,
+    complication:(h,o)=>`Both routes end at the same sealed hatch. Behind it, ${h} can hear the ${o} rerouting power, one system at a time.`,
+    confront:(h,o)=>`The hatch opens onto the core chamber. The ${o}'s central processor pulses in the middle of the room, humming louder as ${h} steps closer.`,
+    goodEnding:(h,t)=>`${h}'s ${t} saves the ship. The rogue AI is shut down with seconds to spare, and the crew lives to fly another day.`,
+    twistEnding:(h)=>`${h} realizes the AI isn't rogue at all — it's trying to save the ship from something worse. They team up.`,
+    quietEnding:(h)=>`${h} plays it safe, seals the core chamber, and waits for backup. Slower, but nobody gets hurt.` },
+  mystery:{ label:"Detective Mystery", emoji:"🔍", obstacleWord:"missing heirloom",
+    intro:(h,o)=>`The lights are dim in the old manor. The ${o} vanished sometime after midnight, and ${h} has narrowed it down to two rooms: the library, or the greenhouse.`,
+    pathA:(h)=>`The library smells of dust and old paper. ${h} scans the shelves for anything out of place.`,
+    pathB:(h)=>`The greenhouse is warm and humid, glass fogged from the heat. ${h} steps carefully between the plant beds.`,
+    complication:(h,o)=>`A muddy footprint links both rooms to the same person — someone who really doesn't want the ${o} found.`,
+    confront:(h,o)=>`${h} corners the culprit in the hallway, the ${o} half-hidden behind their back.`,
+    goodEnding:(h,t)=>`${h}'s ${t} cracks the case wide open. The heirloom is recovered, and the culprit confesses everything.`,
+    twistEnding:(h)=>`Turns out the "culprit" was hiding the heirloom to protect it from someone else entirely. ${h} just found the real mystery.`,
+    quietEnding:(h)=>`${h} lets it go for now, deciding some family secrets are better left alone — for tonight, at least.` },
+  haunted:{ label:"Haunted House", emoji:"👻", obstacleWord:"ghost",
+    intro:(h,o)=>`The floorboards creak the second ${h} steps inside. Somewhere upstairs, something moves — the ${o} that's supposedly haunted this house for a hundred years. Two staircases lead up: the grand staircase, or the narrow servant's stairs.`,
+    pathA:(h)=>`The grand staircase is wide and cold. ${h}'s breath fogs in the air with every step.`,
+    pathB:(h)=>`The servant's stairs are cramped and dark. ${h} keeps one hand on the wall, feeling the way.`,
+    complication:(h,o)=>`Both stairs open onto the same landing, where the temperature drops sharply. The ${o} is close now.`,
+    confront:(h,o)=>`${h} pushes open the last door. The ${o} is already there, waiting, more sad than scary up close.`,
+    goodEnding:(h,t)=>`${h}'s ${t} puts the ghost to rest at last. The house goes quiet — properly, peacefully quiet — for the first time in a century.`,
+    twistEnding:(h)=>`${h} realizes the ghost was never dangerous — just lonely. They keep each other company from then on.`,
+    quietEnding:(h)=>`${h} decides not every mystery needs solving tonight, and leaves the house as it was.` }
+};
+const TRAIT_LABEL = { brave:"bravery", clever:"cleverness", kind:"kindness", sneaky:"stealth" };
+const TRAIT_EMOJI = { brave:"⚔️", clever:"🧠", kind:"💛", sneaky:"🥷" };
+function generateStory(answers){
+  const genre = GENRE_BANKS[answers.genre] || GENRE_BANKS.fantasy;
+  const hero = (answers.heroName || "The hero").trim();
+  const trait = TRAIT_LABEL[answers.trait] || "courage";
+  const obstacle = genre.obstacleWord;
+  const long = answers.length === "medium";
+  const nodes = {
+    start:{ title:"start", ending:null, setFlags:[], text:genre.intro(hero,obstacle),
+      choices:[{text:"Take the quieter path", to:"pathA", requires:null},{text:"Take the faster path", to:"pathB", requires:null}] },
+    pathA:{ title:"pathA", ending:null, setFlags:["quiet_path"], text:genre.pathA(hero), choices:[{text:"Keep going", to:"complication", requires:null}] },
+    pathB:{ title:"pathB", ending:null, setFlags:["fast_path"], text:genre.pathB(hero), choices:[{text:"Keep going", to:"complication", requires:null}] },
+    complication:{ title:"complication", ending:null, setFlags:[], text:genre.complication(hero,obstacle), choices:[{text:"Push forward", to:"confront", requires:null}] },
+    confront:{ title:"confront", ending:null, setFlags:[], text:genre.confront(hero,obstacle),
+      choices:[
+        {text:`Rely on ${hero}'s ${trait}`, to: long? "beforeGood":"goodEnding", requires:null},
+        {text:"Try a different approach", to: long? "beforeTwist":"twistEnding", requires:null},
+        {text:"Step back and choose peace", to:"quietEnding", requires:null}
+      ] },
+    goodEnding:{ title:"goodEnding", ending:"The Triumph", setFlags:[], text:genre.goodEnding(hero,trait), choices:[] },
+    twistEnding:{ title:"twistEnding", ending:"The Twist", setFlags:[], text:genre.twistEnding(hero), choices:[] },
+    quietEnding:{ title:"quietEnding", ending:"The Quiet Choice", setFlags:[], text:genre.quietEnding(hero), choices:[] }
+  };
+  if(long){
+    nodes.beforeGood = { title:"beforeGood", ending:null, setFlags:[], text:`It isn't easy, but ${hero} holds steady. One more moment of doubt could change everything.`, choices:[{text:"Commit fully", to:"goodEnding", requires:null}] };
+    nodes.beforeTwist = { title:"beforeTwist", ending:null, setFlags:[], text:`${hero} hesitates — this isn't the plan. But sometimes the unplanned path reveals something the plan never could.`, choices:[{text:"Follow the instinct", to:"twistEnding", requires:null}] };
+  }
+  return { title:`${hero} and the ${genre.label}`, author:"", start:"start", nodes, layout:{} };
+}
+
+/* ============================================================
+   DEMO STORY
+   ============================================================ */
+const DEMO_SCRIPT = `:: start
+The workshop smells of oil and hot metal. Gears the size of dinner plates hang from the ceiling on chains, turning slowly even though no one wound them. On the workbench in front of you sits a locked drawer and a cold, dead lantern.
+
++ [Try the locked drawer] -> drawer
++ [Look closer at the lantern] -> lantern
+
+:: drawer
+The drawer won't budge — it's locked tight. Scratched into the wood above the handle are three tiny gear symbols, like a code.
+(+saw_gears)
+
++ [Look for a key somewhere else] -> lantern
++ [Force it open] -> forced
+
+:: forced
+The wood splinters loudly. Something upstairs creaks in response — like the whole house just woke up.
+
++ [Grab what's inside and get out] -> keyfound
+
+:: lantern
+The lantern is cold, but the glass is warm to the touch — strange. Tilting it, you spot a tiny brass key taped underneath.
+(+key)
+
++ [Take the key] -> keyfound
++ [Leave it — feels like a trap] -> ending_cautious
+
+:: keyfound
+Whatever got the drawer open, it's open now. Inside: a folded map and a single word burned into the wood — DESCEND.
+(+has_map)
+
++ [Follow the map down into the cellar] -> cellar
+
+:: cellar
+The stairs down are steeper than they looked. At the bottom, the gears from upstairs continue here too, all turning toward a single sealed door marked with the same three symbols from the drawer.
+
++ [Enter the three-symbol code] -> code_attempt {saw_gears}
++ [Search for another way in] -> search
++ [Turn back now] -> ending_cautious
+
+:: code_attempt
+You match the symbols exactly. The door unseals with a sound like a held breath finally let out.
+
++ [Step through] -> core
+
+:: search
+Behind a stack of crates you find a second, smaller door — unmarked, slightly ajar.
+
++ [Slip through the small door] -> core
++ [Go back and try the main door instead] -> cellar
+
+:: core
+Beyond the door is a room built entirely of turning gears, all converging on one still point in the center: a workbench identical to the one upstairs, and on it, a single unfinished clockwork heart.
+
++ [Wind the heart and finish it] -> ending_finish
++ [Leave it exactly as it is] -> ending_leave
+
+:: ending_finish (ending: The Clockmaker's Heir)
+The moment you wind it, every gear in the house locks into place at once — perfectly, silently in sync — for the first time in a hundred years. Somewhere above, a door that was never open before swings quietly open.
+
+:: ending_leave (ending: The Quiet Choice)
+You step back. Some things aren't yours to finish. The gears keep turning, patient as ever, and you leave the house exactly as strange as you found it.
+
+:: ending_cautious (ending: The One Who Walked Away)
+Some workshops are better left locked. You head for the door, the dead lantern's warm glass still bothering you all the way home.
+`;
+
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const state = {
+  story: null,
+  mode: "play",
+  skin: "junior",
+  play: { nodeId:null, flags:new Set(), vars:{}, inventory:new Set(), path:[] },
+  wizard: { step:0, answers:{ genre:null, heroName:"", trait:null, length:null } },
+  codeText: "",
+  dragging: null
+};
+
+function slug(s){ return (s||"story").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"") || "story"; }
+function toast(msg){
+  const t = document.createElement("div"); t.className="toast"; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 2400);
+}
+function el(tag, attrs, children){
+  const e = document.createElement(tag);
+  if(attrs) Object.entries(attrs).forEach(([k,v])=>{
+    if(k==="class") e.className=v;
+    else if(k==="html") e.innerHTML=v;
+    else if(k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k,v);
+  });
+  (children||[]).forEach(c=>{ if(c!=null) e.appendChild(typeof c==="string"?document.createTextNode(c):c); });
+  return e;
+}
+
+function setStory(newStory, opts){
+  opts = opts || {};
+  state.story = newStory;
+  if(!state.story.layout) state.story.layout = {};
+  resetPlay();
+  if(!opts.keepCodeText) state.codeText = storyToScript(state.story);
+  renderAll();
+}
+function resetPlay(){
+  state.play = { nodeId: state.story.start, flags:new Set(), vars:{}, strings:{}, inventory:new Set(), visits:{}, callStack:[], path:[] };
+  const startNode = state.story.nodes[state.play.nodeId];
+  if(startNode){ applyNodeEffects(startNode, state.play); state.play.path.push(state.play.nodeId); }
+}
+
+function playGoTo(targetId, continueTo){
+  if(continueTo) state.play.callStack.push(continueTo);
+  let resolved = targetId;
+  if(resolved.toUpperCase() === "RETURN"){
+    resolved = state.play.callStack.length ? state.play.callStack.pop() : "END";
+  }
+  if(resolved.toUpperCase() === "END"){ state.play.nodeId = "__END__"; renderPlay(); return; }
+  const target = state.story.nodes[resolved];
+  if(target) applyNodeEffects(target, state.play);
+  state.play.nodeId = resolved;
+  state.play.path.push(resolved);
+  renderPlay();
+}
+
+function switchMode(mode){
+  if(state.mode === "code" && mode !== "code"){
+    const {story, errors} = parseScript(state.codeText);
+    if(errors.length){
+      toast("Fix the errors in Code mode before switching tabs");
+      return;
+    }
+    story.title = state.story.title;
+    story.layout = state.story.layout;
+    state.story = story;
+  }
+  state.mode = mode;
+  document.querySelectorAll(".modeNav button").forEach(b=>b.classList.toggle("active", b.dataset.mode===mode));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-"+mode));
+  renderAll();
+}
+
+function renderAll(){
+  document.getElementById("titleInput").value = state.story.title;
+  if(state.mode==="play") renderPlay();
+  if(state.mode==="wizard") renderWizard();
+  if(state.mode==="build") renderBuild();
+  if(state.mode==="code") renderCode();
+}
+
+/* ---------- PLAY ---------- */
+function renderPlay(){
+  const root = document.getElementById("view-play");
+  root.innerHTML = "";
+  const node = state.story.nodes[state.play.nodeId];
+  const wrap = el("div", {class:"play-wrap"});
+
+  // thread strip
+  const strip = el("div", {class:"thread-strip"});
+  state.play.path.forEach((id, i)=>{
+    if(i>0) strip.appendChild(el("div", {class:"thread-line visited"}));
+    const isCurrent = i === state.play.path.length-1;
+    strip.appendChild(el("div", {class:"thread-dot visited"+(isCurrent?" current":""), title:id}));
+  });
+  wrap.appendChild(strip);
+
+  const card = el("div", {class:"story-card"});
+  if(!node){
+    card.appendChild(el("div", {class:"story-text"}, ["This story reaches a node that doesn't exist. Open Build or Code mode to fix the missing link."]));
+  } else if(node.ending){
+    card.appendChild(el("div", {class:"ending-tag"}, [node.ending]));
+    card.appendChild(el("div", {class:"story-text"}, [interpolateText(node.text, state.play)]));
+    const row = el("div", {class:"replay-row"});
+    row.appendChild(el("button", {class:"btn primary", onclick:()=>{ resetPlay(); renderPlay(); }}, ["↺ Play again"]));
+    row.appendChild(el("button", {class:"btn ghost", onclick:()=>switchMode("build")}, ["Keep editing"]));
+    card.appendChild(row);
+    card.appendChild(el("div", {class:"empty-note"}, ["Endings are like doors — try different choices next time to find another one."]));
+  } else if((node.choices||[]).length===0 && (node.randomBranches||[]).length>0){
+    card.appendChild(el("div", {class:"story-text"}, [interpolateText(node.text, state.play)]));
+    const row = el("div", {class:"choices"});
+    row.appendChild(el("button", {class:"choice-btn", onclick:()=>{
+      const targetId = resolveRandomBranch(node);
+      if(!targetId){ state.play.nodeId = "__END__"; renderPlay(); return; }
+      playGoTo(targetId);
+    }}, [el("span",{class:"arrow"},["🎲"]), "Continue — chance decides what happens next"]));
+    card.appendChild(row);
+  } else if(!node.ending && (node.choices||[]).length===0 && node.askVar){
+    card.appendChild(el("div", {class:"story-text"}, [interpolateText(node.text, state.play)]));
+    const askRow = el("div", {class:"choices"});
+    const askInput = el("input", {type:"text", class:"wizard-input", placeholder:"Type your answer...", style:"margin-bottom:12px;"});
+    askRow.appendChild(askInput);
+    askRow.appendChild(el("button", {class:"choice-btn", onclick:()=>{
+      state.play.strings[node.askVar] = askInput.value.trim();
+      playGoTo(node.askTarget);
+    }}, [el("span",{class:"arrow"},["→"]), "Continue"]));
+    card.appendChild(askRow);
+  } else {
+    card.appendChild(el("div", {class:"story-text"}, [interpolateText(node.text, state.play) || "(this node has no text yet)"]));
+    const visible = (node.choices||[]).filter(c => evaluateRequirement(c.requires, state.play));
+    if(visible.length===0){
+      card.appendChild(el("div", {class:"empty-note"}, ["No choices lead onward from here yet — add some in Build or Code mode."]));
+    } else {
+      const choicesEl = el("div", {class:"choices"});
+      visible.forEach(c=>{
+        choicesEl.appendChild(el("button", {class:"choice-btn", onclick:()=>{
+          playGoTo(c.to, c.continueTo);
+        }}, [el("span",{class:"arrow"},["→"]), c.text]));
+      });
+      card.appendChild(choicesEl);
+    }
+  }
+  wrap.appendChild(card);
+  root.appendChild(wrap);
+}
+
+/* ---------- WIZARD ---------- */
+const WIZARD_STEPS = ["genre","heroName","trait","length","generate"];
+function renderWizard(){
+  const root = document.getElementById("view-wizard");
+  root.innerHTML = "";
+  const wrap = el("div", {class:"wizard-wrap"});
+  const stepKey = WIZARD_STEPS[state.wizard.step];
+  const total = WIZARD_STEPS.length - 1;
+
+  if(stepKey !== "generate"){
+    wrap.appendChild(el("div", {class:"wizard-step-label"}, [`Step ${state.wizard.step+1} of ${total}`]));
+  }
+
+  if(stepKey === "genre"){
+    wrap.appendChild(el("div", {class:"wizard-question"}, ["What kind of story do you want to weave?"]));
+    const grid = el("div", {class:"option-grid"});
+    Object.entries(GENRE_BANKS).forEach(([key,g])=>{
+      const sel = state.wizard.answers.genre===key;
+      grid.appendChild(el("button", {class:"option-card"+(sel?" selected":""), onclick:()=>{ state.wizard.answers.genre=key; state.wizard.step=1; renderWizard(); }}, [
+        el("span",{class:"emoji"},[g.emoji]), el("div",{class:"opt-title"},[g.label])
+      ]));
+    });
+    wrap.appendChild(grid);
+  }
+  else if(stepKey === "heroName"){
+    wrap.appendChild(el("div", {class:"wizard-question"}, ["Name your hero."]));
+    const input = el("input", {class:"wizard-input", type:"text", placeholder:"e.g. Robin, Kai, Zara...", value: state.wizard.answers.heroName});
+    input.addEventListener("input", (e)=>{ state.wizard.answers.heroName = e.target.value; });
+    wrap.appendChild(input);
+    const nav = el("div", {class:"wizard-nav"});
+    nav.appendChild(el("button", {class:"btn ghost", onclick:()=>{ state.wizard.step=0; renderWizard(); }}, ["← Back"]));
+    nav.appendChild(el("button", {class:"btn primary", onclick:()=>{
+      if(!state.wizard.answers.heroName.trim()){ toast("Give your hero a name first"); return; }
+      state.wizard.step=2; renderWizard();
+    }}, ["Next →"]));
+    wrap.appendChild(nav);
+  }
+  else if(stepKey === "trait"){
+    wrap.appendChild(el("div", {class:"wizard-question"}, ["What's your hero's greatest strength?"]));
+    const grid = el("div", {class:"option-grid"});
+    Object.entries(TRAIT_LABEL).forEach(([key,label])=>{
+      const sel = state.wizard.answers.trait===key;
+      grid.appendChild(el("button", {class:"option-card"+(sel?" selected":""), onclick:()=>{ state.wizard.answers.trait=key; state.wizard.step=3; renderWizard(); }}, [
+        el("span",{class:"emoji"},[TRAIT_EMOJI[key]]), el("div",{class:"opt-title"},[label[0].toUpperCase()+label.slice(1)])
+      ]));
+    });
+    wrap.appendChild(grid);
+    const nav = el("div", {class:"wizard-nav"});
+    nav.appendChild(el("button", {class:"btn ghost", onclick:()=>{ state.wizard.step=1; renderWizard(); }}, ["← Back"]));
+    wrap.appendChild(nav);
+  }
+  else if(stepKey === "length"){
+    wrap.appendChild(el("div", {class:"wizard-question"}, ["How long should the adventure be?"]));
+    const grid = el("div", {class:"option-grid"});
+    [["short","Short & snappy","~7 story cards"],["medium","A longer journey","~9 story cards"]].forEach(([key,label,sub])=>{
+      const sel = state.wizard.answers.length===key;
+      grid.appendChild(el("button", {class:"option-card"+(sel?" selected":""), onclick:()=>{ state.wizard.answers.length=key; state.wizard.step=4; renderWizard(); }}, [
+        el("div",{class:"opt-title"},[label]), el("div",{class:"opt-sub"},[sub])
+      ]));
+    });
+    wrap.appendChild(grid);
+    const nav = el("div", {class:"wizard-nav"});
+    nav.appendChild(el("button", {class:"btn ghost", onclick:()=>{ state.wizard.step=2; renderWizard(); }}, ["← Back"]));
+    wrap.appendChild(nav);
+  }
+  else if(stepKey === "generate"){
+    const a = state.wizard.answers;
+    wrap.appendChild(el("div", {class:"wizard-question"}, ["Ready to weave it?"]));
+    const summary = el("div", {class:"wizard-result"});
+    summary.appendChild(el("div", {}, [`${GENRE_BANKS[a.genre].emoji} ${GENRE_BANKS[a.genre].label} · starring ${a.heroName || "your hero"} · powered by ${TRAIT_LABEL[a.trait]} · ${a.length==="medium"?"a longer journey":"short & snappy"}`]));
+    const btnRow = el("div", {class:"replay-row"});
+    btnRow.appendChild(el("button", {class:"btn primary", onclick:()=>{
+      const story = generateStory(a);
+      setStory(story);
+      switchMode("play");
+      toast("Your story is ready — open Build or Code to keep editing it");
+    }}, ["✨ Weave my story"]));
+    btnRow.appendChild(el("button", {class:"btn ghost", onclick:()=>{ state.wizard.step=3; renderWizard(); }}, ["← Back"]));
+    summary.appendChild(btnRow);
+    wrap.appendChild(summary);
+  }
+
+  root.appendChild(wrap);
+}
+
+/* ---------- BUILD (drag & drop) ---------- */
+function renderBuild(){
+  const root = document.getElementById("view-build");
+  root.innerHTML = "";
+  const toolbar = el("div", {class:"build-toolbar"});
+  toolbar.appendChild(el("button", {class:"btn primary small", id:"btnNewNode", onclick:()=>addNode()}, ["+ New node"]));
+  const errs = validateStory(state.story);
+  toolbar.appendChild(el("span", {class:"validate-badge "+(errs.length? "bad":"ok")}, [errs.length? `${errs.length} issue${errs.length>1?"s":""}` : "✓ Story is connected"]));
+  toolbar.appendChild(el("span", {style:"color:var(--paper-dim); font-size:12px;"}, [`${Object.keys(state.story.nodes).length} nodes`]));
+  root.appendChild(toolbar);
+
+  const viewport = el("div", {class:"build-viewport"});
+  const canvas = el("div", {class:"build-canvas", id:"buildCanvas"});
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("id","threadSvg"); svg.setAttribute("width","2600"); svg.setAttribute("height","1700");
+  canvas.appendChild(svg);
+
+  const ids = orderedNodeIds(state.story);
+  ids.forEach((id, i)=>{
+    if(!state.story.layout[id]) state.story.layout[id] = { x: 40 + (i%4)*330, y: 40 + Math.floor(i/4)*280 };
+    canvas.appendChild(buildNodeCard(id));
+  });
+  viewport.appendChild(canvas);
+  root.appendChild(viewport);
+
+  if(errs.length){
+    const panel = el("div", {class:"error-panel"});
+    panel.appendChild(el("h4",{},["Needs attention"]));
+    const ul = el("ul",{style:"margin:0;padding-left:16px;"});
+    errs.forEach(e=>ul.appendChild(el("li",{},[e])));
+    panel.appendChild(ul);
+    root.appendChild(panel);
+  }
+  requestAnimationFrame(drawThreads);
+}
+
+function parseVarAssignments(text){
+  return text.split(",").map(s=>s.trim()).filter(Boolean).map(pair=>{
+    const m = pair.match(/^([A-Za-z0-9_]+?)\s*=\s*(.+)$/);
+    return m ? {name:m[1].trim(), expr:m[2].trim()} : null;
+  }).filter(Boolean);
+}
+function parseVarDeltas(text){
+  return text.split(",").map(s=>s.trim()).filter(Boolean).map(pair=>{
+    let m = pair.match(/^([A-Za-z0-9_]+?)\s*\+=\s*(.+)$/);
+    if(m) return {name:m[1].trim(), expr:m[2].trim()};
+    m = pair.match(/^([A-Za-z0-9_]+?)\s*-=\s*(.+)$/);
+    if(m) return {name:m[1].trim(), expr:`-(${m[2].trim()})`};
+    m = pair.match(/^([A-Za-z0-9_]+?)\s*=\s*(.+)$/);
+    if(m) return {name:m[1].trim(), expr:m[2].trim()};
+    return null;
+  }).filter(Boolean);
+}
+function buildNodeCard(id){
+  const node = state.story.nodes[id];
+  const pos = state.story.layout[id];
+  const isStart = state.story.start === id;
+  const card = el("div", {class:"node-card"+(isStart?" is-start":"")+(node.ending?" is-ending":""), style:`left:${pos.x}px; top:${pos.y}px;`, "data-id":id});
+
+  const head = el("div", {class:"node-head"});
+  const idInput = el("input", {class:"node-id-input", type:"text", value:id});
+  idInput.addEventListener("blur", (e)=>{
+    const newId = e.target.value.trim().replace(/\s+/g,"_");
+    if(!newId || newId===id) { e.target.value=id; return; }
+    if(state.story.nodes[newId]){ toast("That node name is already used"); e.target.value=id; return; }
+    renameNode(id, newId);
+    renderBuild();
+  });
+  head.appendChild(idInput);
+  if(isStart) head.appendChild(el("span",{class:"node-badge start"},["START"]));
+  else head.appendChild(el("button",{class:"icon-btn", title:"Make this the start", onclick:()=>{ state.story.start=id; renderBuild(); }},["★"]));
+  head.appendChild(el("button",{class:"icon-btn", title:"Delete node", onclick:()=>{
+    if(isStart){ toast("Set a different start node first"); return; }
+    if(!confirm(`Delete node "${id}"? Choices pointing to it will need a new target.`)) return;
+    delete state.story.nodes[id]; delete state.story.layout[id]; renderBuild();
+  }},["✕"]));
+  card.appendChild(head);
+
+  makeDraggable(head, card, id);
+
+  const body = el("div", {class:"node-body"});
+  const textarea = el("textarea", {placeholder:"What happens here?"}, []);
+  textarea.value = node.text;
+  textarea.addEventListener("input", (e)=>{ node.text = e.target.value; });
+  body.appendChild(textarea);
+
+  const endingRow = el("div", {class:"field-row"});
+  const endingCheck = el("input", {type:"checkbox"});
+  endingCheck.checked = !!node.ending;
+  const endingLabelInput = el("input", {type:"text", placeholder:"Ending name", value: node.ending||""});
+  endingLabelInput.style.display = node.ending? "block":"none";
+  endingCheck.addEventListener("change", (e)=>{
+    if(e.target.checked){ node.ending = endingLabelInput.value.trim() || "Ending"; endingLabelInput.style.display="block"; }
+    else { node.ending = null; endingLabelInput.style.display="none"; }
+    renderBuild();
+  });
+  endingLabelInput.addEventListener("input", (e)=>{ if(node.ending!==null) node.ending = e.target.value; });
+  endingRow.appendChild(endingCheck);
+  endingRow.appendChild(el("span",{},["This is an ending"]));
+  body.appendChild(endingRow);
+  body.appendChild(endingLabelInput);
+
+  const flagsRow = el("div", {class:"field-row"});
+  flagsRow.appendChild(el("span",{},["Sets flags:"]));
+  const flagsInput = el("input", {type:"text", placeholder:"e.g. key, saw_gears", value:(node.setFlags||[]).join(", ")});
+  flagsInput.addEventListener("input", (e)=>{ node.setFlags = e.target.value.split(",").map(s=>s.trim()).filter(Boolean); });
+  flagsRow.appendChild(flagsInput);
+  body.appendChild(flagsRow);
+
+  const hasAdvancedContent = (node.clearFlags||[]).length || (node.setVars||[]).length || (node.addVars||[]).length || (node.giveItems||[]).length || (node.takeItems||[]).length;
+  const showAdvancedUI = state.skin !== "junior" || hasAdvancedContent;
+  if(showAdvancedUI){
+  const advancedBtn = el("button", {class:"advanced-toggle-btn"}, [hasAdvancedContent ? "− Variables & items" : "+ Variables & items"]);
+  const advancedFields = el("div", {class:"advanced-fields", style: hasAdvancedContent ? "display:block;" : "display:none;"});
+  advancedBtn.addEventListener("click", ()=>{
+    const open = advancedFields.style.display === "block";
+    advancedFields.style.display = open ? "none" : "block";
+    advancedBtn.textContent = open ? "+ Variables & items" : "− Variables & items";
+  });
+  body.appendChild(advancedBtn);
+
+  const clearFlagsRow = el("div", {class:"field-row"});
+  clearFlagsRow.appendChild(el("span",{},["Clears flags:"]));
+  const clearFlagsInput = el("input", {type:"text", placeholder:"e.g. locked", value:(node.clearFlags||[]).join(", ")});
+  clearFlagsInput.addEventListener("input",(e)=>{ node.clearFlags = e.target.value.split(",").map(s=>s.trim()).filter(Boolean); });
+  clearFlagsRow.appendChild(clearFlagsInput);
+  advancedFields.appendChild(clearFlagsRow);
+
+  const setVarsRow = el("div", {class:"field-row"});
+  setVarsRow.appendChild(el("span",{},["Set variables:"]));
+  const setVarsInput = el("input", {type:"text", placeholder:"e.g. gold = 0, total = gold + silver", value:(node.setVars||[]).map(v=>`${v.name} = ${v.expr}`).join(", ")});
+  setVarsInput.addEventListener("input",(e)=>{ node.setVars = parseVarAssignments(e.target.value); });
+  setVarsRow.appendChild(setVarsInput);
+  advancedFields.appendChild(setVarsRow);
+
+  const addVarsRow = el("div", {class:"field-row"});
+  addVarsRow.appendChild(el("span",{},["Change variables:"]));
+  const addVarsInput = el("input", {type:"text", placeholder:"e.g. gold += 15, score -= 2", value:(node.addVars||[]).map(v=>`${v.name} += ${v.expr}`).join(", ")});
+  addVarsInput.addEventListener("input",(e)=>{ node.addVars = parseVarDeltas(e.target.value); });
+  addVarsRow.appendChild(addVarsInput);
+  advancedFields.appendChild(addVarsRow);
+
+  const giveRow = el("div", {class:"field-row"});
+  giveRow.appendChild(el("span",{},["Gives items:"]));
+  const giveInput = el("input", {type:"text", placeholder:"e.g. torch, key", value:(node.giveItems||[]).join(", ")});
+  giveInput.addEventListener("input",(e)=>{ node.giveItems = e.target.value.split(",").map(s=>s.trim()).filter(Boolean); });
+  giveRow.appendChild(giveInput);
+  advancedFields.appendChild(giveRow);
+
+  const takeRow = el("div", {class:"field-row"});
+  takeRow.appendChild(el("span",{},["Takes items:"]));
+  const takeInput = el("input", {type:"text", placeholder:"e.g. torch", value:(node.takeItems||[]).join(", ")});
+  takeInput.addEventListener("input",(e)=>{ node.takeItems = e.target.value.split(",").map(s=>s.trim()).filter(Boolean); });
+  takeRow.appendChild(takeInput);
+  advancedFields.appendChild(takeRow);
+
+  body.appendChild(advancedFields);
+  }
+
+  if(!node.ending){
+    (node.choices||[]).forEach((c, ci)=>{
+      const row = el("div", {class:"choice-row"});
+      const line1 = el("div", {class:"choice-row-line"});
+      const textInput = el("input",{type:"text", value:c.text, placeholder:"Choice text"});
+      textInput.addEventListener("input",(e)=>{ c.text=e.target.value; });
+      line1.appendChild(textInput);
+      const targetSelect = el("select", {});
+      const allIds = Object.keys(state.story.nodes);
+      allIds.forEach(oid=>{
+        const opt = el("option",{value:oid},[oid]); if(oid===c.to) opt.selected=true; targetSelect.appendChild(opt);
+      });
+      const endOpt = el("option",{value:"END"},["END"]); if(c.to.toUpperCase()==="END") endOpt.selected=true; targetSelect.appendChild(endOpt);
+      targetSelect.addEventListener("change",(e)=>{ c.to=e.target.value; renderBuild(); });
+      line1.appendChild(targetSelect);
+      line1.appendChild(el("button",{class:"icon-btn", title:"Remove choice", onclick:()=>{ node.choices.splice(ci,1); renderBuild(); }},["✕"]));
+      row.appendChild(line1);
+      const reqRow = el("div",{class:"reqrow"});
+      reqRow.appendChild(el("span",{},[state.skin==="junior" ? "only if:" : "condition:"]));
+      const reqInput = el("input",{type:"text", value:c.requires||"", placeholder: state.skin==="junior" ? "e.g. key (leave blank for always)" : "e.g. key, gold >= 10 | item: torch"});
+      reqInput.addEventListener("input",(e)=>{ c.requires = e.target.value.trim()||null; });
+      reqRow.appendChild(reqInput);
+      row.appendChild(reqRow);
+      body.appendChild(row);
+    });
+    body.appendChild(el("button",{class:"add-choice-btn", onclick:()=>{
+      const firstOther = Object.keys(state.story.nodes).find(k=>k!==id) || id;
+      node.choices.push({text:"New choice", to:firstOther, requires:null});
+      renderBuild();
+      if(window.__tourHooks && window.__tourHooks.addChoice) window.__tourHooks.addChoice();
+    }},["+ Add choice"]));
+  }
+
+  card.appendChild(body);
+  return card;
+}
+
+function renameNode(oldId, newId){
+  const node = state.story.nodes[oldId];
+  delete state.story.nodes[oldId];
+  node.title = newId;
+  state.story.nodes[newId] = node;
+  if(state.story.layout[oldId]){ state.story.layout[newId]=state.story.layout[oldId]; delete state.story.layout[oldId]; }
+  if(state.story.start===oldId) state.story.start=newId;
+  Object.values(state.story.nodes).forEach(n=>{
+    (n.choices||[]).forEach(c=>{ if(c.to===oldId) c.to=newId; });
+  });
+}
+
+let lastCreatedNodeId = null;
+function addNode(){
+  let i=1; while(state.story.nodes["node_"+i]) i++;
+  const id = "node_"+i;
+  state.story.nodes[id] = { title:id, ending:null, text:"New story beat...", setFlags:[], choices:[] };
+  state.story.layout[id] = { x: 60 + (Object.keys(state.story.nodes).length%4)*330, y: 60 + Math.floor(Object.keys(state.story.nodes).length/4)*280 };
+  lastCreatedNodeId = id;
+  renderBuild();
+  if(window.__tourHooks && window.__tourHooks.addNode) window.__tourHooks.addNode();
+}
+
+function makeDraggable(handle, card, id){
+  function startDrag(clientX, clientY){
+    const pos = state.story.layout[id];
+    state.dragging = { id, startX:clientX, startY:clientY, origX:pos.x, origY:pos.y };
+  }
+  function moveDrag(clientX, clientY){
+    if(!state.dragging || state.dragging.id!==id) return;
+    const dx = clientX - state.dragging.startX, dy = clientY - state.dragging.startY;
+    const pos = state.story.layout[id];
+    pos.x = Math.max(0, state.dragging.origX + dx);
+    pos.y = Math.max(0, state.dragging.origY + dy);
+    card.style.left = pos.x+"px"; card.style.top = pos.y+"px";
+    drawThreads();
+  }
+  function endDrag(){ state.dragging=null; }
+  handle.addEventListener("mousedown",(e)=>{ if(e.target.tagName==="INPUT") return; startDrag(e.clientX,e.clientY); e.preventDefault(); });
+  window.addEventListener("mousemove",(e)=>moveDrag(e.clientX,e.clientY));
+  window.addEventListener("mouseup", endDrag);
+  handle.addEventListener("touchstart",(e)=>{ if(e.target.tagName==="INPUT") return; const t=e.touches[0]; startDrag(t.clientX,t.clientY); },{passive:true});
+  window.addEventListener("touchmove",(e)=>{ if(state.dragging){ const t=e.touches[0]; moveDrag(t.clientX,t.clientY); } },{passive:true});
+  window.addEventListener("touchend", endDrag);
+}
+
+function drawThreads(){
+  const svg = document.getElementById("threadSvg");
+  if(!svg) return;
+  svg.innerHTML = "";
+  const cards = {};
+  document.querySelectorAll(".node-card").forEach(c=>{ cards[c.dataset.id]=c; });
+  Object.entries(state.story.nodes).forEach(([id,node])=>{
+    const srcCard = cards[id]; if(!srcCard) return;
+    const total = (node.choices||[]).length;
+    (node.choices||[]).forEach((c, i)=>{
+      if(!c.to || c.to.toUpperCase()==="END" || !cards[c.to]) return;
+      const tgtCard = cards[c.to];
+      const x1 = srcCard.offsetLeft + srcCard.offsetWidth;
+      const y1 = srcCard.offsetTop + ((i+1)/(total+1))*srcCard.offsetHeight;
+      const x2 = tgtCard.offsetLeft;
+      const y2 = tgtCard.offsetTop + tgtCard.offsetHeight/2;
+      const midX = (x1+x2)/2;
+      const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+      path.setAttribute("d", `M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`);
+      path.setAttribute("stroke", c.requires ? "#4FD1C5" : "#E8B34D");
+      path.setAttribute("stroke-width", "2");
+      path.setAttribute("fill","none");
+      path.setAttribute("opacity","0.75");
+      svg.appendChild(path);
+    });
+  });
+}
+
+/* ---------- CODE ---------- */
+const SNIPPETS = {
+  node: { insert: `\n:: new_card\nWhat happens here?\n\n`, selectText:"new_card" },
+  choice: { insert: `+ [Choice text] -> target_card\n`, selectText:"Choice text" },
+  flag: { insert: `(+flag_name)\n`, selectText:"flag_name" },
+  variable: { insert: `(set gold = 0)\n`, selectText:"gold" },
+  item: { insert: `(give torch)\n`, selectText:"torch" },
+  random: { insert: `?? 1 -> target_card\n`, selectText:"target_card" },
+  ask: { insert: `? ask player_name -> target_card\n`, selectText:"player_name" },
+  reusable: { insert: `\n:: reusable_card\nSomething any card can send the player to.\n\n+ [Go back] -> RETURN\n`, selectText:"reusable_card" },
+  ending: { insert: `\n:: new_ending (ending: Ending Name)\nHow this path concludes.\n`, selectText:"new_ending" }
+};
+let codeErrorDebounce = null;
+
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function highlightLine(rawLine){
+  let s = escapeHtml(rawLine);
+  if(/^::/.test(rawLine)){
+    s = s.replace(/^(::)/, '<span class="tok-mark">$1</span>');
+    s = s.replace(/(\(ending:.*?\))\s*$/, '<span class="tok-ending">$1</span>');
+    return `<span class="tok-node-line">${s}</span>`;
+  }
+  if(/^\+/.test(rawLine)){
+    s = s.replace(/^(\+)/, '<span class="tok-mark">$1</span>');
+    s = s.replace(/(\[.+?\])/, '<span class="tok-bracket">$1</span>');
+    s = s.replace(/(-&gt;)(\s*)([A-Za-z0-9_\- ]+)/, '<span class="tok-arrow">$1</span>$2<span class="tok-target">$3</span>');
+    s = s.replace(/(\{[^}]+\})/, '<span class="tok-flag">$1</span>');
+    s = s.replace(/(=&gt;)(\s*)([A-Za-z0-9_\- ]+)/, '<span class="tok-ending">$1</span>$2<span class="tok-target">$3</span>');
+    return s;
+  }
+  if(/^\(\+/.test(rawLine)){
+    return `<span class="tok-flagset">${s}</span>`;
+  }
+  if(/^\((\-|set|add|give|take)\b/i.test(rawLine)){
+    return `<span class="tok-flagset">${s}</span>`;
+  }
+  if(/^\?\?/.test(rawLine)){
+    s = s.replace(/^(\?\?)/, '<span class="tok-mark">$1</span>');
+    s = s.replace(/(-&gt;)(\s*)([A-Za-z0-9_\- ]+)/, '<span class="tok-arrow">$1</span>$2<span class="tok-target">$3</span>');
+    return s;
+  }
+  if(/^\?\s*ask\b/i.test(rawLine)){
+    s = s.replace(/^(\?\s*ask)/i, '<span class="tok-mark">$1</span>');
+    s = s.replace(/(-&gt;)(\s*)([A-Za-z0-9_\- ]+)/, '<span class="tok-arrow">$1</span>$2<span class="tok-target">$3</span>');
+    return s;
+  }
+  return s;
+}
+function renderCode(){
+  const root = document.getElementById("view-code");
+  root.innerHTML = "";
+  const wrap = el("div", {class:"code-wrap"});
+
+  const codePane = el("div", {class:"code-pane"});
+  const codeToolbar = el("div", {class:"code-toolbar"});
+  codeToolbar.appendChild(el("button", {class:"btn primary small", id:"btnCompilePreview", onclick:compileFromCode}, ["▶ Compile & preview"]));
+  codeToolbar.appendChild(el("span", {class:"sep"}));
+  codeToolbar.appendChild(el("button", {class:"snippet-btn", title:"Insert a new story card", onclick:()=>insertSnippet("node")}, ["+ Card"]));
+  codeToolbar.appendChild(el("button", {class:"snippet-btn", id:"btnSnippetChoice", title:"Insert a choice", onclick:()=>insertSnippet("choice")}, ["+ Choice"]));
+  codeToolbar.appendChild(el("button", {class:"snippet-btn", title:"Insert a flag", onclick:()=>insertSnippet("flag")}, ["+ Flag"]));
+  codeToolbar.appendChild(el("button", {class:"snippet-btn", title:"Insert a numeric variable", onclick:()=>insertSnippet("variable")}, ["+ Variable"]));
+  codeToolbar.appendChild(el("button", {class:"snippet-btn", title:"Insert an inventory item", onclick:()=>insertSnippet("item")}, ["+ Item"]));
+  codeToolbar.appendChild(el("button", {class:"snippet-btn", title:"Insert a weighted random branch", onclick:()=>insertSnippet("random")}, ["+ Random"]));
+  codeToolbar.appendChild(el("button", {class:"snippet-btn", title:"Insert a question that captures typed text", onclick:()=>insertSnippet("ask")}, ["+ Ask"]));
+  codeToolbar.appendChild(el("button", {class:"snippet-btn", title:"Insert a reusable card other choices can call", onclick:()=>insertSnippet("reusable")}, ["+ Reusable card"]));
+  codeToolbar.appendChild(el("button", {class:"snippet-btn", title:"Insert an ending card", onclick:()=>insertSnippet("ending")}, ["+ Ending"]));
+  codeToolbar.appendChild(el("span", {class:"compile-status", id:"compileStatus"}, ["…"]));
+  codePane.appendChild(codeToolbar);
+
+  const shell = el("div", {class:"code-editor-shell"});
+  const gutter = el("div", {class:"code-gutter", id:"codeGutter"}, [el("pre", {id:"codeGutterPre"}, [""])]);
+  const inner = el("div", {class:"code-editor-inner"});
+  const highlight = el("pre", {class:"code-highlight", id:"codeHighlight"}, [el("code",{id:"codeHighlightCode"},[""])]);
+  const textarea = el("textarea", {id:"codeText", spellcheck:"false", autocapitalize:"off", autocomplete:"off"});
+  textarea.value = state.codeText;
+  inner.appendChild(highlight);
+  inner.appendChild(textarea);
+  shell.appendChild(gutter);
+  shell.appendChild(inner);
+  codePane.appendChild(shell);
+  wrap.appendChild(codePane);
+
+  const previewPane = el("div", {class:"preview-pane"});
+  const previewInner = el("div", {class:"preview-inner", id:"codePreviewInner"});
+  previewInner.appendChild(el("div", {class:"cheatsheet"}, [
+    el("div",{},[el("code",{},[":: nodeId"]), " starts a new story card. Add ", el("code",{},["(ending: Name)"]), " on that line to make it an ending."]),
+    el("div",{style:"margin-top:6px;"},["Write the story text on the lines under it."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},["+ [Choice text] -> targetId"]), " adds a choice leading to another card."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},["(+flagName)"]), " / ", el("code",{},["(-flagName)"]), " sets or clears a flag. Add ", el("code",{},["{flagName}"]), " or ", el("code",{},["{!flagName}"]), " after a choice to require it (or its absence)."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},["(set gold = 0)"]), " / ", el("code",{},["(add gold = 5)"]), " for numeric variables. Require one with ", el("code",{},["{gold >= 10}"]), " (also <=, ==, !=, >, <)."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},["(give torch)"]), " / ", el("code",{},["(take torch)"]), " for inventory. Require one with ", el("code",{},["{item: torch}"]), " or ", el("code",{},["{!item: torch}"]), "."]),
+    el("div",{style:"margin-top:6px;"},["Combine conditions with a comma — ", el("code",{},["{gold >= 10, item: torch}"]), " needs every one to be true."]),
+    el("div",{style:"margin-top:6px;"},["Use ", el("code",{},["|"]), " for \"either will do\" — ", el("code",{},["{item: torch | item: uv_lamp}"]), " needs just one."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},["{gold}"]), " inside story text shows that variable's current value — e.g. \"You have {gold} gold.\""]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},["{visited: id}"]), " / ", el("code",{},["{visits: id >= 2}"]), " check whether (or how many times) a card has been reached before."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},["?? 1 -> targetId"]), " on a card with no regular choices — chance decides where it goes. Give branches bigger numbers for better odds."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},["(set total = gold * 2)"]), " — variables can hold whole expressions: ", el("code",{},["+ - * / %"]), " and parentheses, and can reference other variables (also works comparing two variables: ", el("code",{},["{gold > silver}"]), ")."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},['(set hero = "Robin")']), " sets a text variable. ", el("code",{},["? ask hero -> targetId"]), " asks the player to type something and stores it under that name. Compare with ", el("code",{},['{hero == "Robin"}']), "."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},["-> reusableId => continueId"]), " on a choice calls a reusable card, then continues at ", el("code",{},["continueId"]), " once that card reaches a choice pointing to ", el("code",{},["RETURN"]), "."]),
+    el("div",{style:"margin-top:6px;"},[el("code",{},['{gold >= 10 ? "confident" :: "nervous"}']), " inside story text picks one phrase or the other, right inline. Note the double colon before the second option."]),
+  ]));
+  previewInner.appendChild(el("div",{id:"codeErrorSlot"}));
+  previewPane.appendChild(previewInner);
+  wrap.appendChild(previewPane);
+
+  root.appendChild(wrap);
+
+  textarea.addEventListener("input", (e)=>{
+    state.codeText = e.target.value;
+    updateCodeEditorView(false);
+  });
+  textarea.addEventListener("scroll", ()=>{
+    highlight.scrollTop = textarea.scrollTop; highlight.scrollLeft = textarea.scrollLeft;
+    gutter.scrollTop = textarea.scrollTop;
+  });
+  updateCodeEditorView(true);
+}
+
+function updateCodeEditorView(immediate){
+  const lines = state.codeText.split("\n");
+  const gutterPre = document.getElementById("codeGutterPre");
+  if(gutterPre) gutterPre.textContent = lines.map((_,i)=>i+1).join("\n");
+  const hlCode = document.getElementById("codeHighlightCode");
+  if(hlCode) hlCode.innerHTML = lines.map(highlightLine).join("\n") + "\n";
+
+  clearTimeout(codeErrorDebounce);
+  const run = ()=>{
+    const result = parseScript(state.codeText);
+    const statusEl = document.getElementById("compileStatus");
+    const slot = document.getElementById("codeErrorSlot");
+    if(!statusEl || !slot) return;
+    if(result.errors.length){
+      statusEl.textContent = `${result.errors.length} issue${result.errors.length>1?"s":""}`;
+      statusEl.className = "compile-status bad";
+      const errBox = el("div", {class:"compile-errors"});
+      errBox.appendChild(el("strong",{},["This won't compile yet — tap an issue to jump to it:"]));
+      const ul = el("ul",{style:"list-style:none; padding-left:0; margin:8px 0 0;"});
+      result.errors.forEach(e=>{
+        const li = el("li",{});
+        const m = e.match(/Line (\d+)/);
+        if(m) li.appendChild(el("button",{class:"err-line", onclick:()=>jumpToLine(parseInt(m[1],10))},[e]));
+        else li.appendChild(el("span",{},[e]));
+        ul.appendChild(li);
+      });
+      errBox.appendChild(ul);
+      slot.innerHTML = ""; slot.appendChild(errBox);
+    } else {
+      statusEl.textContent = "✓ compiles";
+      statusEl.className = "compile-status ok";
+      slot.innerHTML = "";
+      slot.appendChild(el("div",{style:"color:var(--teal); font-weight:700; font-size:13px;"},[`Compiles cleanly — ${Object.keys(result.story.nodes).length} cards ready`]));
+    }
+  };
+  if(immediate) run(); else codeErrorDebounce = setTimeout(run, 350);
+}
+
+function insertSnippet(kind){
+  const textarea = document.getElementById("codeText");
+  if(!textarea) return;
+  const snip = SNIPPETS[kind];
+  const start = textarea.selectionStart, end = textarea.selectionEnd;
+  const before = state.codeText.slice(0, start), after = state.codeText.slice(end);
+  const insertText = snip.insert;
+  state.codeText = before + insertText + after;
+  textarea.value = state.codeText;
+  const selStart = before.length + insertText.indexOf(snip.selectText);
+  const selEnd = selStart + snip.selectText.length;
+  textarea.focus();
+  textarea.setSelectionRange(selStart, selEnd);
+  updateCodeEditorView(true);
+  if(window.__tourHooks && window.__tourHooks.snippet) window.__tourHooks.snippet();
+}
+
+function jumpToLine(lineNo){
+  const textarea = document.getElementById("codeText");
+  if(!textarea) return;
+  const lines = state.codeText.split("\n");
+  let offset = 0;
+  for(let i=0; i<lineNo-1 && i<lines.length; i++) offset += lines[i].length + 1;
+  const lineLen = (lines[lineNo-1]||"").length;
+  textarea.focus();
+  textarea.setSelectionRange(offset, offset+lineLen);
+  const lineHeight = 20;
+  textarea.scrollTop = Math.max(0, (lineNo-1)*lineHeight - textarea.clientHeight/2);
+  document.getElementById("codeHighlight").scrollTop = textarea.scrollTop;
+  document.getElementById("codeGutter").scrollTop = textarea.scrollTop;
+}
+
+function compileFromCode(){
+  const result = parseScript(state.codeText);
+  if(result.errors.length){
+    updateCodeEditorView(true);
+    toast("Fix the errors below first");
+    if(window.__tourHooks && window.__tourHooks.compile) window.__tourHooks.compile();
+    return;
+  }
+  const title = state.story.title;
+  const layout = state.story.layout;
+  result.story.title = title;
+  result.story.layout = layout;
+  state.story = result.story;
+  resetPlay();
+  toast("Compiled! Switch to Play to try it.");
+  updateCodeEditorView(true);
+  if(window.__tourHooks && window.__tourHooks.compile) window.__tourHooks.compile();
+}
+
+/* ============================================================
+   GUIDED TOUR
+   ============================================================ */
+window.__tourHooks = {};
+let tourActive = false;
+let tourIndex = 0;
+
+const TOUR_STEPS = [
+  { title:"Welcome to Loom", text:"A one-minute tour of what Loom can do — with a few real things to click along the way, not just words. Skip anytime.", target:null },
+  { mode:"play", title:"Play", text:"This is where any story gets read — including yours, once it exists. Choices lead to more story, or to an ending.", target:()=>document.querySelector('.modeNav button[data-mode="play"]') },
+  { mode:"wizard", title:"Wizard — the fast way in", text:"Answer a few quick questions and Loom writes a whole branching story for you in seconds. The best place to start if you just want something to play with fast.", target:()=>document.querySelector('.modeNav button[data-mode="wizard"]') },
+  { mode:"build", title:"Build — no typing required", text:"Every story is really just cards connected by choices. ", tryText:"Try it: click \"+ New node\" below to add one.", target:()=>document.getElementById("btnNewNode"), waitFor:"addNode" },
+  { mode:"build", title:"Write what happens", text:"That's a new card. Type the story text into a box like this one — this is just a look, nothing to click yet.", target:()=>document.querySelector(`.node-card[data-id="${lastCreatedNodeId||""}"] textarea`) },
+  { mode:"build", title:"Add a choice", text:"Choices are what connect one card to another. ", tryText:"Try it: click \"+ Add choice\" on that same card.", target:()=>document.querySelector(`.node-card[data-id="${lastCreatedNodeId||""}"] .add-choice-btn`), waitFor:"addChoice" },
+  { mode:"build", title:"Point it somewhere", text:"This dropdown decides which card the choice leads to. Pick any card here and Loom draws the connecting thread on the canvas automatically — that's the gold or teal line you'll see between cards.", target:()=>{ const card = document.querySelector(`.node-card[data-id="${lastCreatedNodeId||""}"]`); if(!card) return null; const sels = card.querySelectorAll(".choice-row select"); return sels[sels.length-1]; } },
+  { mode:"code", standardOnly:true, title:"Code — same stories, written out", text:"Every story here is really just plain text underneath, and you can write it directly. ", tryText:"Try it: click \"+ Choice\" to insert a ready-made line.", target:()=>document.getElementById("btnSnippetChoice"), waitFor:"snippet",
+    onEnter:()=>{ const ta = document.getElementById("codeText"); if(ta){ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } } },
+  { mode:"code", standardOnly:true, title:"Compile it", text:"\"Compiling\" checks your story and gets it ready to play. ", tryText:"Try it: click Compile & Preview — if it flags an issue, that's normal here (that placeholder card name isn't real yet), and it'll tell you exactly what to fix.", target:()=>document.getElementById("btnCompilePreview"), waitFor:"compile" },
+  { title:"Save your work", text:"Saving downloads a real file onto your computer. There's no auto-save, so get in the habit of saving before you close the tab.", target:()=>document.getElementById("btnSave") },
+  { title:"That's it", text:"Click \"❓ How does this work?\" in the top bar anytime to see this again. Now go make something.", target:null }
+];
+
+function positionTour(target){
+  const dim = document.getElementById("tourDim");
+  const highlight = document.getElementById("tourHighlight");
+  const tooltip = document.getElementById("tourTooltip");
+  if(!target){
+    highlight.classList.add("hidden");
+    dim.classList.remove("hidden");
+    tooltip.classList.add("centered");
+    return;
+  }
+  dim.classList.add("hidden");
+  tooltip.classList.remove("centered");
+  const rect = target.getBoundingClientRect();
+  highlight.classList.remove("hidden");
+  highlight.style.left = (rect.left-6)+"px";
+  highlight.style.top = (rect.top-6)+"px";
+  highlight.style.width = (rect.width+12)+"px";
+  highlight.style.height = (rect.height+12)+"px";
+  const spaceBelow = window.innerHeight - rect.bottom;
+  const top = spaceBelow > 230 ? rect.bottom + 14 : Math.max(14, rect.top - 210);
+  const left = Math.min(Math.max(14, rect.left), window.innerWidth - 316);
+  tooltip.style.top = top+"px";
+  tooltip.style.left = left+"px";
+}
+
+function repositionCurrentTourStep(){
+  if(!tourActive) return;
+  const step = activeTourSteps[tourIndex];
+  positionTour(step.target ? step.target() : null);
+}
+
+function showTourStep(i){
+  if(i < 0) return;
+  if(i >= activeTourSteps.length){ endTour(); return; }
+  tourIndex = i;
+  const step = activeTourSteps[i];
+  window.__tourHooks = {};
+  const settle = ()=>{
+    if(step.onEnter) step.onEnter();
+    const target = step.target ? step.target() : null;
+    if(target && target.scrollIntoView) target.scrollIntoView({block:"center", inline:"center"});
+    setTimeout(()=>{
+      positionTour(step.target ? step.target() : null);
+      document.getElementById("tourStepCount").textContent = `${i+1} / ${activeTourSteps.length}`;
+      document.getElementById("tourTitle").textContent = step.title;
+      const textEl = document.getElementById("tourText");
+      textEl.innerHTML = "";
+      textEl.appendChild(document.createTextNode(step.text));
+      if(step.tryText) textEl.appendChild(el("span", {class:"tour-try"}, [step.tryText]));
+      const nextBtn = document.getElementById("tourNext");
+      const backBtn = document.getElementById("tourBack");
+      backBtn.style.visibility = i===0 ? "hidden" : "visible";
+      if(step.waitFor){
+        nextBtn.classList.add("hidden");
+        window.__tourHooks[step.waitFor] = ()=>{ showTourStep(i+1); };
+      } else {
+        nextBtn.classList.remove("hidden");
+        nextBtn.textContent = (i===activeTourSteps.length-1) ? "Done ✓" : "Next →";
+      }
+    }, 70);
+  };
+  if(step.mode && step.mode !== state.mode){ switchMode(step.mode); setTimeout(settle, 120); }
+  else settle();
+}
+
+let activeTourSteps = TOUR_STEPS;
+function startTour(){
+  activeTourSteps = TOUR_STEPS.filter(s => !s.standardOnly || state.skin !== "junior");
+  tourActive = true;
+  document.getElementById("tourDim").classList.remove("hidden");
+  document.getElementById("tourHighlight").classList.remove("hidden");
+  document.getElementById("tourTooltip").classList.remove("hidden");
+  window.addEventListener("resize", repositionCurrentTourStep);
+  showTourStep(0);
+}
+function endTour(){
+  tourActive = false;
+  window.__tourHooks = {};
+  document.getElementById("tourDim").classList.add("hidden");
+  document.getElementById("tourHighlight").classList.add("hidden");
+  document.getElementById("tourTooltip").classList.add("hidden");
+  window.removeEventListener("resize", repositionCurrentTourStep);
+}
+document.getElementById("tourNext").addEventListener("click", ()=>showTourStep(tourIndex+1));
+document.getElementById("tourBack").addEventListener("click", ()=>showTourStep(tourIndex-1));
+document.getElementById("tourSkip").addEventListener("click", endTour);
+
+/* ============================================================
+   BOOTSTRAP
+   ============================================================ */
+/* ---------- Landing / tool picker ---------- */
+function hideLanding(){ document.getElementById("landing").classList.add("hidden"); }
+function showLanding(){
+  document.getElementById("landingGrid").classList.remove("hidden");
+  const existing = document.getElementById("landingConfirm");
+  if(existing) existing.remove();
+  document.getElementById("landing").classList.remove("hidden");
+}
+function setSkin(skin){
+  state.skin = skin;
+  document.body.classList.toggle("skin-junior", skin==="junior");
+  document.body.classList.toggle("skin-standard", skin==="standard");
+  const toggleBtn = document.getElementById("skinToggle");
+  if(toggleBtn) toggleBtn.textContent = skin==="junior" ? "🚀 Switch to Full mode" : "🧒 Switch to Junior mode";
+  if(skin==="junior" && state.mode==="code"){
+    state.mode = "build";
+    document.querySelectorAll(".modeNav button").forEach(b=>b.classList.toggle("active", b.dataset.mode==="build"));
+    document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id === "view-build"));
+  }
+  renderAll();
+}
+document.getElementById("skinToggle").addEventListener("click", ()=> setSkin(state.skin==="junior" ? "standard" : "junior"));
+
+function showTourOffer(){
+  const landingInner = document.getElementById("landingInner");
+  const existing = document.getElementById("landingConfirm");
+  if(existing) existing.remove();
+  const welcome = el("div", {class:"landing-confirm", id:"landingConfirm"}, [
+    el("div", {style:"font-family:var(--display); font-weight:600; font-size:19px; margin-bottom:8px;"}, ["New to Loom?"]),
+    el("div", {style:"color:var(--paper-dim); font-size:13.5px; margin-bottom:18px; line-height:1.55;"}, ["A 60-second guided tour shows you around — with a few things to actually try yourself, not just read about."]),
+    el("div", {style:"display:flex; gap:10px; flex-wrap:wrap;"}, [
+      el("button", {class:"btn primary", onclick:()=>{ hideLanding(); startTour(); }}, ["▶ Take the tour"]),
+      el("button", {class:"btn ghost", onclick:hideLanding}, ["Skip, I'll explore"])
+    ])
+  ]);
+  landingInner.appendChild(welcome);
+}
+document.getElementById("btnStartTour").addEventListener("click", startTour);
+document.getElementById("pickJunior").addEventListener("click", ()=>{
+  document.getElementById("landingGrid").classList.add("hidden");
+  setSkin("junior"); showTourOffer();
+});
+document.getElementById("pickStandard").addEventListener("click", ()=>{
+  document.getElementById("landingGrid").classList.add("hidden");
+  setSkin("standard"); showTourOffer();
+});
+document.getElementById("btnSwitchTool").addEventListener("click", showLanding);
+
+// Let the routing wizard on the hub page skip this picker entirely, e.g.
+// loom.html?level=standard&mode=code — same destination a person would
+// reach by clicking through, just without making them answer again.
+try {
+  const params = new URLSearchParams(location.search);
+  const level = params.get("level");
+  if(level === "junior" || level === "standard"){
+    hideLanding();
+    setSkin(level);
+    if(params.get("mode") === "code") switchMode("code");
+  }
+} catch(e){ /* URL parsing unavailable — the normal picker still works */ }
+
+document.querySelectorAll(".modeNav button").forEach(btn=>{
+  btn.addEventListener("click", ()=>switchMode(btn.dataset.mode));
+});
+document.getElementById("titleInput").addEventListener("input",(e)=>{ state.story.title = e.target.value; });
+document.getElementById("btnNew").addEventListener("click", ()=>{
+  if(!confirm("Start a new blank story? Unsaved work will be lost unless you save it first.")) return;
+  setStory(makeEmptyStory("Untitled Story"));
+  toast("Blank story ready");
+});
+document.getElementById("btnDemo").addEventListener("click", ()=>{
+  const {story} = parseScript(DEMO_SCRIPT);
+  story.title = "The Clockwork Key";
+  setStory(story);
+  toast("Demo loaded — press Play");
+});
+document.getElementById("btnSave").addEventListener("click", ()=>{
+  if(state.mode==="code"){
+    const result = parseScript(state.codeText);
+    if(result.errors.length){ toast("Fix code errors before saving"); return; }
+    result.story.title = state.story.title; result.story.layout = state.story.layout;
+    state.story = result.story;
+  }
+  const data = JSON.stringify(state.story, null, 2);
+  const blob = new Blob([data], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = slug(state.story.title) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  toast("Saved — check your downloads");
+});
+document.getElementById("btnLoad").addEventListener("click", ()=> document.getElementById("fileInput").click());
+document.getElementById("fileInput").addEventListener("change", (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const text = reader.result;
+    try{
+      const parsed = JSON.parse(text);
+      if(parsed && parsed.nodes && parsed.start){ setStory(parsed); toast("Story loaded: " + (parsed.title||"Untitled")); return; }
+      throw new Error("not a story file");
+    }catch(jsonErr){
+      const result = parseScript(text);
+      if(result.errors.length===0){ setStory(result.story); toast("Story loaded from script"); }
+      else toast("Couldn't read that file as a Loom story");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+setStory((function(){ const {story} = parseScript(DEMO_SCRIPT); story.title="The Clockwork Key"; return story; })());
+setSkin(state.skin);
+</script>
+</body>
+</html>

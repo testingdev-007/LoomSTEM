@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoomSTEM — How-to guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14162B; --ink-2:#1B1E3A; --ink-3:#262A52; --ink-4:#333870;
+  --gold:#E8B34D; --gold-dim:#9c7a3c; --teal:#4FD1C5; --rose:#D9667A;
+  --paper:#F2EFE6; --paper-dim:#B9B6C9; --loop:#9C8CF2; --action:#6FB1E8;
+  --display:'Fraunces', Georgia, serif; --ui:'Work Sans', system-ui, sans-serif; --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--ink); color:var(--paper); font-family:var(--ui); line-height:1.6;}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
+a{color:var(--teal);}
+code{font-family:var(--mono); background:var(--ink-3); color:var(--teal); padding:1px 6px; border-radius:5px; font-size:0.92em;}
+::selection{background:var(--gold); color:var(--ink);}
+
+.hero{padding:54px 24px 34px; border-bottom:1px solid var(--ink-4); background:linear-gradient(180deg, var(--ink-2), var(--ink));}
+.hero-inner{max-width:900px; margin:0 auto;}
+.brand{display:flex; align-items:center; gap:9px; margin-bottom:18px;}
+.brand svg{width:28px;height:28px;}
+.brand span{font-family:var(--display); font-weight:600; font-size:19px;}
+.hero h1{font-size:36px; margin:0 0 10px;}
+.hero p{color:var(--paper-dim); font-size:16px; max-width:62ch; margin:0;}
+.hero .backlink{display:inline-block; margin-top:16px; font-size:13px; color:var(--paper-dim); text-decoration:none;}
+
+.layout{display:flex; max-width:1200px; margin:0 auto; align-items:flex-start;}
+nav.toc{position:sticky; top:0; width:230px; flex-shrink:0; padding:36px 18px 60px 24px; height:100vh; overflow-y:auto;}
+nav.toc a{display:block; color:var(--paper-dim); text-decoration:none; font-size:13.5px; padding:6px 10px; border-radius:7px; margin-bottom:2px;}
+nav.toc a:hover{color:var(--paper); background:var(--ink-3);}
+nav.toc .toc-label{color:var(--paper-dim); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; margin:18px 0 6px 10px;}
+nav.toc .toc-label:first-child{margin-top:0;}
+
+main{flex:1; min-width:0; padding:40px 32px 100px; max-width:820px;}
+section{margin-bottom:56px; scroll-margin-top:24px;}
+section h2{font-size:26px; border-bottom:1px solid var(--ink-4); padding-bottom:10px; margin-bottom:18px;}
+section h3{font-size:18px; margin:26px 0 10px; color:var(--paper);}
+p{margin:0 0 14px;}
+
+.card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:14px; padding:20px 22px; margin:18px 0;}
+.card.tip{border-color:var(--teal);}
+.card.tip::before{content:"💡 Tip"; display:block; font-weight:700; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:8px;}
+
+table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14px;}
+th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--ink-4); vertical-align:top;}
+th{color:var(--paper-dim); font-size:12px; text-transform:uppercase; letter-spacing:0.05em; font-weight:700;}
+.dot{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:middle;}
+
+pre{background:var(--ink); border:1px solid var(--ink-4); border-radius:10px; padding:16px 18px; overflow-x:auto; font-family:var(--mono); font-size:13px; line-height:1.75; margin:14px 0;}
+pre code{background:none; padding:0; color:var(--paper);}
+
+/* worked-example block stack, matching the app's own visual language */
+.blocks{margin:16px 0;}
+.blockrow{display:flex; align-items:center; margin-bottom:7px;}
+.chip{border-radius:8px; padding:8px 12px; font-size:13px; font-weight:600; color:var(--ink); box-shadow:0 2px 0 rgba(0,0,0,0.15);}
+.chip.event{background:var(--gold);}
+.chip.variable{background:var(--rose);}
+.chip.condition{background:var(--teal);}
+.chip.loop{background:var(--loop);}
+.chip.action{background:var(--action);}
+.chip.close{background:var(--paper-dim);}
+
+.stem-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0;}
+@media (max-width:640px){.stem-grid{grid-template-columns:1fr;}}
+.stem-card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:12px; padding:16px 18px;}
+.stem-card h4{font-family:var(--display); font-weight:600; font-size:16px; margin:0 0 6px; display:flex; align-items:center; gap:8px;}
+.stem-card p{font-size:13px; color:var(--paper-dim); margin:0;}
+.world-of{display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:var(--ink); background:var(--paper-dim); padding:2px 8px; border-radius:999px; margin-top:8px;}
+
+.curric{background:var(--ink-3); border-left:3px solid var(--gold); border-radius:0 8px 8px 0; padding:10px 14px; margin:14px 0; font-size:13px;}
+.curric b{color:var(--gold);}
+.curric a{color:var(--teal);}
+.curric ul{margin:6px 0 0; padding-left:18px;}
+.curric li{margin-bottom:3px;}
+
+.grammar-rule{color:var(--paper-dim);}
+.grammar-rule .nt{color:var(--teal);}
+.grammar-rule .lit{color:var(--gold);}
+
+.back-to-top{display:inline-block; margin-top:8px; font-size:12.5px; color:var(--paper-dim);}
+footer{text-align:center; padding:30px; color:var(--paper-dim); font-size:12.5px; border-top:1px solid var(--ink-4);}
+
+@media (max-width:900px){
+  nav.toc{display:none;}
+  main{padding:30px 20px 80px; max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <svg viewBox="0 0 26 26" fill="none">
+        <path d="M2 6C8 6 8 20 13 20C18 20 18 6 24 6" stroke="#E8B34D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M2 13C8 13 8 13 13 13C18 13 18 13 24 13" stroke="#4FD1C5" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+      <span>LoomSTEM</span>
+    </div>
+    <h1>How-to guide</h1>
+    <p>How the blocks work, the six ideas behind all of them, a worked example for each strand of STEM — grounded in the actual UK KS2/KS3 curriculum — and the real grammar behind the language.</p>
+    <a class="backlink" href="loomstem.html">← Back to LoomSTEM</a>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc-label">Basics</div>
+    <a href="#getting-started">Getting started</a>
+    <a href="#concepts">The six concepts</a>
+    <a href="#worlds">The four worlds</a>
+    <div class="toc-label">STEM examples</div>
+    <a href="#science">Science: a falling-object lab</a>
+    <a href="#technology">Technology: a scoring quiz</a>
+    <a href="#engineering">Engineering: test before you build</a>
+    <a href="#maths">Maths: any regular polygon</a>
+    <div class="toc-label">Language</div>
+    <a href="#grammar">The LoomScript grammar</a>
+    <div class="toc-label">Teaching</div>
+    <a href="#tips">Classroom tips</a>
+  </nav>
+
+  <main>
+
+    <section id="getting-started">
+      <h2>Getting started</h2>
+      <p>LoomSTEM is a drag-and-drop block editor where every block also has a real line of code underneath it. Drag a block from the palette into the workspace, tweak the numbers inside it, then flip the <strong>Blocks / Code</strong> toggle to see exactly what you built, written out.</p>
+      <div class="card tip">
+        <p>Start in <strong>Blocks</strong> view for anyone new, and only switch to <strong>Code</strong> once they're comfortable — the two views always stay in sync, so nothing is lost moving between them.</p>
+      </div>
+    </section>
+
+    <section id="concepts">
+      <h2>The six concepts</h2>
+      <p>Every block belongs to one of six colours, and that colour means the same thing no matter which world you're building in.</p>
+      <p style="color:var(--paper-dim); font-size:13px;">This table used to list five colours with "events" folded into gold as an afterthought — that was really a placeholder for the concept this page didn't have an answer for yet: reuse. <code>define</code> is that answer now, with its own colour, not a special case.</p>
+      <table>
+        <tr><th>Colour</th><th>Idea</th><th>What it means</th></tr>
+        <tr><td><span class="dot" style="background:var(--gold)"></span>Gold</td><td>Sequence / event</td><td>What starts the program, and the order things happen in</td></tr>
+        <tr><td><span class="dot" style="background:var(--rose)"></span>Rose</td><td>Variable</td><td>A named value the program remembers and can change</td></tr>
+        <tr><td><span class="dot" style="background:var(--teal)"></span>Teal</td><td>Condition</td><td>A decision — do this only if something is true</td></tr>
+        <tr><td><span class="dot" style="background:var(--loop)"></span>Violet</td><td>Loop</td><td>Repeat a set of blocks a fixed number of times</td></tr>
+        <tr><td><span class="dot" style="background:#E8834D"></span>Orange</td><td>Define (function)</td><td>A named, reusable block — takes parameters in, can hand a value back with <code>return</code></td></tr>
+        <tr><td><span class="dot" style="background:var(--action)"></span>Blue</td><td>Action</td><td>Something that actually happens — say, move, draw, add</td></tr>
+      </table>
+    </section>
+
+    <section id="worlds">
+      <h2>The four worlds</h2>
+      <p>A world is just where the same blocks point their actions: at a story, a sprite, a drawing, or now, a live experiment. Moving between worlds is meant to feel like reusing what you already know, not learning it again.</p>
+      <div class="stem-grid">
+        <div class="stem-card">
+          <h4>🪡 Story</h4>
+          <p>Branching, flags, and choices. Strongest for technology — building interactive logic.</p>
+        </div>
+        <div class="stem-card">
+          <h4>🎮 Game</h4>
+          <p>A sprite that moves and reacts. Strongest for technology (input/output) and engineering (build, test, adjust).</p>
+        </div>
+        <div class="stem-card">
+          <h4>🎨 Art</h4>
+          <p>Turtle graphics. Strongest for maths (angles, geometry) and engineering (structure, repeated patterns).</p>
+        </div>
+        <div class="stem-card">
+          <h4>🔬 Lab</h4>
+          <p>A live physics simulation. Strongest for science (modelling, hypothesis testing) and maths (rates of change). It's also the one world where the code you see genuinely executes — everything else is illustrative.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="science">
+      <h2>Science — a falling-object lab</h2>
+      <p>The Lab world is a real, runnable experiment: a virtual object falls under a repeat loop, one time-step ("tick") at a time, exactly the way a physics engine or a numerical simulation works — update velocity from gravity, update position from velocity, check whether it's hit the ground.</p>
+      <div class="curric">
+        <b>UK curriculum grounding:</b>
+        <ul>
+          <li>KS2 Science, Year 5 Forces — gravity pulling unsupported objects down, and the effects of air resistance and friction on motion (<a href="https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study" target="_blank">gov.uk, KS2 Forces</a>).</li>
+          <li>KS3 Physics, Forces and motion — speed as distance ÷ time, and force-extension relationships including Hooke's Law (<a href="https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study" target="_blank">gov.uk, KS3 Physics</a>).</li>
+        </ul>
+      </div>
+      <div class="blocks">
+        <div class="blockrow"><span class="chip event">When you press "Run experiment"</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip variable">Set gravity to 2</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip variable">Set velocity to 0</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip variable">Set position to 0</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip loop">Repeat 30 ticks</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip action">velocity = velocity + gravity</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip action">position = position + velocity</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip condition">If position &gt;= 230</span></div>
+        <div class="blockrow" style="margin-left:66px"><span class="chip action">Say "Landed!"</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip close">End if</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip close">End repeat</span></div>
+      </div>
+      <pre><code>on start:
+set gravity = 2
+set velocity = 0
+set position = 0
+repeat 30 times {
+  velocity = velocity + gravity
+  position = position + velocity
+  if position &gt;= 230 {
+    say("Landed!")
+  }
+}</code></pre>
+      <p>Change <code>gravity</code> and predict whether it lands sooner or later before you press Run — that's a real hypothesis test, not a metaphor for one. Try adding the "Add friction" block from the palette (<code>velocity = velocity * 0.98</code>) and ask what changes.</p>
+      <p style="color:var(--paper-dim); font-size:13px;">Also worth trying in Lab or Game: a day/night cycle (<code>repeat 24 times</code>, incrementing an <code>hour</code> variable and checking it against a threshold) — the same loop-plus-condition shape, applied to a cycle instead of a fall.</p>
+      <p style="color:var(--paper-dim); font-size:13px;">The Lab world also has a Chemistry experiment: <code>heat()</code>/<code>cool()</code> and <code>addDrops()</code> drive a particle simulation of state changes and pH, tied to KS3 Chemistry's particle model and acid/alkali reactions.</p>
+    </section>
+
+    <section id="technology">
+      <h2>Technology — a scoring quiz</h2>
+      <p>Technology, at this age, is mostly about building something interactive that responds to a person and keeps track of state — the core of every app. A quiz is the simplest honest version of that.</p>
+      <div class="curric">
+        <b>UK curriculum grounding:</b>
+        <ul>
+          <li>KS2 Computing — pupils are expected to design and debug programs using sequence, selection and repetition, and to work with variables and input/output; a quiz that reads an answer and updates a score is a direct example (<a href="https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/239033/PRIMARY_national_curriculum_-_Computing.pdf" target="_blank">gov.uk, KS2 Computing</a>).</li>
+        </ul>
+      </div>
+      <div class="blocks">
+        <div class="blockrow"><span class="chip event">When the quiz starts</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip variable">Set score to 0</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip action">Say "What is 5 + 3?"</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip condition">If answer is 8</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip action">Add 1 to score</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip close">End if</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip action">Say "Your score is (score)"</span></div>
+      </div>
+      <pre><code>on start:
+  set score = 0
+  say("What is 5 + 3?")
+  if answer == 8 {
+    score = score + 1
+  }
+  say("Your score is " + score)</code></pre>
+    </section>
+
+    <section id="engineering">
+      <h2>Engineering — test before you build</h2>
+      <p>Engineering is a design-test-iterate loop: add a piece, check a constraint, decide if it still works. This builds a tower one block at a time and checks whether it's gone past a safe height — the same shape as testing a real structure's limits.</p>
+      <div class="curric">
+        <b>UK curriculum grounding:</b>
+        <ul>
+          <li>KS2/KS3 Design &amp; Technology — pupils build structures and explore how they can be made stronger, stiffer and more stable, then evaluate their ideas against design criteria (<a href="https://assets.publishing.service.gov.uk/media/5a7ca43640f0b6629523adc1/PRIMARY_national_curriculum_-_Design_and_technology.pdf" target="_blank">gov.uk, KS2 D&amp;T</a>).</li>
+        </ul>
+      </div>
+      <div class="blocks">
+        <div class="blockrow"><span class="chip event">When you press "Build"</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip variable">Set height to 0</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip loop">Repeat 6 times</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip action">Add 1 to height</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip condition">If height &gt; 5</span></div>
+        <div class="blockrow" style="margin-left:66px"><span class="chip action">Say "Too tall — it wobbles!"</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip close">End if</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip close">End repeat</span></div>
+      </div>
+      <pre><code>on start:
+  set height = 0
+  repeat 6 times {
+    height = height + 1
+    if height &gt; 5 {
+      say("Too tall — it wobbles!")
+    }
+  }</code></pre>
+      <p>Change the height limit or the repeat count and rerun — the point is that testing a rule is cheap, and rebuilding for real isn't.</p>
+    </section>
+
+    <section id="maths">
+      <h2>Maths — any regular polygon</h2>
+      <p>One variable, reused twice, draws every regular polygon there is — a genuinely useful piece of geometry (why is the turn always <code>360 ÷ sides</code>?), not just a drawing trick.</p>
+      <div class="curric">
+        <b>UK curriculum grounding:</b>
+        <ul>
+          <li>KS2 Maths, Geometry — angles at a point make one whole turn of 360°, and by upper KS2 pupils find unknown angles in regular polygons (<a href="https://assets.publishing.service.gov.uk/media/5a7da548ed915d2ac884cb07/PRIMARY_national_curriculum_-_Mathematics_220714.pdf" target="_blank">gov.uk, KS2 Maths</a>).</li>
+        </ul>
+      </div>
+      <div class="blocks">
+        <div class="blockrow"><span class="chip event">When you press "Draw"</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip variable">Set sides to 5</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip loop">Repeat (sides) times</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip action">Move forward 50</span></div>
+        <div class="blockrow" style="margin-left:44px"><span class="chip action">Turn right (360 / sides)</span></div>
+        <div class="blockrow" style="margin-left:22px"><span class="chip close">End repeat</span></div>
+      </div>
+      <pre><code>on start:
+  set sides = 5
+  repeat sides times {
+    forward(50)
+    turn(360 / sides)
+  }</code></pre>
+      <p>Try <code>sides = 3</code>, then <code>10</code>. Ask what they predict before they run it — that prediction step is the actual maths lesson.</p>
+    </section>
+
+    <section id="grammar">
+      <h2>The LoomScript grammar</h2>
+      <p>Every block ultimately becomes a line of LoomScript, and — in Art and Lab — that code is fed into a real (small) parser and interpreter, so the rules below aren't aspirational, they're exactly what's implemented.</p>
+      <p>LoomScript is line-oriented: one statement per line, and a block opens with a trailing <code>{</code> and closes on its own line with <code>}</code>. Every verb — including <code>say</code> — uses one uniform call shape: parenthesised, comma-separated, zero or more arguments.</p>
+      <pre><code class="grammar-rule"><span class="nt">program</span>    ::= <span class="nt">statement</span>*
+<span class="nt">statement</span>  ::= <span class="nt">onStart</span> | <span class="nt">defineStmt</span> | <span class="nt">setStmt</span> | <span class="nt">assignStmt</span> | <span class="nt">ifStmt</span> | <span class="nt">repeatStmt</span> | <span class="nt">callStmt</span> | <span class="nt">returnStmt</span>
+<span class="nt">onStart</span>    ::= <span class="lit">"on" "start" ":"</span>
+<span class="nt">defineStmt</span> ::= <span class="lit">"define"</span> IDENT <span class="lit">"("</span> (IDENT (<span class="lit">","</span> IDENT)*)? <span class="lit">")"</span> <span class="lit">"{"</span> <span class="nt">statement</span>* <span class="lit">"}"</span>
+<span class="nt">setStmt</span>    ::= <span class="lit">"set"</span> IDENT <span class="lit">"="</span> <span class="nt">expr</span>
+<span class="nt">assignStmt</span> ::= IDENT <span class="lit">"="</span> <span class="nt">expr</span>
+<span class="nt">ifStmt</span>     ::= <span class="lit">"if"</span> <span class="nt">expr</span> <span class="lit">"{"</span> <span class="nt">statement</span>* <span class="lit">"}"</span> (<span class="lit">"else" "{"</span> <span class="nt">statement</span>* <span class="lit">"}"</span>)?
+<span class="nt">repeatStmt</span> ::= <span class="lit">"repeat"</span> <span class="nt">expr</span> <span class="lit">"times" "{"</span> <span class="nt">statement</span>* <span class="lit">"}"</span>
+<span class="nt">callStmt</span>   ::= IDENT <span class="lit">"("</span> (<span class="nt">expr</span> (<span class="lit">","</span> <span class="nt">expr</span>)*)? <span class="lit">")"</span>   <span class="grammar-rule">(a verb or a user function; return value discarded)</span>
+<span class="nt">returnStmt</span> ::= <span class="lit">"return"</span> <span class="nt">expr</span>?
+
+<span class="nt">expr</span>       ::= <span class="nt">comparison</span>
+<span class="nt">comparison</span> ::= <span class="nt">additive</span> ((<span class="lit">"=="|">"|"<"|">="|"<="</span>) <span class="nt">additive</span>)?
+<span class="nt">additive</span>   ::= <span class="nt">term</span> ((<span class="lit">"+"|"-"</span>) <span class="nt">term</span>)*
+<span class="nt">term</span>       ::= <span class="nt">unary</span> ((<span class="lit">"*"|"/"</span>) <span class="nt">unary</span>)*
+<span class="nt">unary</span>      ::= <span class="lit">"-"</span>? <span class="nt">primary</span>
+<span class="nt">primary</span>    ::= NUMBER | STRING | IDENT | IDENT <span class="lit">"("</span> (<span class="nt">expr</span> (<span class="lit">","</span> <span class="nt">expr</span>)*)? <span class="lit">")"</span> | <span class="lit">"("</span> <span class="nt">expr</span> <span class="lit">")"</span></code></pre>
+      <p>Why parens-and-commas rather than bare arguments: without them, <code>forward 360 / sides</code> (one argument, an expression with spaces inside it) is genuinely ambiguous with a hypothetical two-argument call written the same bare way. Real languages solve this with a call syntax; so does LoomSTEM now, uniformly, rather than special-casing single-argument verbs.</p>
+      <p>A second unification: <code>say</code> used to be its own statement type, separate from ordinary actions. It's now just a call like any other (<code>say("Landed!")</code>) — one fewer special case, same behaviour.</p>
+
+      <h3>Functions — the piece that used to send students to Ink Lab</h3>
+      <p>Now that Ink Lab is gone, <code>define</code> is LoomSTEM's (and Loom's) answer for reuse — a named block that takes parameters, can call anything a normal program can call, and can hand a value back with <code>return</code>. It works as a statement (<code>drawSquare(40)</code>, result ignored) or inside an expression (<code>set area = square(7)</code>).</p>
+      <pre><code>define square(n) {
+  return n * n
+}
+on start:
+  set result = square(7)
+  say(result)</code></pre>
+      <p>Try it live in the Art world's example gallery: <strong>"Reusable shape (a real function)"</strong> defines <code>drawSquare(size)</code> once and calls it twice with different sizes — one definition, two different shapes, exactly the point of a function.</p>
+      <p>Each call gets its own parameters — <code>square(3)</code> and <code>square(100)</code> running "at the same time" in nested calls don't clash — and functions can call themselves (recursion) correctly, because every call starts a fresh frame rather than reusing the caller's variables.</p>
+
+      <div class="card tip">
+        <p>Art and Lab (all three experiments — falling object, rollercoaster, chemistry) run on this interpreter for real, functions included. Story and Game still only <em>display</em> matching code; wiring them in is the natural next step, and because the grammar is now uniform, it's the same small amount of work each time rather than a bespoke job per world.</p>
+      </div>
+    </section>
+
+    <section id="tips">
+
+      <h2>Classroom tips</h2>
+      <div class="card tip">
+        <p>Let a child change one number and predict the result before running it. Every example on this page is designed around exactly one number worth changing.</p>
+      </div>
+      <p>Pair worlds with the strand you're teaching that week rather than trying to cover all four in one sitting: Art for a maths lesson on angles, Game or Lab for a design-and-test engineering task, Story for a technology lesson on interactivity, and Lab for a science lesson that actually runs as a real, adjustable experiment.</p>
+      <a class="back-to-top" href="#top">↑ Back to top</a>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  LoomSTEM is part of the Loom family — new here? Try the <a href="quickstart.html">quick start</a> first, or head back to <a href="loomstem.html">LoomSTEM</a>.
+</footer>
+</body>
+</html>

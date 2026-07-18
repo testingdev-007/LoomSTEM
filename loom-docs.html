@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loom — Help &amp; Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14162B; --ink-2:#1B1E3A; --ink-3:#262A52; --ink-4:#333870;
+  --gold:#E8B34D; --gold-dim:#9c7a3c; --teal:#4FD1C5; --rose:#D9667A;
+  --paper:#F2EFE6; --paper-dim:#B9B6C9;
+  --display:'Fraunces', Georgia, serif; --ui:'Work Sans', system-ui, sans-serif; --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--ink); color:var(--paper); font-family:var(--ui); line-height:1.6;}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
+a{color:var(--teal);}
+code{font-family:var(--mono); background:var(--ink-3); color:var(--teal); padding:1px 6px; border-radius:5px; font-size:0.92em;}
+::selection{background:var(--gold); color:var(--ink);}
+
+/* header */
+.hero{padding:54px 24px 34px; border-bottom:1px solid var(--ink-4); background:linear-gradient(180deg, var(--ink-2), var(--ink));}
+.hero-inner{max-width:900px; margin:0 auto;}
+.brand{display:flex; align-items:center; gap:9px; margin-bottom:18px;}
+.brand svg{width:28px;height:28px;}
+.brand span{font-family:var(--display); font-weight:600; font-size:19px;}
+.hero h1{font-size:38px; margin:0 0 10px;}
+.hero p{color:var(--paper-dim); font-size:16px; max-width:60ch; margin:0;}
+
+/* layout */
+.layout{display:flex; max-width:1200px; margin:0 auto; align-items:flex-start;}
+nav.toc{
+  position:sticky; top:0; width:230px; flex-shrink:0; padding:36px 18px 60px 24px;
+  height:100vh; overflow-y:auto;
+}
+nav.toc a{
+  display:block; color:var(--paper-dim); text-decoration:none; font-size:13.5px;
+  padding:6px 10px; border-radius:7px; margin-bottom:2px;
+}
+nav.toc a:hover{color:var(--paper); background:var(--ink-3);}
+nav.toc .toc-label{color:var(--paper-dim); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; margin:18px 0 6px 10px;}
+nav.toc .toc-label:first-child{margin-top:0;}
+
+main{flex:1; min-width:0; padding:40px 32px 100px; max-width:820px;}
+section{margin-bottom:56px; scroll-margin-top:24px;}
+section h2{font-size:26px; border-bottom:1px solid var(--ink-4); padding-bottom:10px; margin-bottom:18px;}
+section h3{font-size:18px; margin:26px 0 10px; color:var(--paper);}
+p{margin:0 0 14px;}
+
+.card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:14px; padding:20px 22px; margin:18px 0;}
+.card.tip{border-color:var(--teal);}
+.card.tip::before{content:"💡 Tip"; display:block; font-weight:700; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:8px;}
+.card.warn{border-color:var(--rose);}
+.card.warn::before{content:"⚠ Watch out"; display:block; font-weight:700; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--rose); margin-bottom:8px;}
+
+table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14px;}
+th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--ink-4); vertical-align:top;}
+th{color:var(--paper-dim); font-size:12px; text-transform:uppercase; letter-spacing:0.05em; font-weight:700;}
+td code{white-space:nowrap;}
+
+pre{
+  background:var(--ink); border:1px solid var(--ink-4); border-radius:10px; padding:16px 18px;
+  overflow-x:auto; font-family:var(--mono); font-size:13px; line-height:1.65; margin:14px 0;
+}
+pre code{background:none; padding:0; color:var(--paper);}
+pre .kw{color:var(--gold);}
+pre .fl{color:var(--teal);}
+pre .cm{color:var(--paper-dim);}
+
+.mode-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0;}
+@media (max-width:640px){.mode-grid{grid-template-columns:1fr;}}
+.mode-card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:12px; padding:18px;}
+.mode-card .mtitle{font-family:var(--display); font-weight:600; font-size:17px; margin-bottom:6px;}
+.mode-card .mfor{display:inline-block; font-size:11px; font-weight:700; letter-spacing:0.04em; color:var(--ink); background:var(--gold); padding:2px 8px; border-radius:999px; margin-bottom:8px;}
+
+.badge-req{display:inline-block; background:rgba(79,209,197,0.15); color:var(--teal); font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;}
+.badge-opt{display:inline-block; background:var(--ink-3); color:var(--paper-dim); font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px;}
+
+.faq dt{font-weight:700; margin-top:16px; color:var(--paper);}
+.faq dd{margin:6px 0 0; color:var(--paper-dim);}
+
+.back-to-top{display:inline-block; margin-top:8px; font-size:12.5px; color:var(--paper-dim);}
+footer{text-align:center; padding:30px; color:var(--paper-dim); font-size:12.5px; border-top:1px solid var(--ink-4);}
+
+@media (max-width:900px){
+  nav.toc{display:none;}
+  main{padding:30px 20px 80px; max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <svg viewBox="0 0 26 26" fill="none">
+        <path d="M2 6C8 6 8 20 13 20C18 20 18 6 24 6" stroke="#E8B34D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M2 13C8 13 8 13 13 13C18 13 18 13 24 13" stroke="#4FD1C5" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+      <span>Loom</span>
+    </div>
+    <h1>Help &amp; documentation</h1>
+    <p>Everything you need to run Loom in a classroom or on your own: how each mode works, the full story-script syntax, and worked examples you can copy straight in.</p>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc-label">Basics</div>
+    <a href="#getting-started">Getting started</a>
+    <a href="#modes">The four modes</a>
+    <a href="#saving">Saving &amp; loading</a>
+    <div class="toc-label">Code mode</div>
+    <a href="#syntax">Syntax reference</a>
+    <a href="#flags">Flags &amp; branching</a>
+    <div class="toc-label">Examples</div>
+    <a href="#ex-basic">1. Two-ending story</a>
+    <a href="#ex-flags">2. Locked-gate story</a>
+    <a href="#ex-annotated">3. Annotated walkthrough</a>
+    <a href="#ex-puzzle">4. Puzzle with variables &amp; items</a>
+    <a href="#ex-or">5. Either item works (OR logic)</a>
+    <a href="#ex-random">6. Chance and revisits</a>
+    <a href="#ex-arithmetic">7. Real arithmetic (a shop)</a>
+    <a href="#ex-strings">8. Capturing a name</a>
+    <a href="#ex-tunnels">9. A reusable card (functions)</a>
+    <a href="#ex-ternary">10. Inline conditional text</a>
+    <div class="toc-label">Teaching</div>
+    <a href="#classroom">Classroom tips</a>
+    <a href="#faq">Troubleshooting &amp; FAQ</a>
+  </nav>
+
+  <main>
+
+    <section id="getting-started">
+      <h2>Getting started</h2>
+      <p>Loom is a single HTML file — there's nothing to install. Open <code>loom.html</code> in any browser, on any computer, with or without internet (once the page has loaded once, the two Google Fonts it uses will cache).</p>
+      <p>When Loom opens, a demo story called <strong>"The Clockwork Key"</strong> is already loaded and playable. That's the fastest way to show a class what a finished piece of interactive fiction looks and feels like before they build their own.</p>
+
+      <h3>The first screen: just starting out, or ready for more?</h3>
+      <p>Opening the file shows one quick question: <strong>"Just starting out"</strong> (Junior) or <strong>"Ready for more"</strong> (Standard). This isn't just a settings tweak — it changes what's actually on screen:</p>
+      <table>
+        <tr><th></th><th>Junior</th><th>Standard</th></tr>
+        <tr><td>Text &amp; buttons</td><td>Larger, more spacing</td><td>Regular size</td></tr>
+        <tr><td>Code mode</td><td>Hidden from the tab bar</td><td>Available</td></tr>
+        <tr><td>Variables &amp; inventory in Build</td><td>Hidden unless a card already uses them</td><td>Always available</td></tr>
+      </table>
+      <p>Junior is the default for a reason — starting simple costs nothing, since the <strong>🧒/🚀 toggle</strong> in the top bar switches either way at any time, mid-story, with nothing lost. A student who outgrows Junior mid-session doesn't need to restart anything.</p>
+      <div class="card tip">If a card was built in Standard mode using variables or inventory, switching that same story to Junior still shows those fields on that card — Junior only hides the entry point for <em>starting</em> to use them, not data that's already there.</div>
+      <div class="card">
+        <strong>First five minutes with a new class</strong>
+        <ol style="margin:10px 0 0; padding-left:20px;">
+          <li>Open Loom, stay on <strong>Play</strong>, and play the demo together — make different choices to show branching and endings.</li>
+          <li>Point out the gold dots at the top — that's the path they took through the story.</li>
+          <li>Switch to <strong>Build</strong> and show the same demo as connected cards, so the branching becomes visible as a shape, not just a feeling.</li>
+          <li>Send everyone to <strong>Wizard</strong> to generate their own first story in under two minutes — instant win, everyone has something to play.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="modes">
+      <h2>The four modes</h2>
+      <p>Every mode reads and writes the exact same story. A student can start in the Wizard, refine the shape in Build, then hand-polish the wording in Code — nothing is lost switching between them.</p>
+      <div class="mode-grid">
+        <div class="mode-card">
+          <span class="mfor">All ages</span>
+          <div class="mtitle">▶ Play</div>
+          <p>Reads the current story like a game: story text, choice buttons, and a thread of dots showing the path taken so far. This is also how students test their own stories as they build them.</p>
+        </div>
+        <div class="mode-card">
+          <span class="mfor">Ages 7+</span>
+          <div class="mtitle">✨ Wizard</div>
+          <p>A short funnel of questions (genre, hero name, strength, length) that generates a complete branching story with three endings. No typing required except the hero's name. Best for a first experience or younger students.</p>
+        </div>
+        <div class="mode-card">
+          <span class="mfor">Ages 9–15</span>
+          <div class="mtitle">🧩 Build</div>
+          <p>A visual canvas of draggable story cards connected by threads. Add cards, write text, add choices, and point them at other cards from a dropdown — no syntax to learn. This is the main authoring mode for most students.</p>
+        </div>
+        <div class="mode-card">
+          <span class="mfor">Ages 13–18</span>
+          <div class="mtitle">⌨ Code</div>
+          <p>Write the story directly in Loom's plain-text script, with line numbers, colour-coded syntax, one-click snippet buttons, and live error checking as you type. Good for more independent students who've outgrown the Wizard and want to see the logic directly.</p>
+        </div>
+      </div>
+      <div class="card tip">Switching out of Code mode compiles your script first. If there's an error, Loom keeps you on the Code tab until it's fixed, so nothing gets silently lost.</div>
+    </section>
+
+    <section id="saving">
+      <h2>Saving &amp; loading</h2>
+      <p><strong>Save</strong> downloads the current story as a <code>.json</code> file, named after the story's title. <strong>Load</strong> opens a file picker that accepts:</p>
+      <ul>
+        <li>A <code>.json</code> file previously saved from Loom</li>
+        <li>A plain <code>.txt</code> or <code>.loom</code> file containing story script (see the <a href="#syntax">syntax reference</a>) — handy if a student wrote their story in a text editor, or you want to hand out a starter file</li>
+      </ul>
+      <p>Loom doesn't use browser storage, on purpose — on shared school computers that can quietly vanish or leak between accounts. Saving a real file means students keep their own copy on their own drive, USB stick, or Google Drive, exactly like any other piece of schoolwork.</p>
+      <div class="card warn">There's no autosave. Get students into the habit of hitting <strong>Save</strong> before closing the tab, especially mid-lesson.</div>
+      <h3>What's inside the file</h3>
+      <p>The JSON is plain and readable — worth showing to older students as an example of how a "story" can be represented as structured data:</p>
+<pre><code>{
+  "title": "The Clockwork Key",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "The workshop smells of oil and hot metal...",
+      "ending": null,
+      "setFlags": [],
+      "choices": [
+        { "text": "Try the locked drawer", "to": "drawer", "requires": null },
+        { "text": "Look closer at the lantern", "to": "lantern", "requires": null }
+      ]
+    }
+  }
+}</code></pre>
+    </section>
+
+    <section id="syntax">
+      <h2>Syntax reference (Code mode)</h2>
+      <p>A Loom script is a list of <strong>cards</strong> (nodes). Each card has an id, some story text, and optionally some choices that lead to other cards. That's the whole system — everything below builds on just those three ideas.</p>
+
+      <h3>1. A card</h3>
+      <p>Every card starts with <code>::</code> followed by its name. The name can't contain spaces — use underscores.</p>
+<pre><code>:: card_name
+Story text goes here. It can span
+as many lines as you like.</code></pre>
+      <p>The <strong>first</strong> card in the file is automatically the starting card.</p>
+
+      <h3>2. Choices</h3>
+      <p>A line starting with <code>+</code> adds a choice. The text in square brackets is what the player sees; the text after <code>-&gt;</code> is which card it leads to.</p>
+<pre><code>:: start
+You reach a fork in the road.
+
++ [Go left] -> left_path
++ [Go right] -> right_path</code></pre>
+      <table>
+        <tr><th>Part</th><th>Meaning</th><th>Required?</th></tr>
+        <tr><td><code>+</code></td><td>marks the line as a choice</td><td><span class="badge-req">required</span></td></tr>
+        <tr><td><code>[Go left]</code></td><td>the button text the player sees</td><td><span class="badge-req">required</span></td></tr>
+        <tr><td><code>-&gt; left_path</code></td><td>the id of the card this choice leads to</td><td><span class="badge-req">required</span></td></tr>
+      </table>
+
+      <h3>3. Endings</h3>
+      <p>A card with no choices is automatically an ending. Give it a name by adding <code>(ending: ...)</code> after the card's id:</p>
+<pre><code>:: left_path (ending: The Long Way Home)
+You take the scenic route, and it turns out to be exactly what you needed.</code></pre>
+
+      <h3>4. Flags — remembering what happened</h3>
+      <p>A flag is a small note the story keeps for itself, like "the player found the key." Set one on a card with <code>(+flagname)</code>:</p>
+<pre><code>:: drawer
+You find a small brass key.
+(+key)
+
++ [Take the key and go] -> hallway</code></pre>
+      <p>Require a flag before a choice can be taken by adding <code>{flagname}</code> after the choice:</p>
+<pre><code>:: hallway
+A locked cabinet sits in the corner.
+
++ [Unlock the cabinet] -> treasure {key}
++ [Walk past it] -> ending_left</code></pre>
+      <p>If the player hasn't picked up the <code>key</code> flag yet, that first choice simply won't appear — no error message, no dead end, it's just not offered until it makes sense.</p>
+
+      <h3>Full syntax at a glance</h3>
+      <table>
+        <tr><th>Write this</th><th>To do this</th></tr>
+        <tr><td><code>:: id</code></td><td>start a new card</td></tr>
+        <tr><td><code>:: id (ending: Name)</code></td><td>start a card that's a named ending</td></tr>
+        <tr><td><code>(+flagname)</code> / <code>(-flagname)</code></td><td>set or clear a flag when this card is reached</td></tr>
+        <tr><td><code>(set gold = 0)</code></td><td>set a numeric variable — the right side can be a full expression: <code>+ - * / %</code>, parentheses, and other variables (e.g. <code>(set total = gold * 2)</code>)</td></tr>
+        <tr><td><code>(add gold = 5)</code></td><td>add the result of an expression to a variable (use a negative expression to subtract)</td></tr>
+        <tr><td><code>(set hero = "Robin")</code></td><td>set a <strong>text</strong> variable to an exact value (quotes required)</td></tr>
+        <tr><td><code>? ask hero -> id</code></td><td>ask the player to type something, store it as a text variable, then go to a card</td></tr>
+        <tr><td><code>(give torch)</code> / <code>(take torch)</code></td><td>add or remove an item from inventory</td></tr>
+        <tr><td><code>+ [Text] -&gt; id</code></td><td>add a choice leading to another card</td></tr>
+        <tr><td><code>+ [Text] -&gt; id {flagname}</code></td><td>only shown if the flag was set earlier</td></tr>
+        <tr><td><code>+ [Text] -&gt; id => continueId</code></td><td>call a reusable card, then continue at <code>continueId</code> once it reaches <code>RETURN</code> (see worked example 9)</td></tr>
+        <tr><td><code>{!flagname}</code></td><td>only shown if the flag was <em>not</em> set</td></tr>
+        <tr><td><code>{gold &gt;= 10}</code></td><td>only shown if a variable meets a number condition (also <code>&lt;=</code>, <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>) — either side can be a variable or a whole expression</td></tr>
+        <tr><td><code>{hero == "Robin"}</code></td><td>compares a text variable against an exact value (only <code>==</code> and <code>!=</code> work for text)</td></tr>
+        <tr><td><code>{item: torch}</code> / <code>{!item: torch}</code></td><td>only shown if an item is (or isn't) in inventory</td></tr>
+        <tr><td><code>{gold &gt;= 10, item: torch}</code></td><td>combine with a comma — <strong>every</strong> one must hold (AND)</td></tr>
+        <tr><td><code>{item: torch | item: uv_lamp}</code></td><td>combine with a pipe — <strong>any one</strong> is enough (OR). Commas bind tighter than pipes, so <code>a, b | c</code> means "(a and b) or c".</td></tr>
+        <tr><td><code>{visited: id}</code> / <code>{!visited: id}</code></td><td>only shown if a card has (or hasn't) been reached before, this playthrough</td></tr>
+        <tr><td><code>{visits: id &gt;= 2}</code></td><td>only shown once a card has been reached a certain number of times (also <code>&lt;=</code>, <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>)</td></tr>
+        <tr><td><code>{gold}</code> inside story text</td><td>shows that variable's current value when the card is read — e.g. "You have {gold} gold."</td></tr>
+        <tr><td><code>{cond ? "yes text" :: "no text"}</code></td><td>picks one phrase or the other, inline, based on any condition (note the double colon before the second option)</td></tr>
+        <tr><td><code>?? 1 -&gt; id</code></td><td>a weighted random branch — only valid on a card with no regular choices. Bigger numbers = better odds.</td></tr>
+      </table>
+      <div class="card tip">Every id you use after <code>-&gt;</code> must exactly match a card's <code>::</code> name, including capitalisation. Loom's compiler checks this and tells you exactly which line is broken.</div>
+      <div class="card warn">A card can have regular choices, <strong>or</strong> random branches, <strong>or</strong> one question (<code>? ask</code>) — never a mix. Loom's compiler will flag it if a card tries to combine them.</div>
+      <div class="card warn">Choice syntax has a fixed order: target, then <code>{condition}</code>, then <code>=&gt; continueId</code> — e.g. <code>-&gt; card {gold &gt;= 5} =&gt; back_to</code>. Swapping the last two won't parse correctly.</div>
+      <div class="card tip">Random branches (<code>??</code>), questions (<code>? ask</code>), and reusable cards (<code>=&gt;</code> / <code>RETURN</code>) are Code-mode-only features for now — Build mode's visual card editor doesn't have a UI for them yet. Variables, items, and conditions (including expressions and OR logic) work in both modes, since Build's existing text fields already accept them.</div>
+      <div class="card tip">Variable and item names used in expressions, strings, or questions should stick to letters, numbers, and underscores (no spaces) — e.g. <code>gold_coins</code>, not <code>gold coins</code>. Plain flag and item names elsewhere can still have spaces.</div>
+
+      <h3>The editor itself</h3>
+      <p>Code mode isn't just a blank text box — it's built to help you catch mistakes as you go:</p>
+      <table>
+        <tr><th>Tool</th><th>What it does</th></tr>
+        <tr><td>Line numbers</td><td>A gutter down the left edge, so an error message like "Line 12" can be found instantly.</td></tr>
+        <tr><td>Colour-coded syntax</td><td><code>::</code> and <code>+</code> markers, choice brackets, arrows, targets, and flags/variables/items are all coloured differently, so the shape of a card is visible at a glance.</td></tr>
+        <tr><td>Snippet buttons</td><td><strong>+ Card</strong>, <strong>+ Choice</strong>, <strong>+ Flag</strong>, <strong>+ Variable</strong>, <strong>+ Item</strong>, <strong>+ Random</strong>, and <strong>+ Ending</strong> insert correctly-formatted starter lines at the cursor, with the part you'll want to rename already selected.</td></tr>
+        <tr><td>Live error checking</td><td>Errors update as you type (no need to press Compile first), and each one is clickable — tapping it jumps the cursor straight to the problem line.</td></tr>
+      </table>
+      <p>The <strong>Compile &amp; Preview</strong> button is still a separate, deliberate step: it's what actually updates the playable story, so you can keep typing and fixing things without your half-written draft breaking Play mode.</p>
+    </section>
+
+    <section id="flags">
+      <h2>Flags, variables &amp; inventory — three ways to remember things</h2>
+      <p>Two kinds of branching cover almost everything students will want to build:</p>
+      <h3>Simple branching</h3>
+      <p>A card offers two or more choices, each leading somewhere different. Nothing is remembered — it's just "what happens next."</p>
+      <h3>Conditional branching</h3>
+      <p>A choice only appears if something specific happened earlier. Loom has three tools for this, worth introducing in order:</p>
+      <table>
+        <tr><th>Tool</th><th>Answers the question</th><th>Example</th></tr>
+        <tr><td>Flag</td><td>Did something happen, yes or no?</td><td>"has the alarm been raised?"</td></tr>
+        <tr><td>Variable</td><td>How much of something is there?</td><td>"how much gold do I have?"</td></tr>
+        <tr><td>Inventory item</td><td>Am I carrying a specific thing?</td><td>"do I have the torch?"</td></tr>
+      </table>
+      <p>Under the hood an inventory item is really just a named thing you either have or don't — the difference from a flag is entirely about which feels more natural to write and to read back later. "Gives items: torch" reads like a game; "Sets flags: torch" reads like code. Use whichever fits the story.</p>
+      <div class="card">
+        <strong>A good way to introduce flags:</strong> ask students to design one "locked door" moment — somewhere a choice should only be available if the player did something earlier. That single constraint naturally teaches conditional branching without explaining it abstractly first.
+      </div>
+      <div class="card tip">Variables and inventory are the tools for real puzzles — collecting three keys before a door will open, tracking gold to see if a purchase is affordable, running out of health. Flags alone can't count; these can.</div>
+    </section>
+
+    <section id="ex-basic">
+      <h2>Worked example 1 — a two-ending story</h2>
+      <p>The smallest complete story Loom can run: one starting card, two choices, two endings. Good as a first Code-mode exercise, or to type in live in front of a class.</p>
+<pre><code>:: start
+You open your eyes in a small wooden boat, drifting on a calm lake. The shore is close on both sides.
+
++ [Row to the left shore] -> left
++ [Row to the right shore] -> right
+
+:: left (ending: The Quiet Shore)
+You reach a shore covered in wildflowers. It's peaceful here. The end.
+
+:: right (ending: The Busy Shore)
+You reach a shore full of noise and market stalls. An adventure for another day. The end.</code></pre>
+      <p>Three cards, two of which are endings because they have no choices. Nothing else to it.</p>
+    </section>
+
+    <section id="ex-flags">
+      <h2>Worked example 2 — a locked-gate story</h2>
+      <p>This one introduces flags: the player collects three keys in any order, and only one of them actually needs to be found for the gate to open (a nice twist to discuss — <em>does every flag need to be checked?</em>).</p>
+<pre><code>:: start
+A locked gate blocks the path into the old garden. A sign reads: "Find the three keys."
+
++ [Search the fountain] -> fountain
++ [Search the old shed] -> shed
++ [Search the rose bushes] -> roses
+
+:: fountain
+Coins glint at the bottom. Among them, a small brass key.
+(+key_fountain)
+
++ [Keep searching] -> shed
+
+:: shed
+Dusty tools line the walls. Behind them, a second key.
+(+key_shed)
+
++ [Keep searching] -> roses
+
+:: roses
+Thorns scratch your hands, but you find a third key tangled in the roots.
+(+key_roses)
+
++ [Try the gate now] -> gate
+
+:: gate
++ [Unlock the gate] -> ending_garden {key_fountain}
++ [Give up and go home] -> ending_home
+
+:: ending_garden (ending: Into the Garden)
+All three keys turn together. The gate swings open onto a garden no one has seen in years.
+
+:: ending_home (ending: Not Today)
+Some gates stay locked a little longer.</code></pre>
+      <div class="card tip">Try this as a debugging exercise: change <code>{key_fountain}</code> to <code>{key_castle}</code> (a flag that's never set) and ask students to predict what happens before they test it. The choice simply never appears — a safe, visible way to explore how conditions work.</div>
+    </section>
+
+    <section id="ex-annotated">
+      <h2>Worked example 3 — annotated walkthrough</h2>
+      <p>Here's a slice of the built-in demo story with every line explained, useful to project and talk through line-by-line.</p>
+<pre><code>:: drawer                          <span class="cm">// card id: "drawer"</span>
+The drawer won't budge — it's locked tight.
+Scratched into the wood are three tiny gear symbols.
+(+saw_gears)                       <span class="cm">// remembers that this card was reached</span>
+
++ [Look for a key elsewhere] -> lantern    <span class="cm">// choice 1: goes to card "lantern"</span>
++ [Force it open] -> forced                <span class="cm">// choice 2: goes to card "forced"</span>
+
+:: cellar
+The stairs down are steeper than they looked.
+
++ [Enter the code] -> code_attempt {saw_gears}   <span class="cm">// only appears if "saw_gears" was set</span>
++ [Search for another way in] -> search          <span class="cm">// always available</span>
++ [Turn back now] -> ending_cautious             <span class="cm">// always available</span></code></pre>
+      <p>Notice the third card, <code>cellar</code>, always offers a safe way forward (<code>search</code> or <code>ending_cautious</code>) even if the player never visited the drawer. That's a useful rule of thumb worth teaching directly:</p>
+      <div class="card">
+        <strong>Design rule:</strong> a gated choice (one with <code>{flagname}</code>) should never be the <em>only</em> way forward from a card. Always leave at least one route that doesn't depend on a flag, or a player can get stuck with no visible way to continue.
+      </div>
+    </section>
+
+    <section id="ex-puzzle">
+      <h2>Worked example 4 — a puzzle with variables &amp; items</h2>
+      <p>This one needs three coins collected from three different places (a variable, counted up) plus a specific item found along the way, before the ending choice will even appear.</p>
+<pre><code>:: start
+The old chest is locked with three latches, each needing a different coin.
+(set coins = 0)
+
++ [Search the rug] -> rug
++ [Search the bookshelf] -> bookshelf
++ [Search the fireplace] -> fireplace
+
+:: rug
+A silver coin, tucked under the corner.
+(add coins = 1)
+
++ [Keep looking] -> bookshelf
+
+:: bookshelf
+A second coin, wedged behind an old atlas.
+(add coins = 1)
+
++ [Keep looking] -> fireplace
+
+:: fireplace
+A third coin, warm from the ashes.
+(add coins = 1)
+(give lantern)
+
++ [Try the chest now] -> chest
+
+:: chest
++ [Open it] -> ending_open {coins >= 3, item: lantern}
++ [Walk away] -> ending_away
+
+:: ending_open (ending: Three Latches)
+All three coins click into place. Inside the chest: a lantern's worth of light, and something better underneath it.
+
+:: ending_away (ending: Not Yet)
+Some chests wait for another visit.</code></pre>
+      <p>Notice the <code>chest</code> card's opening choice needs <em>both</em> conditions at once — three coins <strong>and</strong> the lantern — because the requirement has a comma in it. Drop either half and the choice simply won't appear yet.</p>
+      <div class="card tip">This is the shape of most real puzzles: a variable that counts progress, an item that marks a specific discovery, and a combined condition that only opens up once both are true. Try changing <code>coins &gt;= 3</code> to <code>coins &gt;= 2</code> with a class and ask what changes.</div>
+    </section>
+
+    <section id="ex-or">
+      <h2>Worked example 5 — either item works (OR logic)</h2>
+      <p>Two different items, either one enough to get past the same obstacle — plus a variable that's tracked quietly in the background and shown to the player only at the end.</p>
+<pre><code>:: start
+The attic is freezing. Somewhere in the dark, something is watching you.
+(set bravery = 0)
+
++ [Grab the old torch by the door] -> torch
++ [Grab the UV lamp on the shelf] -> lamp
+
+:: torch
+The torch catches. Warm light, at least.
+(give torch)
+(add bravery = 1)
+
++ [Head deeper in] -> ghost
+
+:: lamp
+The lamp hums to life, casting a strange violet glow.
+(give uv_lamp)
+(add bravery = 1)
+
++ [Head deeper in] -> ghost
+
+:: ghost
+The watching thing steps into view -- pale, thin, and furious.
+
++ [Face it down] -> ending_win {item: torch | item: uv_lamp}
++ [Back away slowly] -> ending_retreat
+
+:: ending_win (ending: Attic Cleared)
+Whatever you're holding is enough. The thing shrieks and is gone. Bravery earned along the way: {bravery}.
+
+:: ending_retreat (ending: Not Worth It)
+You leave the attic exactly as haunted as you found it. Bravery earned along the way: {bravery}.</code></pre>
+      <p>Whichever item was picked up, "Face it down" appears — the pipe (<code>|</code>) means either is enough. Both endings interpolate <code>{bravery}</code>, showing whatever value it reached, without needing two versions of the ending text.</p>
+      <div class="card tip">Try this design pattern with a class: give three different tools that each solve the same obstacle in a different way (a variable point, a lockpick, a friendly NPC), all leading to the same choice via OR. It teaches that puzzles can have more than one right answer.</div>
+    </section>
+
+    <section id="ex-random">
+      <h2>Worked example 6 — chance and revisits</h2>
+      <p>A lock that doesn't always open on the first try (weighted randomness), and a room that responds differently once the player has already tried something (visit tracking).</p>
+<pre><code>:: start
+An old padlock. You've picked locks before, but this one looks stubborn.
+
++ [Try to pick it] -> attempt
++ [Look around the room first] -> lookaround
+
+:: attempt
+You work the pins carefully.
+
+?? 2 -> success
+?? 1 -> fail
+
+:: success (ending: Picked It)
+Click. It opens on the first real try.
+
+:: fail
+It doesn't give. Something in the mechanism is jammed.
+
++ [Try again] -> attempt
++ [Give up on the lock] -> lookaround
+
+:: lookaround
+The room looks different than it did a moment ago.
+
++ [Try the lock again] -> attempt {visited: attempt}
++ [Keep searching the room] -> ending_search
+
+:: ending_search (ending: Found Something Else)
+Whatever was behind that lock stays a mystery, but you found something better.</code></pre>
+      <p>The <code>attempt</code> card has <em>no regular choices</em> — only two random branches, weighted 2-to-1 in favour of success (roughly a 66% chance). Notice <code>lookaround</code>'s "Try the lock again" choice only appears once <code>attempt</code> has been visited at least once — before that, a player who looks around first has nothing to "try again."</p>
+      <div class="card tip">Random branches are best for moments where the player has already made their real decision (searching, fighting, picking) and the outcome should feel a little uncertain — not for the decision itself. Keep the meaningful choice as a regular <code>+</code> choice, and let <code>??</code> handle what happens next.</div>
+    </section>
+
+    <section id="ex-arithmetic">
+      <h2>Worked example 7 — real arithmetic (a shop)</h2>
+      <p>Variables aren't limited to a single number typed once — they can hold the result of a whole expression, and reference each other. Here, buying something actually subtracts its price.</p>
+<pre><code>:: start
+A merchant's stall. You have some coins.
+(set gold = 20)
+
++ [Look at the stall] -> stall
+
+:: stall
+Buy something?
+
++ [Buy the rope (8 gold)] -> buy_rope {gold >= 8}
++ [Buy the lantern (15 gold)] -> buy_lantern {gold >= 15}
++ [Leave] -> ending_leave
+
+:: buy_rope
+(add gold = -8)
+Rope purchased. You have {gold} gold left.
+
++ [Buy something else] -> stall
++ [Leave] -> ending_leave
+
+:: buy_lantern
+(add gold = -15)
+Lantern purchased. You have {gold} gold left.
+
++ [Buy something else] -> stall
++ [Leave] -> ending_leave
+
+:: ending_leave (ending: Done Shopping)
+You leave with {gold} gold remaining.</code></pre>
+      <p><code>(add gold = -15)</code> is just an expression — a negative number works exactly like subtraction. Notice the price-setting card (<code>start</code>) is only ever visited once; the <code>stall</code> card that the player loops back to has no <code>(set)</code> on it, so gold never resets. That's a real gotcha worth teaching on purpose: <strong>put a one-time <code>(set)</code> somewhere the player can't revisit</strong>, or it'll quietly undo their progress.</p>
+      <div class="card tip">Try extending this with <code>(set total = gold + silver)</code> if you add a second currency, or a discount card that does <code>(set price = price / 2)</code>.</div>
+    </section>
+
+    <section id="ex-strings">
+      <h2>Worked example 8 — capturing a name</h2>
+      <p><code>? ask</code> is the only way a player's own words become part of the story. It behaves like a card with one very open-ended "choice."</p>
+<pre><code>:: start
+A figure in a cloak blocks the path. "Who are you?"
+
+? ask hero_name -> reveal
+
+:: reveal
+"So," the figure says, "{hero_name}. I've heard that name before."
+
++ [Continue] -> ending_known {hero_name == "Robin"}
++ [Continue] -> ending_unknown
+
+:: ending_known (ending: Recognised)
+The figure steps aside at once. Word of {hero_name} travels fast.
+
+:: ending_unknown (ending: A Stranger)
+The figure studies {hero_name} a moment longer, then steps aside anyway.</code></pre>
+      <p>Whatever the player types is stored under <code>hero_name</code> and can be compared with <code>==</code>/<code>!=</code> against exact text, or simply echoed back with <code>{hero_name}</code> anywhere in later story text.</p>
+      <div class="card warn">Text typed by a player is unpredictable — capitalisation, spelling, and stray spaces all matter to an exact <code>==</code> comparison. Use string comparisons for a fun easter-egg reaction, not as the only way through a puzzle.</div>
+    </section>
+
+    <section id="ex-tunnels">
+      <h2>Worked example 9 — a reusable card (functions)</h2>
+      <p>Some cards are worth writing once and calling from many places — a shopkeeper's haggling, a guard's directions, a recurring companion's advice. That's what <code>=&gt; continueId</code> and <code>RETURN</code> are for.</p>
+<pre><code>:: market
+The market square is busy.
+
++ [Ask the guard for directions] -> ask_guard {!asked_market_guard} => market_after
++ [Head to the docks] -> docks
+
+:: ask_guard
+(+asked_market_guard)
+The guard points you onward without much interest.
+
++ [Thanks] -> RETURN
+
+:: market_after
+Onward from the market.
+
+:: docks
+The docks smell of salt and fish.
+
++ [Ask the guard here too] -> ask_guard => docks_after
+
+:: docks_after (ending: Well Directed)
+Onward from the docks, guard's directions in mind either way.</code></pre>
+      <p><code>ask_guard</code> is written <strong>once</strong> but called from two different cards, each with its own destination afterwards. When a choice inside <code>ask_guard</code> targets <code>RETURN</code>, Loom sends the player back to whichever continuation was recorded at the moment it was called — <code>market_after</code> the first time, <code>docks_after</code> the second.</p>
+      <div class="card tip">This is exactly the pattern to reach for when you notice you've copy-pasted the same card three times with only the ending changed — write it once, call it from each place, and give each call its own <code>=&gt; continueId</code>.</div>
+      <div class="card warn">Syntax order matters here: target, then <code>{condition}</code>, then <code>=&gt; continueId</code>, in that order — <code>-&gt; ask_guard {!asked_market_guard} =&gt; market_after</code>, not the other way round.</div>
+    </section>
+
+    <section id="ex-ternary">
+      <h2>Worked example 10 — inline conditional text</h2>
+      <p>Everything so far has gated whole <em>choices</em> on conditions. This one changes the <em>wording of a sentence itself</em>, without touching which choices appear.</p>
+<pre><code>:: room
+(set courage = 3)
+The cellar door creaks. It feels {courage >= 5 ? "almost inviting" :: "like a bad idea"}. {item: torch ? "At least you've got light." :: "You've got nothing to see by."}
+
++ [Go in anyway] -> ending_in
+
+:: ending_in (ending: Into the Dark)
+In you go.</code></pre>
+      <p>Both bracketed phrases evaluate independently and use the exact same condition language as choice gating — flags, comparisons, items, even <code>|</code> for "either." The only new thing to remember is the delimiter: a single <code>?</code> before the "if true" text, then <code>::</code> (double colon) before the "if false" text. The double colon matters — a single colon would be read as part of an <code>item:</code> or <code>visited:</code> condition instead.</p>
+      <div class="card warn">Keep the two text options short and colon-free. A stray <code>:</code> inside either option will confuse where it ends — if you need punctuation like that, rephrase around it.</div>
+    </section>
+
+    <section id="classroom">
+      <h2>Classroom tips</h2>
+      <h3>Suggested progression by age</h3>
+      <table>
+        <tr><th>Group</th><th>Suggested path</th></tr>
+        <tr><td>Ages 7–9</td><td>Wizard only. Generate a story, play it, then talk about what they'd change — no editing needed for a first session.</td></tr>
+        <tr><td>Ages 9–12</td><td>Wizard to generate a starting point, then straight into Build to rewrite the text and add extra choices and cards.</td></tr>
+        <tr><td>Ages 12–15</td><td>Build from scratch. Introduce flags via the locked-gate exercise once branching feels comfortable.</td></tr>
+        <tr><td>Ages 15–18</td><td>Code mode from the start — comfortable writing branching logic directly rather than dragging cards.</td></tr>
+      </table>
+      <h3>A simple lesson structure</h3>
+      <ol style="padding-left:20px;">
+        <li><strong>Play</strong> the demo together (5 min)</li>
+        <li><strong>Plan on paper</strong> — a short story map: start, 2–3 branches, at least 2 endings (10 min)</li>
+        <li><strong>Build</strong> it in Loom, in whichever mode suits the group (25–30 min)</li>
+        <li><strong>Swap and play</strong> each other's stories, then <strong>Save</strong> before the tab closes (10 min)</li>
+      </ol>
+      <div class="card tip">Build mode's "Set as start" star and the validation badge ("✓ Story is connected" / "N issues") are the two things worth explicitly showing students early — most confusion comes from not knowing which card is the start, or not noticing a choice points to a card that doesn't exist yet.</div>
+    </section>
+
+    <section id="faq">
+      <h2>Troubleshooting &amp; FAQ</h2>
+      <dl class="faq">
+        <dt>"Node X doesn't exist" / "points to a missing node"</dt>
+        <dd>A choice's target doesn't match any card's id exactly, including spelling and capitalisation. In Code mode this is checked live; in Build mode, use the dropdown next to each choice so it's impossible to mistype.</dd>
+
+        <dt>"Duplicate node id"</dt>
+        <dd>Two cards were given the same name. Rename one — card ids need to be unique, the same way two students can't have the same file name in the same folder.</dd>
+
+        <dt>A choice isn't showing up when I play</dt>
+        <dd>Check whether it has a <code>{flagname}</code> requirement, and whether an earlier card actually sets that flag with <code>(+flagname)</code>. Flag names must match exactly.</dd>
+
+        <dt>I can't switch out of Code mode</dt>
+        <dd>The script has an error Loom can't compile yet. The error list under the editor names the exact line — fix it, or discard your changes by reloading the story from a saved file.</dd>
+
+        <dt>Can two students work on the same story?</dt>
+        <dd>Not live at the same time — Loom saves to a file, not to the cloud. The easiest way to collaborate is to divide up cards/scenes, then merge by copying choices between two Code-mode scripts.</dd>
+
+        <dt>Does this need the internet?</dt>
+        <dd>Only the first time a device loads the page, to fetch the two Google Fonts. After that it works offline. If you need it fully offline from the start, the font files can be swapped for a system font.</dd>
+
+        <dt>Can I hand out a starter story instead of a blank page?</dt>
+        <dd>Yes — save any story as <code>.json</code>, or write one in Code-mode syntax and save it as <code>.txt</code>, and have students <strong>Load</strong> it as a starting point.</dd>
+
+        <dt>I picked Junior (or Standard) — can I change my mind?</dt>
+        <dd>Yes. The <strong>🔄 Change experience level</strong> button in the top bar reopens that choice at any time. Nothing about a story in progress is lost by switching.</dd>
+
+        <dt>The error list is empty but nothing's happening when I type</dt>
+        <dd>Errors update about a third of a second after you stop typing, not on every keystroke — this keeps the editor responsive. Give it a moment, or press <strong>Compile &amp; Preview</strong> to check immediately.</dd>
+
+        <dt>"Has both regular choices and random branches"</dt>
+        <dd>A card mixed <code>+ [Choice]</code> lines with <code>??</code> lines. Split it in two: keep the player's decision on one card, then send every choice onward to a second card that holds only the random branches.</dd>
+
+        <dt>My combined condition isn't matching what I expected</dt>
+        <dd>Commas (AND) bind tighter than pipes (OR). <code>{a, b | c}</code> means "(a and b) or c", not "a and (b or c)". If that's not what you meant, split the condition across two separate choices instead — it's usually clearer to read back later anyway.</dd>
+
+        <dt>Why doesn't <code>{gold}</code> show up as a number in my story text?</dt>
+        <dd>Loom only fills in a variable if it's actually been set somewhere earlier with <code>(set ...)</code> or <code>(add ...)</code>. An unrecognised name inside <code>{ }</code> is left exactly as typed, rather than guessed at — check the spelling matches exactly.</dd>
+
+        <dt>My gold (or another variable) keeps resetting when I don't expect it</dt>
+        <dd>Check whether the card holding <code>(set gold = ...)</code> is one the player can revisit — a <code>(set)</code> runs every single time its card is reached. If a card is meant to be visited more than once, put one-time setup on an earlier card the player only passes through once, and leave the revisited card with <code>(add)</code> only, if anything.</dd>
+
+        <dt>Can I make a choice depend on two things joined together, like "(A and B) or C"?</dt>
+        <dd>Yes — commas group tighter than pipes, so <code>{a, b | c}</code> already means exactly that. For anything more nested than one level, it's usually clearer to split into two separate choices with two separate conditions rather than one very long condition string.</dd>
+
+        <dt>"Mixes choices, random branches, and/or a question"</dt>
+        <dd>A card tried to combine more than one of: regular <code>+</code> choices, <code>??</code> random branches, or a <code>? ask</code> question. Split it into two cards — one that decides which of these three the card is, and (if needed) a second card for whatever comes next.</dd>
+
+        <dt>My reusable card's <code>RETURN</code> went to the wrong place (or nowhere)</dt>
+        <dd>The destination for <code>RETURN</code> is whatever <code>=&gt; continueId</code> was set on the choice that called it, most recently. If a reusable card is reached any way <em>other</em> than through a <code>=&gt;</code> call — including just picking it from a dropdown in Build mode — there's nothing to return to, and <code>RETURN</code> behaves like <code>END</code>. Reusable cards should only ever be entered via a calling choice.</dd>
+      </dl>
+    </section>
+
+  </main>
+</div>
+
+<footer>Loom — interactive fiction for the classroom. This documentation covers the version of Loom saved alongside it.</footer>
+
+</body>
+</html>

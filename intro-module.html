@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Introduction to Loom &amp; LoomSTEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14162B; --ink-2:#1B1E3A; --ink-3:#262A52; --ink-4:#333870;
+  --gold:#E8B34D; --gold-dim:#9c7a3c; --teal:#4FD1C5; --rose:#D9667A;
+  --paper:#F2EFE6; --paper-dim:#B9B6C9; --loop:#9C8CF2; --action:#6FB1E8; --define:#E8834D;
+  --display:'Fraunces', Georgia, serif; --ui:'Work Sans', system-ui, sans-serif; --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--ink); color:var(--paper); font-family:var(--ui); line-height:1.6;}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
+a{color:var(--teal);}
+code{font-family:var(--mono); background:var(--ink-3); color:var(--teal); padding:1px 6px; border-radius:5px; font-size:0.92em;}
+::selection{background:var(--gold); color:var(--ink);}
+
+.hero{padding:54px 24px 34px; border-bottom:1px solid var(--ink-4); background:linear-gradient(180deg, var(--ink-2), var(--ink));}
+.hero-inner{max-width:900px; margin:0 auto;}
+.brand{display:flex; align-items:center; gap:9px; margin-bottom:18px;}
+.brand svg{width:28px;height:28px;}
+.brand span{font-family:var(--display); font-weight:600; font-size:19px;}
+.hero h1{font-size:34px; margin:0 0 10px;}
+.hero p{color:var(--paper-dim); font-size:16px; max-width:64ch; margin:0;}
+.hero .backlink{display:inline-block; margin-top:16px; font-size:13px; color:var(--paper-dim); text-decoration:none;}
+
+.layout{display:flex; max-width:1200px; margin:0 auto; align-items:flex-start;}
+nav.toc{position:sticky; top:0; width:230px; flex-shrink:0; padding:36px 18px 60px 24px; height:100vh; overflow-y:auto;}
+nav.toc a{display:block; color:var(--paper-dim); text-decoration:none; font-size:13.5px; padding:6px 10px; border-radius:7px; margin-bottom:2px;}
+nav.toc a:hover{color:var(--paper); background:var(--ink-3);}
+nav.toc .toc-label{color:var(--paper-dim); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; margin:18px 0 6px 10px;}
+nav.toc .toc-label:first-child{margin-top:0;}
+
+main{flex:1; min-width:0; padding:40px 32px 100px; max-width:820px;}
+section{margin-bottom:56px; scroll-margin-top:24px;}
+section h2{font-size:26px; border-bottom:1px solid var(--ink-4); padding-bottom:10px; margin-bottom:18px;}
+section h3{font-size:18px; margin:26px 0 10px; color:var(--paper);}
+p{margin:0 0 14px;}
+
+.card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:14px; padding:20px 22px; margin:18px 0;}
+.card.tip{border-color:var(--teal);}
+.card.tip::before{content:"💡 Tip"; display:block; font-weight:700; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:8px;}
+
+table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14px;}
+th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--ink-4); vertical-align:top;}
+th{color:var(--paper-dim); font-size:12px; text-transform:uppercase; letter-spacing:0.05em; font-weight:700;}
+
+.timeline{border-left:2px solid var(--ink-4); margin:20px 0; padding-left:0;}
+.tl-item{position:relative; padding:4px 0 22px 26px; list-style:none;}
+.tl-item::before{content:""; position:absolute; left:-7px; top:8px; width:12px; height:12px; border-radius:50%; background:var(--gold);}
+.tl-item .tl-time{font-family:var(--mono); font-size:12px; color:var(--gold); font-weight:700; display:block; margin-bottom:3px;}
+.tl-item .tl-title{font-weight:700; margin-bottom:4px;}
+.tl-item p{color:var(--paper-dim); font-size:13.5px; margin:0;}
+ul.timeline{padding-left:0;}
+
+.stem-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0;}
+@media (max-width:640px){.stem-grid{grid-template-columns:1fr;}}
+.stem-card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:12px; padding:16px 18px;}
+.stem-card h4{font-family:var(--display); font-weight:600; font-size:16px; margin:0 0 6px; display:flex; align-items:center; gap:8px;}
+.stem-card p{font-size:13px; color:var(--paper-dim); margin:0;}
+
+/* wizard — same component as index.html */
+.wizard{background:var(--ink-2); border:1.5px solid var(--gold); border-radius:16px; padding:26px 28px; margin:18px 0;}
+.wizard .wz-step-label{font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--gold); font-weight:700; margin-bottom:10px;}
+.wizard h3{font-family:var(--display); font-weight:600; font-size:19px; margin:0 0 16px;}
+.wz-options{display:flex; flex-direction:column; gap:8px;}
+.wz-options button{
+  text-align:left; background:var(--ink-3); border:1.5px solid var(--ink-4); color:var(--paper);
+  font-family:var(--ui); font-size:14px; padding:12px 16px; border-radius:10px; cursor:pointer;
+  transition:border-color .15s, background .15s;
+}
+.wz-options button:hover{border-color:var(--gold); background:var(--ink-4);}
+.wz-back{margin-top:14px; background:none; border:none; color:var(--paper-dim); font-size:12.5px; text-decoration:underline; cursor:pointer; padding:0;}
+.wz-result{border-radius:12px; padding:18px 20px; background:var(--ink-3);}
+.wz-result .wz-r-title{font-family:var(--display); font-weight:600; font-size:18px; margin-bottom:8px; color:var(--gold);}
+.wz-result .wz-r-why{color:var(--paper-dim); font-size:13.5px; line-height:1.6; margin-bottom:16px;}
+.wz-result .runBtn{
+  display:inline-block; background:var(--gold); color:var(--ink); text-decoration:none; font-weight:700;
+  padding:10px 20px; border-radius:9px; font-size:14px;
+}
+
+footer{text-align:center; padding:30px; color:var(--paper-dim); font-size:12.5px; border-top:1px solid var(--ink-4);}
+@media (max-width:900px){
+  nav.toc{display:none;}
+  main{padding:30px 20px 80px; max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <svg viewBox="0 0 26 26" fill="none">
+        <path d="M2 6C8 6 8 20 13 20C18 20 18 6 24 6" stroke="#E8B34D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M2 13C8 13 8 13 13 13C18 13 18 13 24 13" stroke="#4FD1C5" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+      <span>Loom &amp; LoomSTEM</span>
+    </div>
+    <h1>Introduction to Loom &amp; LoomSTEM</h1>
+    <p>A first session for anyone meeting the suite for the first time — a teacher planning a lesson, or a student working through it alone. About 25–30 minutes, ending with everyone in the right place.</p>
+    <a class="backlink" href="index.html">← Back to the hub</a>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc-label">This module</div>
+    <a href="#objectives">Objectives</a>
+    <a href="#map">The map: two tools, one family</a>
+    <a href="#session">Suggested session plan</a>
+    <a href="#choose">Choose your path</a>
+    <div class="toc-label">Facilitation</div>
+    <a href="#groups">Running this with a mixed group</a>
+  </nav>
+
+  <main>
+
+    <section id="objectives">
+      <h2>Objectives</h2>
+      <p>By the end of this session, everyone should be able to:</p>
+      <ul>
+        <li>Say in one sentence what LoomSTEM is for, and what Loom is for</li>
+        <li>Have watched — or better, made — something real actually run (a shape drawn, an experiment played, or a story branch taken)</li>
+        <li>Know exactly which page to open next time, without needing to ask</li>
+      </ul>
+      <div class="card tip">
+        <p>This module deliberately doesn't teach any one concept in depth. Its only job is orientation — the how-to guides do the teaching once someone's in the right place.</p>
+      </div>
+    </section>
+
+    <section id="map">
+      <h2>The map: two tools, one family</h2>
+      <p>Loom and LoomSTEM aren't two separate products that happen to share a name — they're one progression.</p>
+      <div class="stem-grid">
+        <div class="stem-card">
+          <h4>🧵 LoomSTEM</h4>
+          <p>Ages 6–11, new to coding. Drag blocks or type real code across four worlds — Story, Game, Art, Lab — learning sequence, variables, conditions, loops, and functions through STEM simulations that actually run.</p>
+        </div>
+        <div class="stem-card">
+          <h4>🪡 Loom</h4>
+          <p>Ages 7–18, ready to write. The same underlying ideas, now aimed at branching interactive fiction — a wizard for a fast first story, a visual builder, and a real code mode with no ceiling.</p>
+        </div>
+      </div>
+      <p>LoomSTEM's Story world is the bridge: the same branching-choice idea a much younger student meets in blocks is exactly what Loom does for real, at full depth, a few years later.</p>
+    </section>
+
+    <section id="session">
+      <h2>Suggested session plan</h2>
+      <ul class="timeline">
+        <li class="tl-item">
+          <span class="tl-time">5 min — The hook</span>
+          <div class="tl-title">Show something running for real</div>
+          <p>Open LoomSTEM's Lab world and run the rollercoaster, or Art world's five-pointed star. Don't explain the code yet — just let the group see that pressing Run does something real, not a canned animation.</p>
+        </li>
+        <li class="tl-item">
+          <span class="tl-time">5 min — The map</span>
+          <div class="tl-title">One family, two tools</div>
+          <p>Walk through the previous section together. The one-line version: "LoomSTEM teaches you to code by building things; Loom is where you write real stories with that same logic."</p>
+        </li>
+        <li class="tl-item">
+          <span class="tl-time">15 min — Hands-on</span>
+          <div class="tl-title">Everyone tries the same small task, differentiated by group</div>
+          <p>Younger or first-timers: open LoomSTEM's Art world and change one number in the polygon example, predict the shape, then run it. Older or story-focused students: open Loom, use the Wizard to generate a story, then change one choice in Build mode.</p>
+        </li>
+        <li class="tl-item">
+          <span class="tl-time">5 min — Choose your path</span>
+          <div class="tl-title">Use the wizard below, individually</div>
+          <p>Two questions, and everyone lands on the specific page that fits what they just said they wanted.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="choose">
+      <h2>Choose your path</h2>
+      <p>The same routing wizard from the hub page, so a session can end here without needing to go back.</p>
+      <div class="wizard" id="wizard">
+        <div id="wzBody"></div>
+      </div>
+    </section>
+
+    <section id="groups">
+      <h2>Running this with a mixed group</h2>
+      <p>Mixed ages or mixed prior experience in the same room is the normal case, not the exception — the session plan above is built around it:</p>
+      <ul>
+        <li>The hook (Lab or Art running live) works for any age — nobody needs prior knowledge to enjoy watching a rollercoaster nearly make someone sick.</li>
+        <li>The hands-on step already splits by group without calling attention to it — "younger/first-timers" and "older/story-focused" can just be two tables in the same room.</li>
+        <li>The wizard at the end personalises the destination per student, so the session doesn't need a single "right" pace for the whole class.</li>
+      </ul>
+      <p>For the full detail once a group has landed on their tool: LoomSTEM's <a href="quickstart.html">quick start</a> and <a href="how-to.html">how-to guide</a>, or Loom's <a href="loom-docs.html">full guide</a>.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Part of the Loom &amp; LoomSTEM suite — <a href="index.html">back to the hub</a>.
+</footer>
+
+<script>
+const WIZ_STEPS = {
+  start: {
+    label: 'Question 1 of 2',
+    q: 'What do you want to make?',
+    options: [
+      { label:'🧑‍💻 Learn to code, and explore science &amp; maths', next:'codeWhat' },
+      { label:'🪡 Write an interactive story', next:'storyExp' }
+    ]
+  },
+  codeWhat: {
+    label:'Question 2 of 2',
+    q:'What sounds most fun to try first?',
+    options: [
+      { label:'🎨 Drawing shapes &amp; patterns (geometry)', result:{
+          title:'LoomSTEM — Art world',
+          why:'Turtle graphics that actually draw, tied to real angle maths. Good first stop for anyone who likes making things look right.',
+          url:'loomstem.html?world=art'
+      }},
+      { label:'🔬 Science experiments (gravity, rollercoasters, chemistry)', result:{
+          title:'LoomSTEM — Lab world',
+          why:'Real, adjustable experiments — a falling object, a rollercoaster, a chemistry beaker — driven by the same code you write.',
+          url:'loomstem.html?world=lab'
+      }},
+      { label:'🎮 Simple games', result:{
+          title:'LoomSTEM — Game world',
+          why:'A sprite that moves and reacts — the same ideas as Art and Lab, aimed at something more game-like.',
+          url:'loomstem.html?world=game'
+      }},
+      { label:'🪡 Branching logic and choices', result:{
+          title:'LoomSTEM — Story world',
+          why:"The same block ideas, framed as branching fiction — and the natural on-ramp into Loom itself later.",
+          url:'loomstem.html?world=story'
+      }}
+    ]
+  },
+  storyExp: {
+    label:'Question 2 of 2',
+    q:'Have you built a branching story before?',
+    options: [
+      { label:'Never — guide me through it', result:{
+          title:'Loom — Junior, guided',
+          why:"Opens straight into the simpler view, with a wizard that can generate a first story in under a minute.",
+          url:'loom.html?level=junior'
+      }},
+      { label:'Some — I want to see everything', result:{
+          title:'Loom — Standard',
+          why:'Opens with the full toolset on screen: Wizard, Build, and Code modes all available from the start.',
+          url:'loom.html?level=standard'
+      }},
+      { label:'Yes — I want to write the logic directly', result:{
+          title:'Loom — Code mode',
+          why:'Skips straight to writing the branching script by hand — the deepest, fastest option once you know the shape of what you want.',
+          url:'loom.html?level=standard&mode=code'
+      }}
+    ]
+  }
+};
+
+let wzPath = ['start'];
+
+function wzRender(){
+  const stepKey = wzPath[wzPath.length-1];
+  const body = document.getElementById('wzBody');
+
+  if(stepKey.startsWith('result:')){
+    const idx = stepKey.split(':')[1];
+    const parentStep = WIZ_STEPS[wzPath[wzPath.length-2]];
+    const r = parentStep.options[idx].result;
+    body.innerHTML = `
+      <div class="wz-result">
+        <div class="wz-r-title">${r.title}</div>
+        <div class="wz-r-why">${r.why}</div>
+        <a class="runBtn" href="${r.url}">Go there →</a>
+      </div>
+      <button class="wz-back" id="wzBack">← Start over</button>
+    `;
+    document.getElementById('wzBack').addEventListener('click', ()=>{ wzPath = ['start']; wzRender(); });
+    return;
+  }
+
+  const step = WIZ_STEPS[stepKey];
+  body.innerHTML = `
+    <div class="wz-step-label">${step.label}</div>
+    <h3>${step.q}</h3>
+    <div class="wz-options">
+      ${step.options.map((o,i)=>`<button data-i="${i}">${o.label}</button>`).join('')}
+    </div>
+    ${wzPath.length>1 ? '<button class="wz-back" id="wzBack">← Back</button>' : ''}
+  `;
+  body.querySelectorAll('.wz-options button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const opt = step.options[Number(btn.dataset.i)];
+      if(opt.result){ wzPath.push('result:'+btn.dataset.i); }
+      else { wzPath.push(opt.next); }
+      wzRender();
+    });
+  });
+  if(wzPath.length>1){
+    document.getElementById('wzBack').addEventListener('click', ()=>{ wzPath.pop(); wzRender(); });
+  }
+}
+
+wzRender();
+</script>
+</body>
+</html>
