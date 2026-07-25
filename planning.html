@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!-- File version: 5 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Planning — Loom &amp; LoomSTEM (internal)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14162B; --ink-2:#1B1E3A; --ink-3:#262A52; --ink-4:#333870;
+  --gold:#E8B34D; --gold-dim:#9c7a3c; --teal:#4FD1C5; --rose:#D9667A;
+  --paper:#F2EFE6; --paper-dim:#B9B6C9; --loop:#9C8CF2; --action:#6FB1E8; --define:#E8834D;
+  --display:'Fraunces', Georgia, serif; --ui:'Work Sans', system-ui, sans-serif; --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--ink); color:var(--paper); font-family:var(--ui); line-height:1.6;}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
+a{color:var(--teal);}
+code{font-family:var(--mono); background:var(--ink-3); color:var(--teal); padding:1px 6px; border-radius:5px; font-size:0.92em;}
+::selection{background:var(--gold); color:var(--ink);}
+
+.hero{padding:44px 24px 30px; border-bottom:1px solid var(--ink-4); background:linear-gradient(180deg, var(--ink-2), var(--ink));}
+.hero-inner{max-width:900px; margin:0 auto;}
+.internal-tag{display:inline-block; background:var(--rose); color:var(--ink); font-size:11px; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; padding:3px 10px; border-radius:999px; margin-bottom:14px;}
+.hero h1{font-size:30px; margin:0 0 10px;}
+.hero p{color:var(--paper-dim); font-size:15px; max-width:66ch; margin:0;}
+.hero .backlink{display:inline-block; margin-top:14px; font-size:13px; color:var(--paper-dim); text-decoration:none;}
+
+.layout{display:flex; max-width:1200px; margin:0 auto; align-items:flex-start;}
+nav.toc{position:sticky; top:0; width:230px; flex-shrink:0; padding:36px 18px 60px 24px; height:100vh; overflow-y:auto;}
+nav.toc a{display:block; color:var(--paper-dim); text-decoration:none; font-size:13.5px; padding:6px 10px; border-radius:7px; margin-bottom:2px;}
+nav.toc a:hover{color:var(--paper); background:var(--ink-3);}
+nav.toc .toc-label{color:var(--paper-dim); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; margin:18px 0 6px 10px;}
+nav.toc .toc-label:first-child{margin-top:0;}
+
+main{flex:1; min-width:0; padding:36px 32px 100px; max-width:820px;}
+section{margin-bottom:52px; scroll-margin-top:24px;}
+section h2{font-size:24px; border-bottom:1px solid var(--ink-4); padding-bottom:10px; margin-bottom:16px;}
+section h3{font-size:17px; margin:24px 0 8px; color:var(--paper);}
+p{margin:0 0 14px;}
+
+.card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:14px; padding:18px 20px; margin:16px 0;}
+.card.priority{border-color:var(--gold); border-width:1.5px;}
+.card.priority::before{content:"⭐ Top priority"; display:block; font-weight:700; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--gold); margin-bottom:8px;}
+.card.principle{border-color:var(--rose); border-width:1.5px;}
+.card.principle::before{content:"⚠ Standing rule — check every future change against this"; display:block; font-weight:700; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--rose); margin-bottom:8px;}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px;}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--ink-4); vertical-align:top;}
+th{color:var(--paper-dim); font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; font-weight:700;}
+
+.timeline{border-left:2px solid var(--ink-4); margin:16px 0; padding-left:0;}
+.tl-item{position:relative; padding:2px 0 20px 24px; list-style:none;}
+.tl-item::before{content:""; position:absolute; left:-6px; top:6px; width:10px; height:10px; border-radius:50%; background:var(--gold);}
+.tl-item .tl-title{font-weight:700; margin-bottom:3px; font-size:14.5px;}
+.tl-item p{color:var(--paper-dim); font-size:13px; margin:0;}
+
+.status{display:inline-block; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:2px 8px; border-radius:999px; margin-right:6px;}
+.status.done{background:#8FD14F; color:var(--ink);}
+.status.next{background:var(--gold); color:var(--ink);}
+.status.todo{background:var(--ink-4); color:var(--paper-dim);}
+
+.review-item{border-left:3px solid var(--ink-4); padding:4px 0 4px 14px; margin-bottom:16px;}
+.review-item.strength{border-left-color:#8FD14F;}
+.review-item.weakness{border-left-color:var(--rose);}
+.review-item.usp{border-left-color:var(--teal);}
+.review-item .r-num{font-family:var(--mono); font-size:12px; color:var(--paper-dim); margin-right:6px;}
+.review-item p{margin:4px 0 0; font-size:13.5px; color:var(--paper-dim);}
+.addressed-tag{display:inline-block; background:#8FD14F; color:var(--ink); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; padding:2px 7px; border-radius:999px; margin-left:8px;}
+
+footer{text-align:center; padding:26px; color:var(--paper-dim); font-size:12px; border-top:1px solid var(--ink-4);}
+@media (max-width:900px){
+  nav.toc{display:none;}
+  main{padding:26px 18px 80px; max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <span class="internal-tag">Internal — not for students</span>
+    <h1>Project Planning</h1>
+    <p>The 5-chapter arcs for both sySTEM Log series, the backlog, and the one standing rule everything else has to answer to. This page is for us, not for a 7-year-old — it can be denser than anything else in the suite.</p>
+    <a class="backlink" href="index.html">← Back to the hub</a>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc-label">The standing rule</div>
+    <a href="#principle">Intuitive, not busy</a>
+    <div class="toc-label">Mechanisms</div>
+    <a href="#wrong-trail">Wrong answer, wrong trail</a>
+    <div class="toc-label">sySTEM Log arcs</div>
+    <a href="#farce-arc">The farce — 5 chapters</a>
+    <a href="#mystery-arc">The mystery — 5 chapters</a>
+    <div class="toc-label">Backlog</div>
+    <a href="#backlog">Everything else outstanding</a>
+    <div class="toc-label">Status</div>
+    <a href="#review">Full review: strengths, weaknesses, USPs</a>
+  </nav>
+
+  <main>
+
+    <section id="principle">
+      <h2>The standing rule</h2>
+      <div class="card principle">
+        <p>If it's too busy, too cluttered, too complex — if a member of the target age group can't jump in and get started — <strong>the job is wrong</strong>, no matter how good the underlying idea is. Split it into smaller, simpler pages rather than cramming more onto one. This isn't a one-off fix for one page; it's a filter every future addition has to pass, on both Loom and LoomSTEM.</p>
+      </div>
+      <p>Concrete version of this rule, so it's checkable rather than just a feeling:</p>
+      <ul>
+        <li>Would a first-time visitor know what to click within 5 seconds of landing on the page?</li>
+        <li>Does anything genuinely "flagship" (a best example, a favourite Cell, a new feature) sit more than one click from where someone would naturally look for it?</li>
+        <li>If a page has grown past roughly one screen of content on mobile, does it actually need to be one page — or two smaller, clearer ones?</li>
+        <li>Would explaining this page out loud to a teacher take more than two sentences?</li>
+      </ul>
+      <p>This page you're reading is exempt from the age-appropriateness part of the rule (it's explicitly internal), but not from the clarity part — if this planning doc itself gets hard to navigate, it gets split too.</p>
+    </section>
+
+    <section id="wrong-trail">
+      <h2>Wrong answer, wrong trail — built, all three mechanism types now exist</h2>
+      <div class="card priority">
+        <p><span class="addressed-tag">Done</span> The first two trial chapters used binary search, which always converges — no way to actually get it wrong. That only proved "the answer shapes the story." Since then: farce chapter 2 and mystery chapter 2 both hinge on a real fail-state Cell (binary, genuinely winnable/losable), and mystery chapter 1 was rewritten to use <code>reactivity</code> for a genuine 3-way branch. All three mechanism types this concept needs now exist somewhere in the suite, each boundary-tested against the real Cell before being written into a story.</p>
+      </div>
+      <h3>The mechanism catalogue, for writing future chapters</h3>
+      <p>Which Cells support which kind of branching, so the next chapter doesn't have to rediscover this:</p>
+      <table>
+        <tr><th>Cell</th><th>Mechanism</th><th>Used in</th></tr>
+        <tr><td><code>search</code></td><td>Answer shapes story (always succeeds, branches on where the found number falls) — the simplest, lightest-touch option</td><td>farce1</td></tr>
+        <tr><td><code>circuit</code></td><td>One right/wrong answer (blows past 9V, genuinely winnable/losable)</td><td>farce2</td></tr>
+        <tr><td><code>tower</code></td><td>One right/wrong answer (collapses past a real ratio, genuinely winnable/losable)</td><td>mystery2</td></tr>
+        <tr><td><code>reactivity</code></td><td>Multiple wrong answers/paths (10 metals map cleanly to 3 distinct trails — the richest mechanism, best suited to genres with several suspects/options)</td><td>mystery1</td></tr>
+        <tr><td><code>coaster</code></td><td>Not yet used for branching — thrill is a spectrum, not pass/fail, so it's a weaker fit for this specific mechanic. Still available if a future chapter wants a "how well, not whether" outcome.</td><td>—</td></tr>
+      </table>
+      <p>Whichever Cell a future chapter uses: boundary-test it standalone first (feed it the extreme and edge-case inputs, confirm every intended outcome is actually reachable) before writing a single line of story around it. Every chapter built so far followed that order, and it's caught real design questions each time — worth keeping as the standard, not a one-off habit.</p>
+      <p>One design decision made along the way, worth keeping: a "failed" puzzle commits to the consequence immediately rather than letting the player retry until they succeed — retry-until-success would quietly turn "wrong trail" back into "answer shapes story" through the back door.</p>
+    </section>
+
+    <section id="farce-arc">
+      <h2>The farce — 5 chapters</h2>
+      <p><em>Working title: Snodsworth Hall.</em> Wodehouse-lite, ages 7–11, cliffhanger endings, escalating domestic chaos rather than anything darker.</p>
+      <ul class="timeline">
+        <li class="tl-item">
+          <div class="tl-title"><span class="status done">Built</span>1. Cynthia's Great Escape</div>
+          <p>The prize pig escapes; a flowerpot hunt (binary search) determines whether Pip catches her red-handed or loses the race to the garden party marquee. <code>?story=farce1</code></p>
+        </li>
+        <li class="tl-item">
+          <div class="tl-title"><span class="status done">Built</span>2. The Marmalade Incident</div>
+          <p>Built as "the emergency signal lamp" beat rather than the cover-story version originally sketched — Pip wires an old lamp from an unknown number of glass-cell batteries, using the <code>circuit</code> Cell for real. Genuinely winnable (≤6 cells) or losable (7+), boundary-tested against the actual Cell logic. <code>?story=farce2</code></p>
+        </li>
+        <li class="tl-item">
+          <div class="tl-title"><span class="status todo">Planned</span>3. The Vicar's Bicycle</div>
+          <p>Pip must retrieve and return something borrowed (the vicar's bicycle, or a prize marrow) before it's noticed missing — crossing paths with Great-Aunt Agatha at every turn.</p>
+        </li>
+        <li class="tl-item">
+          <div class="tl-title"><span class="status todo">Planned</span>4. Great-Aunt Agatha's Ultimatum</div>
+          <p>The accumulated misunderstandings force a genuine crisis — Pip's position at the Hall is on the line. A <code>tower</code>-style structural puzzle (something literally has to hold together) resolves it, one way or the other.</p>
+        </li>
+        <li class="tl-item">
+          <div class="tl-title"><span class="status todo">Planned</span>5. The Reckoning</div>
+          <p>Everything collides at the fete's closing ceremony. Multiple endings depending on which trail earlier chapters put the player on — the payoff for the wrong-trail mechanic actually mattering.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="mystery-arc">
+      <h2>The mystery — 5 chapters</h2>
+      <p><em>Working title: Kate Elliot Investigates.</em> Agatha-lite, WWII home front, Kate's husband Tom away with the RAF. Deliberately non-graphic — deaths are presented ambiguously, no violence described, closer to a Robin Stevens-style school mystery than hardboiled crime.</p>
+      <div class="card" style="border-color:var(--teal); border-width:1.5px;">
+        <div style="font-weight:700; font-size:11px; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:8px;">Design note</div>
+        <p style="margin:0;"><strong>Deliberate asymmetry with the farce, not an oversight:</strong> "multiple wrong answers/paths" (3+ genuinely distinct outcomes, not just pass/fail) is now built — but only here, in chapter 1, not in the farce. Detective fiction is the genre where several wrong suspects is the actual convention; comedy doesn't need the same branching complexity to land a joke. The farce stays on its simpler 2-outcome and binary mechanisms by design. If that reasoning stops holding up in practice, revisit it — but it's a choice, not a gap.</p>
+      </div>
+      <ul class="timeline">
+        <li class="tl-item">
+          <div class="tl-title"><span class="status done">Built</span>1. The Hargreaves Business</div>
+          <p><strong>Rewritten</strong> from its original search-based (2-zone) version to a genuine 3-way branch, closing the last unrepresented mechanism ("multiple wrong answers/paths," not just one right/wrong): a residue on the study windowsill is tested against the <code>reactivity</code> Cell's real metal-reactivity data, and the result sends Kate down one of three distinct trails — Miss Pratt, the vicar, or a genuine dead end (a real red herring, not a fake one). All 10 metals mapped and tested against the three bands before writing a line of story; no gaps, no overlaps. <code>?story=mystery1</code></p>
+        </li>
+        <li class="tl-item">
+          <div class="tl-title"><span class="status done">Built</span>2. The Crates by the Wall</div>
+          <p>Built as a self-contained chapter (not literally continuous with chapter 1's specific ending) rather than the originally-sketched branch-dependent version — Kate tests whether a stack of apple crates by the study wall could have held a climber's weight silently, using the <code>tower</code> Cell for real. Genuinely winnable (wide base, few blocks) or losable (narrow base, too many), boundary-tested against the actual Cell logic. <code>?story=mystery2</code></p>
+        </li>
+        <li class="tl-item">
+          <div class="tl-title"><span class="status todo">Planned</span>3. Letters from the Front</div>
+          <p>Kate receives word connected to Tom that intersects with the case — a wartime detail (rationing books, blackout timing, a coded message) that needs a LoomSTEM puzzle to decode or verify.</p>
+        </li>
+        <li class="tl-item">
+          <div class="tl-title"><span class="status todo">Planned</span>4. The Second Suspect</div>
+          <p>A genuine twist: neither original suspect did it. Kate has to re-examine deductions she thought were already settled.</p>
+        </li>
+        <li class="tl-item">
+          <div class="tl-title"><span class="status todo">Planned</span>5. The Reckoning</div>
+          <p>The true culprit is revealed via a final puzzle that draws on earlier chapters' accumulated clues, not just the last one. Multiple possible endings.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="backlog">
+      <h2>Everything else outstanding</h2>
+      <table>
+        <tr><th>Item</th><th>Status</th><th>Notes</th></tr>
+        <tr><td>Story &amp; Game worlds wired into the real interpreter</td><td><span class="status todo">Todo</span></td><td>Flagged early, never resolved — Art and Lab genuinely run; Story and Game are still illustrative-only. A real gap, not a stylistic choice.</td></tr>
+        <tr><td>Facilitator/developer/teacher how-to</td><td><span class="status todo">Todo</span></td><td>Practical, operational — how to run a session, how to add a Cell.</td></tr>
+        <tr><td>Facilitator/developer/teacher guide to LoomSTEM</td><td><span class="status todo">Todo</span></td><td>Broader/conceptual — pedagogy, philosophy, how it fits curriculum planning.</td></tr>
+        <tr><td>Full LoomScript syntax dictionary</td><td><span class="status todo">Todo</span></td><td>Every keyword/verb, alphabetised, with a real usage example each — distinct from the grammar EBNF already in how-to.html.</td></tr>
+        <tr><td>Custom/personal Cell catalogues</td><td><span class="status done">Done</span></td><td>"💾 My Cells" — non-destructive save, localStorage + downloadable JSON export. No backend, site is static. Verified: a saved Cell survives a full JSON round-trip and still runs correctly.</td></tr>
+        <tr><td>STEM Cell writer app</td><td><span class="status todo">Backlog</span></td><td>A UI for authoring new Cells without hand-editing JS. Explicitly flagged as "don't let me forget" — not scoped yet.</td></tr>
+        <tr><td>Wrong answer, wrong trail mechanic</td><td><span class="status done">Done</span></td><td>Both series have a binary-fail chapter (farce: circuit, mystery: tower), and mystery additionally has a genuine multi-path chapter (reactivity, 3-way) — all three mechanism types now exist somewhere in the suite. Chapters 3-5 of both series still open.</td></tr>
+        <tr><td>sySTEM/ecosySTEM/sySTEM Log dashboard accessibility</td><td><span class="status done">Done</span></td><td>sySTEM Logs had zero discoverable entry point before this pass — fixed with a "📖 Stories" picker inside Loom itself (grouped by series, chapter-numbered) and a showcase tile on the hub. LoomSTEM's Lessons modal now visually separates sySTEMs from ecosySTEMs into two labelled groups instead of one flat list.</td></tr>
+        <tr><td>Chapters 2–5, both series</td><td><span class="status todo">Todo</span></td><td>Blocked on the wrong-trail mechanic landing first, per the sequencing logic above.</td></tr>
+      </table>
+    </section>
+
+    <section id="review">
+      <h2>Full review: strengths, weaknesses, USPs</h2>
+      <p>Written as an honest project check-in, not a pitch — includes what's genuinely still wrong, not just what's working.</p>
+
+      <h3>Where things stand</h3>
+      <p>One suite, two real interpreters, both under continuous test. LoomSTEM: four worlds (Art/Lab genuinely execute; Story/Game still illustrative), a real language with functions, recursion, and short-circuit boolean logic, 16 curriculum-cited Cells across all four subjects, 10 packaged lessons. Loom: IF authoring, ink dependency removed, its own small story-scripting language. Loom sySTEM Logs: two trial chapters live, proving a real Cell answer can branch a real story.</p>
+
+      <h3>Strengths</h3>
+      <div class="review-item strength"><span class="r-num">1</span><strong>It actually runs.</strong><p>Every Cell, lesson, and story branch verified computationally before shipping — recursion tested with real factorial calls, gear ratios checked against the real formula, orbital periods matched against real astronomical figures.</p></div>
+      <div class="review-item strength"><span class="r-num">2</span><strong>Curriculum-literal, not curriculum-flavoured.</strong><p>The code is the physics — energy conservation, reactivity series, real orbital periods — not a decorated animation.</p></div>
+      <div class="review-item strength"><span class="r-num">3</span><strong>A genuinely real language, honestly documented.</strong><p>Functions, recursion, scoping, a real grammar — further than most kids' languages go, with how-it-works.html explaining the actual mechanism rather than hiding it.</p></div>
+      <div class="review-item strength"><span class="r-num">4</span><strong>Recovered from a real mistake, and got more disciplined for it.</strong><p>The earlier findability collapse produced an actual standing rule, checked against, not just apologised for.</p></div>
+      <div class="review-item strength"><span class="r-num">5</span><strong>Zero-friction deployment.</strong><p>No login, no build, no data leaving the machine, safe on locked-down school networks.</p></div>
+
+      <h3>Weaknesses</h3>
+      <div class="review-item weakness"><span class="r-num">1</span><strong>Story and Game are still illustrative.</strong><p>Half of LoomSTEM's "four worlds" pitch doesn't yet deliver the "this really runs" promise the other half does.</p></div>
+      <div class="review-item weakness"><span class="r-num">2</span><strong>Nobody outside this conversation has used it.</strong><p>Every test is against the interpreter's logic, never against an actual confused 8-year-old or a time-pressed teacher.</p></div>
+      <div class="review-item weakness"><span class="r-num">3</span><strong>The actual differentiator claim wasn't built yet.</strong><span class="addressed-tag">Addressed</span><p>"Wrong answer, wrong trail" is the gold standard agreed for sySTEM Log. Fixed in two passes: binary right/wrong first (farce ch.2 on circuit, mystery ch.2 on tower, both boundary-tested), then genuine multi-path (mystery ch.1 rewritten onto reactivity — 10 metals mapped to 3 distinct trails, no gaps or overlaps).</p></div>
+      <div class="review-item weakness"><span class="r-num">4</span><strong>Content breadth is a solid v1, not a term's worth of material.</strong><p>16 Cells and 10 lessons across 4 subjects and 2 key stages — a teacher planning six weeks would run out fast.</p></div>
+      <div class="review-item weakness"><span class="r-num">5</span><strong>No teacher tooling.</strong><p>No progress tracking, no classroom management, no assessment view — a brilliant kit, not yet a classroom-ready product.</p></div>
+      <div class="review-item weakness"><span class="r-num">6</span><strong>No personal save system.</strong><span class="addressed-tag">Addressed</span><p>Fixed: "💾 My Cells" — non-destructive personal saves (localStorage + downloadable JSON export), never overwrites the canonical Cell. Verified a saved Cell survives a full JSON round-trip and still runs correctly afterward.</p></div>
+      <div class="review-item weakness"><span class="r-num">7</span><strong>Accessibility hasn't been addressed at all.</strong><p>No screen-reader consideration, no keyboard-navigation audit, and the six-colour concept system hasn't been checked for colourblind safety — which matters here because colour is pedagogically load-bearing, not decorative.</p></div>
+      <div class="review-item weakness"><span class="r-num">8</span><strong>Solo-built, solo-reviewed.</strong><p>High confidence, but unverified by anyone outside this conversation.</p></div>
+
+      <h3>USPs — calibrated against actual competitor research, not oversold</h3>
+      <div class="review-item usp"><span class="r-num">1</span><strong>Real computation with real narrative consequence.</strong><p>Once wrong-trail lands, this is a combination Tynker, Scratch, and Twine don't do together — none of them.</p></div>
+      <div class="review-item usp"><span class="r-num">2</span><strong>Curriculum quantities as the code itself</strong><p>— not an illustration of them.</p></div>
+      <div class="review-item usp"><span class="r-num">3</span><strong>One suite, one genuine age-progression.</strong><p>LoomSTEM feeding into Loom — no single competitor spans this; Scratch/Tynker don't lead into a real IF tool, and Twine has no on-ramp before it.</p></div>
+      <div class="review-item usp"><span class="r-num">4</span><strong>Zero-friction, offline-capable deployment</strong><p>— a real practical advantage for UK school IT constraints specifically.</p></div>
+      <div class="review-item usp"><span class="r-num">5</span><strong>Transparent internals as a feature</strong><p>— appropriate for the curious-older end of the age range this reaches.</p></div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Internal planning doc — part of the Loom &amp; LoomSTEM suite. <a href="index.html">Back to the hub</a>.
+</footer>
+</body>
+</html>

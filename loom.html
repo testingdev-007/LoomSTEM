@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- File version: 4 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -281,6 +282,36 @@ main{flex:1; min-height:0; position:relative;}
 
 .hidden{display:none !important;}
 
+.storiesOverlay{
+  position:fixed; inset:0; background:rgba(10,11,26,0.75); z-index:50;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.storiesOverlay.hidden{display:none;}
+.storiesModal{
+  background:var(--ink-2); border:1.5px solid var(--gold); border-radius:18px; padding:32px;
+  max-width:620px; width:100%; max-height:85vh; overflow-y:auto; position:relative;
+}
+.storiesClose{
+  position:absolute; top:16px; right:16px; background:none; border:none; color:var(--paper-dim);
+  font-size:18px; cursor:pointer; padding:4px 8px; border-radius:6px;
+}
+.storiesClose:hover{color:var(--paper); background:var(--ink-3);}
+.storyGroupLabel{
+  font-family:var(--display); font-weight:600; font-size:14px; margin:20px 0 10px;
+  padding-bottom:6px; border-bottom:1.5px solid var(--ink-4); color:var(--gold); border-bottom-color:var(--gold);
+}
+.storyGroupLabel:first-of-type{margin-top:0;}
+.storyCard{
+  background:var(--ink-3); border:1px solid var(--ink-4); border-radius:12px; padding:14px 16px; margin-bottom:10px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.storyCard .sc-info h4{font-family:var(--display); font-weight:600; font-size:15px; margin:0 0 3px;}
+.storyCard .sc-info p{color:var(--paper-dim); font-size:12px; margin:0; max-width:38ch;}
+.storyCard button{
+  background:var(--teal); color:var(--ink); border:none; font-size:12.5px; font-weight:700;
+  padding:8px 14px; border-radius:8px; cursor:pointer; font-family:var(--ui); flex-shrink:0;
+}
+
 /* ---------- Guided tour ---------- */
 #tourDim{position:fixed; inset:0; background:rgba(8,9,20,0.6); z-index:200; pointer-events:none;}
 #tourHighlight{
@@ -398,10 +429,17 @@ body.skin-standard .standard-only{display:inline;}
       <button class="btn ghost small" id="btnStartTour" title="Show the guided tour again">❓ How does this work?</button>
       <button class="btn ghost small" id="btnSwitchTool" title="Switch between Just starting out / Ready for more">🔄 Change experience level</button>
       <button class="btn ghost small" id="btnNew">New</button>
-      <button class="btn ghost small" id="btnDemo">Load demo</button>
+      <button class="btn ghost small" id="btnStories">📖 Stories</button>
       <button class="btn small" id="btnLoad">Load file</button>
       <input type="file" id="fileInput" accept=".json,.loom,.txt" class="hidden">
       <button class="btn primary small" id="btnSave">⬇ Save</button>
+    </div>
+  </div>
+
+  <div class="storiesOverlay hidden" id="storiesOverlay">
+    <div class="storiesModal">
+      <button class="storiesClose" id="storiesCloseBtn">✕</button>
+      <div id="storiesBody"></div>
     </div>
   </div>
 
@@ -413,6 +451,7 @@ body.skin-standard .standard-only{display:inline;}
   </main>
 </div>
 
+<script src="stories/systemlogs.js"></script>
 <script>
 /* ============================================================
    ENGINE — story schema + script<->JSON compiler
@@ -755,6 +794,23 @@ function applyNodeEffects(node, playState){
   (node.takeItems||[]).forEach(it=>playState.inventory.delete(it));
 }
 
+// Story text renders as escaped HTML (not a live text node) specifically so a
+// bare URL — the way a sySTEM Log sends a player out to a LoomSTEM puzzle —
+// becomes a real, clickable link rather than inert text. escapeHtml() is
+// defined later in this file (for Code mode's syntax highlighter) but
+// function declarations hoist, so it's already available here.
+function linkifyStoryText(s){
+  const escaped = escapeHtml(s);
+  return escaped.replace(/((?:https?:\/\/|(?:loom(?:stem)?\.html))[^\s<]*)/g, (url)=>{
+    const trailing = url.match(/[.,;:!?)\]]+$/);
+    const core = trailing ? url.slice(0, -trailing[0].length) : url;
+    const suffix = trailing ? trailing[0] : '';
+    return `<a href="${core}">${core}</a>${suffix}`;
+  });
+}
+function renderStoryText(text){
+  return { html: linkifyStoryText(text) };
+}
 function interpolateText(text, playState){
   if(!text) return text;
   function stripQuotes(s){
@@ -898,6 +954,8 @@ function generateStory(answers){
    ============================================================ */
 const DEMO_SCRIPT = `:: start
 The workshop smells of oil and hot metal. Gears the size of dinner plates hang from the ceiling on chains, turning slowly even though no one wound them. On the workbench in front of you sits a locked drawer and a cold, dead lantern.
+
+{clue > 40?A strange note is pinned to the drawer — the number scratched into it is high, well above forty.::Nothing unusual is pinned to the drawer.}
 
 + [Try the locked drawer] -> drawer
 + [Look closer at the lantern] -> lantern
@@ -1065,14 +1123,14 @@ function renderPlay(){
     card.appendChild(el("div", {class:"story-text"}, ["This story reaches a node that doesn't exist. Open Build or Code mode to fix the missing link."]));
   } else if(node.ending){
     card.appendChild(el("div", {class:"ending-tag"}, [node.ending]));
-    card.appendChild(el("div", {class:"story-text"}, [interpolateText(node.text, state.play)]));
+    card.appendChild(el("div", Object.assign({class:"story-text"}, renderStoryText(interpolateText(node.text, state.play)))));
     const row = el("div", {class:"replay-row"});
     row.appendChild(el("button", {class:"btn primary", onclick:()=>{ resetPlay(); renderPlay(); }}, ["↺ Play again"]));
     row.appendChild(el("button", {class:"btn ghost", onclick:()=>switchMode("build")}, ["Keep editing"]));
     card.appendChild(row);
     card.appendChild(el("div", {class:"empty-note"}, ["Endings are like doors — try different choices next time to find another one."]));
   } else if((node.choices||[]).length===0 && (node.randomBranches||[]).length>0){
-    card.appendChild(el("div", {class:"story-text"}, [interpolateText(node.text, state.play)]));
+    card.appendChild(el("div", Object.assign({class:"story-text"}, renderStoryText(interpolateText(node.text, state.play)))));
     const row = el("div", {class:"choices"});
     row.appendChild(el("button", {class:"choice-btn", onclick:()=>{
       const targetId = resolveRandomBranch(node);
@@ -1081,7 +1139,7 @@ function renderPlay(){
     }}, [el("span",{class:"arrow"},["🎲"]), "Continue — chance decides what happens next"]));
     card.appendChild(row);
   } else if(!node.ending && (node.choices||[]).length===0 && node.askVar){
-    card.appendChild(el("div", {class:"story-text"}, [interpolateText(node.text, state.play)]));
+    card.appendChild(el("div", Object.assign({class:"story-text"}, renderStoryText(interpolateText(node.text, state.play)))));
     const askRow = el("div", {class:"choices"});
     const askInput = el("input", {type:"text", class:"wizard-input", placeholder:"Type your answer...", style:"margin-bottom:12px;"});
     askRow.appendChild(askInput);
@@ -1091,7 +1149,7 @@ function renderPlay(){
     }}, [el("span",{class:"arrow"},["→"]), "Continue"]));
     card.appendChild(askRow);
   } else {
-    card.appendChild(el("div", {class:"story-text"}, [interpolateText(node.text, state.play) || "(this node has no text yet)"]));
+    card.appendChild(el("div", Object.assign({class:"story-text"}, renderStoryText(interpolateText(node.text, state.play) || "(this node has no text yet)"))));
     const visible = (node.choices||[]).filter(c => evaluateRequirement(c.requires, state.play));
     if(visible.length===0){
       card.appendChild(el("div", {class:"empty-note"}, ["No choices lead onward from here yet — add some in Build or Code mode."]));
@@ -1855,12 +1913,56 @@ document.getElementById("btnNew").addEventListener("click", ()=>{
   setStory(makeEmptyStory("Untitled Story"));
   toast("Blank story ready");
 });
-document.getElementById("btnDemo").addEventListener("click", ()=>{
-  const {story} = parseScript(DEMO_SCRIPT);
-  story.title = "The Clockwork Key";
-  setStory(story);
-  toast("Demo loaded — press Play");
-});
+function renderStoriesModal(){
+  const body = document.getElementById("storiesBody");
+  const registry = window.LOOM_STORIES || {};
+  const bySeries = {};
+  Object.entries(registry).forEach(([id, s]) => {
+    const key = s.series || "Other";
+    (bySeries[key] = bySeries[key] || []).push({ id, ...s });
+  });
+  Object.values(bySeries).forEach(list => list.sort((a,b) => (a.chapter||0)-(b.chapter||0)));
+
+  let html = `
+    <h3 style="font-family:var(--display); font-weight:600; font-size:20px; margin:0 0 4px;">📖 Stories</h3>
+    <p style="color:var(--paper-dim); font-size:13px; margin:0 0 4px;">Pick a story to open. sySTEM Log chapters send you into LoomSTEM partway through to solve something real — your answer decides what happens next.</p>
+    <div class="storyGroupLabel">Sample story</div>
+    <div class="storyCard">
+      <div class="sc-info"><h4>The Clockwork Key</h4><p>The built-in demo — a good first look at what Loom can do.</p></div>
+      <button id="storyLoadDemoBtn">Open</button>
+    </div>
+  `;
+  Object.entries(bySeries).forEach(([series, list]) => {
+    html += `<div class="storyGroupLabel">${series} — a Loom sySTEM Log</div>`;
+    list.forEach(s => {
+      html += `
+        <div class="storyCard">
+          <div class="sc-info"><h4>${s.chapter ? 'Chapter '+s.chapter+': ' : ''}${s.title}</h4><p>${s.blurb||''}</p></div>
+          <button data-story="${s.id}">Play</button>
+        </div>
+      `;
+    });
+  });
+  body.innerHTML = html;
+
+  document.getElementById("storyLoadDemoBtn").addEventListener("click", ()=>{
+    const {story} = parseScript(DEMO_SCRIPT);
+    story.title = "The Clockwork Key";
+    setStory(story);
+    toast("Demo loaded — press Play");
+    closeStoriesModal();
+  });
+  body.querySelectorAll("button[data-story]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      location.href = "loom.html?story=" + encodeURIComponent(btn.dataset.story);
+    });
+  });
+}
+function openStoriesModal(){ renderStoriesModal(); document.getElementById("storiesOverlay").classList.remove("hidden"); }
+function closeStoriesModal(){ document.getElementById("storiesOverlay").classList.add("hidden"); }
+
+document.getElementById("btnStories").addEventListener("click", openStoriesModal);
+document.getElementById("storiesCloseBtn").addEventListener("click", closeStoriesModal);
 document.getElementById("btnSave").addEventListener("click", ()=>{
   if(state.mode==="code"){
     const result = parseScript(state.codeText);
@@ -1897,7 +1999,37 @@ document.getElementById("fileInput").addEventListener("change", (e)=>{
   e.target.value = "";
 });
 
-setStory((function(){ const {story} = parseScript(DEMO_SCRIPT); story.title="The Clockwork Key"; return story; })());
+(function(){
+  let wanted = null;
+  try { wanted = new URLSearchParams(location.search).get("story"); } catch(e){}
+  const registry = window.LOOM_STORIES || {};
+  if(wanted && registry[wanted]){
+    const { story } = parseScript(registry[wanted].script);
+    story.title = registry[wanted].title;
+    setStory(story);
+  } else {
+    const { story } = parseScript(DEMO_SCRIPT);
+    story.title = "The Clockwork Key";
+    setStory(story);
+  }
+})();
+
+// LoomSTEM -> Loom bridge (sySTEM Log spike): if the player arrived here
+// carrying an answer from a LoomSTEM Cell (loomstem.html?...&returnTo=...),
+// fold it into the story as a real variable — the same mechanism as any
+// other setVars effect — so existing {cond?a::b} text and choice
+// requirements just work against it, no special-casing needed downstream.
+try {
+  const params = new URLSearchParams(location.search);
+  const incoming = params.get("clue");
+  if(incoming !== null && incoming.trim() !== ""){
+    const num = Number(incoming);
+    if(!Number.isNaN(num)) state.play.vars.clue = num;
+    else state.play.strings.clue = incoming;
+    toast("Clue received from LoomSTEM: " + incoming);
+    renderAll();
+  }
+} catch(e){ /* URL parsing unavailable — story still plays normally */ }
 setSkin(state.skin);
 </script>
 </body>

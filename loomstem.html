@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- File version: 10 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -143,6 +144,15 @@ footer a{color:var(--teal); text-decoration:none;}
 }
 
 .chemBox{width:260px; flex-shrink:0;}
+
+.circuitBox{width:260px; height:200px; background:#0e0f22; border:1px solid var(--ink-4); border-radius:10px; flex-shrink:0; display:flex; align-items:center; justify-content:center;}
+.bulb{width:64px; height:64px; border-radius:50%; background:#3a3d5c; transition:background .5s, box-shadow .5s;}
+.bulb.blown{background:#1a1a1a; box-shadow:none !important;}
+
+.gateRow{display:flex; align-items:center; justify-content:space-between; padding:14px 18px;}
+.gateLabel{font-family:var(--mono); font-size:13px; color:var(--paper-dim); font-weight:700;}
+.led{width:22px; height:22px; border-radius:50%; background:#3a3d5c; transition:background .3s, box-shadow .3s;}
+.led.on{background:#8FD14F; box-shadow:0 0 14px 4px rgba(143,209,79,0.6);}
 .chemBox canvas{background:#0e0f22; border:1px solid var(--ink-4); border-radius:10px; display:block;}
 .chemScale{margin-top:10px; position:relative; height:14px;}
 .chemScaleBar{height:8px; border-radius:999px; background:linear-gradient(90deg, #E0524A, #4FD1C5, #8C6FE0); margin-top:2px;}
@@ -157,8 +167,67 @@ footer a{color:var(--teal); text-decoration:none;}
 }
 .codeEditorBtns{display:flex; gap:8px; margin-top:10px;}
 .runBtn{background:var(--teal); color:var(--ink); border:none; border-radius:9px; padding:8px 16px; font-size:13px; font-weight:700; font-family:var(--ui); cursor:pointer;}
+
+#btnLessons{
+  background:none; border:1.5px solid var(--gold); color:var(--gold); font-family:var(--ui);
+  font-size:12.5px; font-weight:700; padding:7px 14px; border-radius:999px; cursor:pointer;
+}
+#btnLessons:hover{background:var(--gold); color:var(--ink);}
+#btnMyCells:hover{background:var(--teal); color:var(--ink);}
+
+.lessonsOverlay{
+  position:fixed; inset:0; background:rgba(10,11,26,0.75); z-index:50;
+  display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.lessonsOverlay.hidden{display:none;}
+.lessonsModal{
+  background:var(--ink-2); border:1.5px solid var(--gold); border-radius:18px; padding:32px;
+  max-width:600px; width:100%; max-height:85vh; overflow-y:auto; position:relative;
+}
+.lessonsClose{
+  position:absolute; top:16px; right:16px; background:none; border:none; color:var(--paper-dim);
+  font-size:18px; cursor:pointer; padding:4px 8px; border-radius:6px;
+}
+.lessonsClose:hover{color:var(--paper); background:var(--ink-3);}
+.lessonGroupLabel{
+  font-family:var(--display); font-weight:600; font-size:14px; margin:20px 0 10px;
+  padding-bottom:6px; border-bottom:1.5px solid var(--ink-4);
+}
+.lessonGroupLabel:first-of-type{margin-top:0;}
+.lessonGroupLabel.sy{color:var(--gold); border-bottom-color:var(--gold);}
+.lessonGroupLabel.eco{color:var(--teal); border-bottom-color:var(--teal);}
+.lessonCard{
+  background:var(--ink-3); border:1px solid var(--ink-4); border-radius:12px; padding:16px 18px; margin-bottom:12px;
+}
+.lessonCard h4{font-family:var(--display); font-weight:600; font-size:16px; margin:0 0 6px;}
+.lessonCard .lc-tags{display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;}
+.lessonCard .lc-tag{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; background:var(--gold); color:var(--ink); padding:2px 8px; border-radius:999px;}
+.lessonCard .lc-tag.sub{background:var(--paper-dim);}
+.lessonCard p{color:var(--paper-dim); font-size:13px; margin:0 0 12px;}
+.lessonStepLabel{font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--gold); font-weight:700; margin-bottom:12px;}
+.lessonStepBody{font-size:15px; line-height:1.65; margin-bottom:22px;}
+.lessonNav{display:flex; gap:10px; justify-content:space-between; align-items:center;}
 .runBtn.ghost{background:transparent; border:1px solid var(--ink-4); color:var(--paper);}
 .runBtn:disabled{opacity:0.5; cursor:default;}
+
+.myCellCard{
+  background:var(--ink-3); border:1px solid var(--ink-4); border-radius:12px; padding:14px 16px; margin-bottom:10px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+}
+.myCellCard .mc-info h4{font-family:var(--display); font-weight:600; font-size:15px; margin:0 0 3px;}
+.myCellCard .mc-info p{color:var(--paper-dim); font-size:12px; margin:0;}
+.myCellCard .mc-actions{display:flex; gap:6px; flex-shrink:0;}
+.myCellCard .mc-actions button{
+  background:var(--ink-4); border:none; color:var(--paper); font-size:12px; font-weight:600;
+  padding:6px 11px; border-radius:7px; cursor:pointer; font-family:var(--ui);
+}
+.myCellCard .mc-actions button.danger:hover{background:var(--rose); color:var(--ink);}
+.myCellCard .mc-actions button.primary{background:var(--teal); color:var(--ink);}
+.saveRow{display:flex; gap:8px; margin:14px 0 20px;}
+.saveRow input{
+  flex:1; background:var(--ink-3); border:1px solid var(--ink-4); border-radius:8px; padding:9px 12px;
+  color:var(--paper); font-family:var(--ui); font-size:13.5px;
+}
 
 .artPanel{border-top:1px solid var(--ink-4); margin-top:14px; padding-top:14px;}
 .artPanel.hidden{display:none;}
@@ -169,6 +238,16 @@ footer a{color:var(--teal); text-decoration:none;}
   background:var(--ink-3); color:var(--paper); border:1px solid var(--ink-4); border-radius:8px;
   padding:7px 10px; font-family:var(--ui); font-size:13px; margin-bottom:10px; width:100%;
 }
+.pickerRow{display:flex; flex-wrap:wrap; gap:7px; margin:8px 0 12px;}
+.pickerRow button{
+  background:var(--ink-3); border:1.5px solid var(--ink-4); color:var(--paper-dim);
+  font-family:var(--ui); font-size:12.5px; font-weight:600; padding:8px 13px; border-radius:999px; cursor:pointer;
+  transition:border-color .15s, color .15s, background .15s;
+}
+.pickerRow button:hover{border-color:var(--paper-dim); color:var(--paper);}
+.pickerRow button.active{background:var(--gold); border-color:var(--gold); color:var(--ink);}
+.pickerRow button.featured{border-color:var(--gold); color:var(--gold);}
+.pickerRow button.featured.active{background:var(--gold); color:var(--ink);}
 </style>
 </head>
 <body>
@@ -183,10 +262,14 @@ footer a{color:var(--teal); text-decoration:none;}
     </a>
     <div class="tagline">Same six ideas — science, technology, engineering, maths.</div>
     <div class="worldNav" id="worldNav"></div>
+    <button class="helpToggle" id="btnLessons" style="margin:0 8px;">📚 Lessons</button>
+    <button class="helpToggle" id="btnMyCells" style="margin:0 8px; border-color:var(--teal); color:var(--teal);">💾 My Cells</button>
     <div class="docsNav">
       <a href="quickstart.html">Quick start</a>
       <a href="how-to.html">How-to guide</a>
       <a href="intro-module.html">Intro session</a>
+      <a href="how-it-works.html">How it works</a>
+      <a href="facilitator-notes.html">Facilitator notes</a>
       <a href="loom.html">↗ Loom (write real stories)</a>
     </div>
   </div>
@@ -200,6 +283,39 @@ footer a{color:var(--teal); text-decoration:none;}
       </div>
     </div>
   </div>
+
+  <div class="firstBanner hidden" id="returnBanner" style="border-bottom-color:var(--teal);">
+    <div class="firstBannerInner">
+      <div class="fb-text" id="returnBannerText"><strong>You arrived from a story.</strong> Solve the puzzle, then send your answer back to find out what happens next.</div>
+      <div class="fb-actions">
+        <button class="runBtn" id="sendClueBtn" disabled>🔗 Send answer back to the story</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="firstBanner hidden" id="lessonBanner" style="border-bottom-color:var(--gold);">
+    <div class="firstBannerInner">
+      <div class="fb-text" id="lessonBannerText"></div>
+      <div class="fb-actions">
+        <button class="runBtn" id="lessonContinueBtn" style="background:var(--gold);">Continue lesson →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lessonsOverlay hidden" id="lessonsOverlay">
+    <div class="lessonsModal">
+      <button class="lessonsClose" id="lessonsCloseBtn">✕</button>
+      <div id="lessonsBody"></div>
+    </div>
+  </div>
+
+  <div class="lessonsOverlay hidden" id="myCellsOverlay">
+    <div class="lessonsModal">
+      <button class="lessonsClose" id="myCellsCloseBtn">✕</button>
+      <div id="myCellsBody"></div>
+    </div>
+  </div>
+  <input type="file" id="myCellsFileInput" accept=".json" class="hidden">
 
   <main>
     <div class="world-head">
@@ -246,14 +362,7 @@ footer a{color:var(--teal); text-decoration:none;}
             <div class="artCanvasBox"><canvas id="artCanvas" width="260" height="260"></canvas></div>
             <div class="artControls">
               <label style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--paper-dim);">Try an example</label>
-              <select id="artExamples">
-                <option value="polygon">Regular polygon (sides + colour rule)</option>
-                <option value="square">Square</option>
-                <option value="triangle">Triangle</option>
-                <option value="star">Five-pointed star</option>
-                <option value="spiral">Growing spiral</option>
-                <option value="function">Reusable shape (a real function)</option>
-              </select>
+              <div class="pickerRow" id="artExamples"></div>
               <button class="runBtn" id="artRunBtn2">▶ Run drawing</button>
               <div class="labNote">Predict the shape from the angles before you press Run — that's the actual lesson. Works from either Blocks or the Code editor above.</div>
             </div>
@@ -262,11 +371,7 @@ footer a{color:var(--teal); text-decoration:none;}
 
         <div class="labPanel hidden" id="labPanel">
           <label style="font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--paper-dim);">Experiment</label>
-          <select id="labExperiment" style="background:var(--ink-3); color:var(--paper); border:1px solid var(--ink-4); border-radius:8px; padding:7px 10px; font-family:var(--ui); font-size:13px; margin:6px 0 12px; width:220px;">
-            <option value="fall">Falling object</option>
-            <option value="coaster">Rollercoaster</option>
-            <option value="chemistry">Chemistry: states &amp; pH</option>
-          </select>
+          <div class="pickerRow" id="labExperiment"></div>
 
           <div class="labRow" id="labFallView">
             <div class="labTrack"><div class="labGround"></div><div class="labBall" id="labBall"></div></div>
@@ -306,6 +411,100 @@ footer a{color:var(--teal); text-decoration:none;}
               <div class="labNote"><code>heat(n)</code> / <code>cool(n)</code> change temperature (°C) and how the particles move — under 0° they lock into a solid, up to 100° they slosh as a liquid, above that they spread out as a gas. <code>addDrops("acid"|"alkali", n)</code> shifts pH and the indicator colour, the same red–green–purple scale as real universal indicator paper.</div>
             </div>
           </div>
+
+          <div class="labRow hidden" id="labGearsView">
+            <div class="chemBox"><canvas id="gearsCanvas" width="260" height="200"></canvas></div>
+            <div class="labInfo">
+              <div class="labReadout" id="gearsReadout"></div>
+              <div class="labMsg" id="gearsMsg"></div>
+              <button class="labRunBtn" id="gearsRunBtn">▶ Spin</button>
+              <div class="labNote"><code>setGears(teethA, teethB)</code> sets up two meshed gears. <code>spin(speed)</code> turns the first one — real mechanics: meshed gears always turn opposite ways, and a small gear driving a big one turns it slower but with more force. Output speed = input speed × teethA ÷ teethB.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labCircuitView">
+            <div class="circuitBox"><div class="bulb" id="circuitBulb"></div></div>
+            <div class="labInfo">
+              <div class="labReadout" id="circuitReadout"></div>
+              <div class="labMsg" id="circuitMsg"></div>
+              <button class="labRunBtn" id="circuitRunBtn">▶ Build circuit</button>
+              <div class="labNote"><code>buildCircuit(cells, voltsPerCell)</code> — brightness comes from the total voltage (cells × volts each). Push it too far past a bulb's rating and, just like a real one, it blows.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labTowerView">
+            <div class="chemBox"><canvas id="towerCanvas" width="260" height="200"></canvas></div>
+            <div class="labInfo">
+              <div class="labReadout" id="towerReadout"></div>
+              <div class="labMsg" id="towerMsg"></div>
+              <button class="labRunBtn" id="towerRunBtn">▶ Build tower</button>
+              <div class="labNote"><code>buildTower(baseWidth)</code> sets how wide the base is. Each <code>addBlock()</code> stacks one more block — real structural engineering: a tower can only stand about 3× as tall as its base is wide before it topples. Wider base, taller tower.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labSolarView">
+            <div class="chemBox"><canvas id="solarCanvas" width="260" height="220"></canvas></div>
+            <div class="labInfo">
+              <div class="labReadout" id="solarReadout"></div>
+              <div class="labMsg" id="solarMsg"></div>
+              <button class="labRunBtn" id="solarRunBtn">▶ Let time pass</button>
+              <div class="labNote"><code>addPlanet("name")</code> adds a real planet at its correct order from the Sun. <code>orbit(days)</code> moves every planet by its <em>real</em> orbital period — Mercury orbits the Sun in 88 days, Neptune takes 60,190. Sizes and spacing are compressed to fit the screen (no real diagram fits both to scale), but the timing is genuine.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labSavingsView">
+            <div class="chemBox"><canvas id="savingsCanvas" width="260" height="200"></canvas></div>
+            <div class="labInfo">
+              <div class="labReadout" id="savingsReadout"></div>
+              <div class="labMsg" id="savingsMsg"></div>
+              <button class="labRunBtn" id="savingsRunBtn">▶ Grow my savings</button>
+              <div class="labNote">This is real compound interest, not a LoomSTEM invention — <code>balance = balance + balance × rate ÷ 100</code>, run once per year. <code>showYear(balance)</code> just draws the bar; the growth itself is ordinary LoomScript, the same arithmetic a bank uses.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labBowlingView">
+            <div class="chemBox"><canvas id="bowlingCanvas" width="260" height="140"></canvas></div>
+            <div class="labInfo">
+              <div class="labReadout" id="bowlingReadout"></div>
+              <div class="labMsg" id="bowlingMsg"></div>
+              <button class="labRunBtn" id="bowlingRunBtn">▶ Bowl</button>
+              <div class="labNote">Real ten-pin scoring, not a simplified version — a strike (<code>roll(10)</code> first ball) scores 10 plus your <em>next two</em> rolls; a spare scores 10 plus your <em>next one</em> roll. You can't always know a frame's score straight away — that's not a bug, that's how bowling actually works.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labPoolView">
+            <div class="chemBox"><canvas id="poolCanvas" width="260" height="140"></canvas></div>
+            <div class="labInfo">
+              <div class="labReadout" id="poolReadout"></div>
+              <div class="labMsg" id="poolMsg"></div>
+              <button class="labRunBtn" id="poolRunBtn">▶ Take the shot</button>
+              <div class="labNote"><code>shoot(angle)</code> — the ball bounces off each rail at the exact same angle it hit it, the same rule light follows off a mirror. Only corner pockets are modelled here (real tables also have two on the long rails) and there's no spin or friction — real reflection, simplified table.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labLogicView">
+            <div class="circuitBox" style="flex-direction:column; align-items:stretch; justify-content:center; gap:6px;">
+              <div class="gateRow"><span class="gateLabel">AND</span><div class="led" id="ledAnd"></div></div>
+              <div class="gateRow"><span class="gateLabel">OR</span><div class="led" id="ledOr"></div></div>
+              <div class="gateRow"><span class="gateLabel">NOT A</span><div class="led" id="ledNot"></div></div>
+            </div>
+            <div class="labInfo">
+              <div class="labReadout" id="logicReadout"></div>
+              <div class="labMsg" id="logicMsg"></div>
+              <button class="labRunBtn" id="logicRunBtn">▶ Run gates</button>
+              <div class="labNote"><code>and</code>, <code>or</code>, and <code>not</code> are real LoomScript — the interpreter computes them, <code>showGates()</code> just lights the LEDs. Try changing doorOpen/motionDetected to 0 or 1 and predict each light before running.</div>
+            </div>
+          </div>
+
+          <div class="labRow hidden" id="labSearchView">
+            <div class="chemBox"><canvas id="searchCanvas" width="260" height="120"></canvas></div>
+            <div class="labInfo">
+              <div class="labReadout" id="searchReadout"></div>
+              <div class="labMsg" id="searchMsg"></div>
+              <button class="labRunBtn" id="searchRunBtn">▶ Search</button>
+              <div class="labNote">The block program <em>is</em> the binary search algorithm — halve the range, check the middle, repeat. <code>checkGuess(n)</code> is the only thing the host provides; everything else (low, high, mid, the loop) is real LoomScript, using <code>define</code> and <code>return</code> together.</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -317,7 +516,27 @@ footer a{color:var(--teal); text-decoration:none;}
   </footer>
 </div>
 
+<script src="cells/maths.js"></script>
+<script src="cells/science.js"></script>
+<script src="cells/engineering.js"></script>
+<script src="cells/technology.js"></script>
+<script src="systems/systems.js"></script>
 <script>
+// Build this world's example/experiment lookups from whatever Cell files
+// loaded above. Adding a Cell to any cells/*.js file is enough — nothing
+// here needs editing to pick it up.
+const ART_EXAMPLES = {};
+const LAB_EXPERIMENTS = {};
+const LAB_PALETTES = {};
+const CELL_META = {}; // id -> {title, subjects, keyStage, curriculum, featured}
+(window.LOOMSTEM_CELLS || []).forEach(cell=>{
+  CELL_META[cell.id] = cell;
+  if(cell.world === 'art') ART_EXAMPLES[cell.id] = cell.starter;
+  if(cell.world === 'lab'){
+    LAB_EXPERIMENTS[cell.id] = cell.starter;
+    LAB_PALETTES[cell.id] = cell.palette || [];
+  }
+});
 const COLORS = {
   event:     'var(--gold)',
   variable:  'var(--rose)',
@@ -385,38 +604,13 @@ const WORLDS = {
       {type:'action', label:'Lift pen (stop drawing)', code:'penUp()'},
       {type:'action', label:'Put pen down (start drawing)', code:'penDown()'}
     ],
-    starter:[
-      {type:'event', indent:0, label:'When you press "Draw"', code:'on start:'},
-      {type:'variable', indent:1, label:'Set <b>size</b> to <input type="number" value="50" data-k="v1"/>', code:v=>`set size = ${v.v1}`, vals:{v1:50}},
-      {type:'loop', indent:1, label:'Repeat <input type="number" value="4" min="1" max="12" data-k="v2"/> times', code:v=>`repeat ${v.v2} times {`, vals:{v2:4}},
-      {type:'action', indent:2, label:'Move forward (size)', code:'forward(size)'},
-      {type:'action', indent:2, label:'Turn right 90°', code:'turn(90)'},
-      {type:'close', indent:1, label:'End repeat', code:'}'},
-      {type:'condition', indent:1, label:'If size &gt; 100', code:'if size > 100 {'},
-      {type:'action', indent:2, label:'Change color to teal', code:'setColor("teal")'},
-      {type:'close', indent:1, label:'End if', code:'}'}
-    ]
+    starter: ART_EXAMPLES.polygon
   },
   lab: {
     label:'Lab', emoji:'🔬', stem:['Science','Maths'],
     title:'Lab world', desc:'Real virtual experiments — pick one below. Same blocks and the same interpreter, just pointed at a different piece of physics.',
-    palette:[
-      {type:'action', label:'Add friction', code:'velocity = velocity * 0.98'},
-      {type:'action', label:'Bounce off ground', code:'velocity = velocity * -0.6'}
-    ],
-    starter:[
-      {type:'event', indent:0, label:'When you press "Run experiment"', code:'on start:'},
-      {type:'variable', indent:1, label:'Set <b>gravity</b> to <input type="number" value="2" step="0.5" data-k="v1"/>', code:v=>`set gravity = ${v.v1}`, vals:{v1:2}},
-      {type:'variable', indent:1, label:'Set <b>velocity</b> to 0', code:'set velocity = 0'},
-      {type:'variable', indent:1, label:'Set <b>position</b> to 0', code:'set position = 0'},
-      {type:'loop', indent:1, label:'Repeat <input type="number" value="30" min="5" max="60" data-k="v2"/> ticks', code:v=>`repeat ${v.v2} times {`, vals:{v2:30}},
-      {type:'action', indent:2, label:'velocity = velocity + gravity', code:'velocity = velocity + gravity'},
-      {type:'action', indent:2, label:'position = position + velocity', code:'position = position + velocity'},
-      {type:'condition', indent:2, label:'If position &gt;= <input type="number" value="230" min="50" max="230" data-k="v3"/>', code:v=>`if position >= ${v.v3} {`, vals:{v3:230}},
-      {type:'action', indent:3, label:'Say "Landed!"', code:'say("Landed!")'},
-      {type:'close', indent:2, label:'End if', code:'}'},
-      {type:'close', indent:1, label:'End repeat', code:'}'}
-    ]
+    palette: LAB_PALETTES.fall,
+    starter: LAB_EXPERIMENTS.fall
   }
 };
 
@@ -426,6 +620,7 @@ Object.keys(WORLDS).forEach(id=>{
   state[id] = {
     view:'blocks',
     experiment:'fall',
+    example:'polygon',
     blocks: WORLDS[id].starter.map((b,i)=>({...b, id:'b'+id+i, vals: b.vals?{...b.vals}:undefined}))
   };
 });
@@ -494,15 +689,33 @@ function render(){
   document.getElementById('codeview').classList.toggle('hidden', !(s.view==='code' && current!=='art'));
   document.getElementById('artCodeEditor').classList.toggle('hidden', !(s.view==='code' && current==='art'));
   document.getElementById('artPanel').classList.toggle('hidden', current!=='art');
+  if(current==='art'){
+    document.querySelectorAll('#artExamples button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.v === s.example);
+    });
+  }
   if(current==='art' && s.view==='code'){
     document.getElementById('artCode').value = s.blocks.map(b=>codeFor(b)).join('\n');
   }
   document.getElementById('labPanel').classList.toggle('hidden', current!=='lab');
   if(current==='lab'){
-    document.getElementById('labExperiment').value = s.experiment;
-    document.getElementById('labFallView').classList.toggle('hidden', s.experiment!=='fall');
-    document.getElementById('labCoasterView').classList.toggle('hidden', s.experiment!=='coaster');
-    document.getElementById('labChemView').classList.toggle('hidden', s.experiment!=='chemistry');
+    document.querySelectorAll('#labExperiment button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.v === s.experiment);
+    });
+    const activeCell = CELL_META[s.experiment] || {};
+    const labView = activeCell.labView || s.experiment;
+    document.getElementById('labFallView').classList.toggle('hidden', labView!=='fall');
+    document.getElementById('labCoasterView').classList.toggle('hidden', labView!=='coaster');
+    document.getElementById('labChemView').classList.toggle('hidden', labView!=='chemistry');
+    document.getElementById('labGearsView').classList.toggle('hidden', labView!=='gears');
+    document.getElementById('labCircuitView').classList.toggle('hidden', labView!=='circuit');
+    document.getElementById('labTowerView').classList.toggle('hidden', labView!=='tower');
+    document.getElementById('labSolarView').classList.toggle('hidden', labView!=='solar');
+    document.getElementById('labSavingsView').classList.toggle('hidden', labView!=='savings');
+    document.getElementById('labBowlingView').classList.toggle('hidden', labView!=='bowling');
+    document.getElementById('labPoolView').classList.toggle('hidden', labView!=='pool');
+    document.getElementById('labLogicView').classList.toggle('hidden', labView!=='logic');
+    document.getElementById('labSearchView').classList.toggle('hidden', labView!=='search');
     renderLabReadout({gravity:0, velocity:0, position:0}, 0);
   }
 
@@ -588,6 +801,29 @@ render();
   });
 })();
 
+// LoomSTEM -> Loom bridge (sySTEM Log spike): if this page was opened with
+// a returnTo param, someone's story sent the player here to solve a puzzle.
+// Any Cell can report its answer by setting window.__lastCellResult — this
+// is the generic, reusable half of the round trip; each Cell's own run
+// handler decides what counts as "the answer" for that Cell.
+window.__lastCellResult = null;
+(function(){
+  let returnTo = null;
+  try { returnTo = new URLSearchParams(location.search).get('returnTo'); } catch(e){}
+  if(!returnTo) return;
+  const banner = document.getElementById('returnBanner');
+  const btn = document.getElementById('sendClueBtn');
+  banner.classList.remove('hidden');
+  const checkReady = setInterval(()=>{
+    if(window.__lastCellResult !== null){ btn.disabled = false; clearInterval(checkReady); }
+  }, 300);
+  btn.addEventListener('click', ()=>{
+    if(window.__lastCellResult === null) return;
+    const sep = returnTo.includes('?') ? '&' : '?';
+    location.href = returnTo + sep + 'clue=' + encodeURIComponent(window.__lastCellResult);
+  });
+})();
+
 /* =========================================================================
    LoomScript — a small, real interpreter.
 
@@ -614,7 +850,10 @@ render();
      repeatStmt ::= "repeat" expr "times" "{" statement* "}"
      callStmt   ::= IDENT "(" (expr ("," expr)*)? ")"   (a verb OR a user function; return value discarded)
      returnStmt ::= "return" expr?
-     expr       ::= comparison
+     expr       ::= logicalOr
+     logicalOr  ::= logicalAnd ("or" logicalAnd)*
+     logicalAnd ::= logicalNot ("and" logicalNot)*
+     logicalNot ::= "not"? comparison
      comparison ::= additive (("=="|">"|"<"|">="|"<=") additive)?
      additive   ::= term (("+"|"-") term)*
      term       ::= unary (("*"|"/") unary)*
@@ -647,15 +886,15 @@ function parseExprTokens(toks){
   function next(){ return toks[i++]; }
   function primary(){
     const t = next();
-    if(t === '('){ const e = comparison(); next(); return e; }
+    if(t === '('){ const e = logicalOr(); next(); return e; }
     if(t[0] === '"') return { k:'str', v:t.slice(1,-1) };
     if(/^[0-9]/.test(t)) return { k:'num', v:parseFloat(t) };
     if(peek() === '('){
       next(); // consume '('
       const args = [];
       if(peek() !== ')'){
-        args.push(comparison());
-        while(peek() === ','){ next(); args.push(comparison()); }
+        args.push(logicalOr());
+        while(peek() === ','){ next(); args.push(logicalOr()); }
       }
       next(); // consume ')'
       return { k:'call', name:t, args };
@@ -681,7 +920,23 @@ function parseExprTokens(toks){
     if(['==','>','<','>=','<='].includes(peek())){ const op = next(); left = { k:'cmp', op, l:left, r:additive() }; }
     return left;
   }
-  return comparison();
+  // Logical operators sit below comparison, plain-English keywords to match
+  // the rest of the language ("and"/"or"/"not" rather than &&/||/!).
+  function logicalNot(){
+    if(peek() === 'not'){ next(); return { k:'not', v: logicalNot() }; }
+    return comparison();
+  }
+  function logicalAnd(){
+    let left = logicalNot();
+    while(peek() === 'and'){ next(); left = { k:'and', l:left, r:logicalNot() }; }
+    return left;
+  }
+  function logicalOr(){
+    let left = logicalAnd();
+    while(peek() === 'or'){ next(); left = { k:'or', l:left, r:logicalAnd() }; }
+    return left;
+  }
+  return logicalOr();
 }
 async function evalExpr(node, env, hooks){
   switch(node.k){
@@ -710,6 +965,17 @@ async function evalExpr(node, env, hooks){
       const argVals = [];
       for(const a of node.args) argVals.push(await evalExpr(a, env, hooks));
       return await callNamed(node.name, argVals, env, hooks);
+    }
+    case 'not': return !(await evalExpr(node.v, env, hooks));
+    case 'and': {
+      const l = await evalExpr(node.l, env, hooks);
+      if(!l) return l; // short-circuit, same as every real language does this
+      return await evalExpr(node.r, env, hooks);
+    }
+    case 'or': {
+      const l = await evalExpr(node.l, env, hooks);
+      if(l) return l; // short-circuit
+      return await evalExpr(node.r, env, hooks);
     }
   }
   return 0;
@@ -912,51 +1178,31 @@ document.getElementById('labRunBtn').addEventListener('click', async ()=>{
    Rollercoaster experiment — same interpreter, a new host action (trackPoint)
    and a physically real bit of maths: v = sqrt(2 * g * drop-in-height),
    energy conservation between one track point and the next.
+   (LAB_EXPERIMENTS and LAB_PALETTES are now built from cells/science.js,
+   near the top of this script — nothing to define here any more.)
    ========================================================================= */
 
-const LAB_EXPERIMENTS = {
-  fall: WORLDS.lab.starter,
-  coaster: [
-    {type:'event', indent:0, label:'When you press "Launch"', code:'on start:'},
-    {type:'variable', indent:1, label:'Set <b>gravity</b> to <input type="number" value="9.8" step="0.1" data-k="v1"/>', code:v=>`set gravity = ${v.v1}`, vals:{v1:9.8}},
-    {type:'action', indent:1, label:'Track point: height <input type="number" value="80" min="0" max="100" data-k="v2"/>m (start)', code:v=>`trackPoint(${v.v2})`, vals:{v2:80}},
-    {type:'action', indent:1, label:'Track point: height <input type="number" value="10" min="0" max="100" data-k="v3"/>m (big drop!)', code:v=>`trackPoint(${v.v3})`, vals:{v3:10}},
-    {type:'action', indent:1, label:'Track point: height <input type="number" value="55" min="0" max="100" data-k="v4"/>m', code:v=>`trackPoint(${v.v4})`, vals:{v4:55}},
-    {type:'action', indent:1, label:'Track point: height <input type="number" value="20" min="0" max="100" data-k="v5"/>m', code:v=>`trackPoint(${v.v5})`, vals:{v5:20}},
-    {type:'action', indent:1, label:'Track point: height <input type="number" value="45" min="0" max="100" data-k="v6"/>m (end)', code:v=>`trackPoint(${v.v6})`, vals:{v6:45}}
-  ],
-  chemistry: [
-    {type:'event', indent:0, label:'When you press "Run reaction"', code:'on start:'},
-    {type:'variable', indent:1, label:'Set <b>temperature</b> to <input type="number" value="20" data-k="v1"/>', code:v=>`set temperature = ${v.v1}`, vals:{v1:20}},
-    {type:'variable', indent:1, label:'Set <b>pH</b> to <input type="number" value="7" min="0" max="14" data-k="v2"/>', code:v=>`set pH = ${v.v2}`, vals:{v2:7}},
-    {type:'action', indent:1, label:'Heat by <input type="number" value="60" data-k="v3"/>°', code:v=>`heat(${v.v3})`, vals:{v3:60}},
-    {type:'action', indent:1, label:'Add <input type="number" value="4" data-k="v4"/> drops of "acid"', code:v=>`addDrops("acid", ${v.v4})`, vals:{v4:4}},
-    {type:'action', indent:1, label:'Cool by <input type="number" value="90" data-k="v5"/>°', code:v=>`cool(${v.v5})`, vals:{v5:90}},
-    {type:'action', indent:1, label:'Add <input type="number" value="6" data-k="v6"/> drops of "alkali"', code:v=>`addDrops("alkali", ${v.v6})`, vals:{v6:6}}
-  ]
-};
-
-const LAB_PALETTES = {
-  fall: WORLDS.lab.palette,
-  coaster: [
-    {type:'action', label:'Add a track point', code:'trackPoint(30)'}
-  ],
-  chemistry: [
-    {type:'action', label:'Heat by 20°', code:'heat(20)'},
-    {type:'action', label:'Cool by 20°', code:'cool(20)'},
-    {type:'action', label:'Add 2 drops of acid', code:'addDrops("acid", 2)'},
-    {type:'action', label:'Add 2 drops of alkali', code:'addDrops("alkali", 2)'}
-  ]
-};
-
-document.getElementById('labExperiment').addEventListener('change', e=>{
-  const key = e.target.value;
-  state.lab.experiment = key;
-  WORLDS.lab.palette = LAB_PALETTES[key];
-  const def = LAB_EXPERIMENTS[key];
-  state.lab.blocks = def.map((b,i)=>({...b, id:'lab'+key+i, vals: b.vals?{...b.vals}:undefined}));
-  state.lab.view = 'blocks';
-  render();
+(function renderLabExperimentPicker(){
+  const row = document.getElementById('labExperiment');
+  Object.keys(LAB_EXPERIMENTS).forEach(key=>{
+    const meta = CELL_META[key] || {};
+    const btn = document.createElement('button');
+    btn.dataset.v = key;
+    if(meta.featured){ btn.className = 'featured'; btn.textContent = '⭐ ' + (meta.title || key); }
+    else { btn.textContent = meta.title || key; }
+    row.appendChild(btn);
+  });
+})();
+document.querySelectorAll('#labExperiment button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const key = btn.dataset.v;
+    state.lab.experiment = key;
+    WORLDS.lab.palette = LAB_PALETTES[key];
+    const def = LAB_EXPERIMENTS[key];
+    state.lab.blocks = def.map((b,i)=>({...b, id:'lab'+key+i, vals: b.vals?{...b.vals}:undefined}));
+    state.lab.view = 'blocks';
+    render();
+  });
 });
 
 function renderCoasterReadout(height, v, jolt, thrill, tick){
@@ -1076,6 +1322,15 @@ function renderChemReadout(temperature, pH, state){
   document.getElementById('phMarker').style.left = (Math.max(0,Math.min(14,pH))/14*100)+'%';
 }
 
+// Real KS3 reactivity series (relative, most reactive = highest number).
+// Potassium and sodium react very quickly with acid; calcium and magnesium
+// react quickly; zinc and iron more slowly; copper, silver and gold barely
+// react or don't react at all.
+const METAL_REACTIVITY = {
+  potassium: 10, sodium: 9, calcium: 7, magnesium: 6,
+  zinc: 4, iron: 3, lead: 2, copper: 1, silver: 0.3, gold: 0
+};
+
 document.getElementById('chemRunBtn').addEventListener('click', async ()=>{
   const btn = document.getElementById('chemRunBtn');
   const msg = document.getElementById('chemMsg');
@@ -1087,6 +1342,7 @@ document.getElementById('chemRunBtn').addEventListener('click', async ()=>{
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   const stateName = t => t < 0 ? 'solid' : t <= 100 ? 'liquid' : 'gas';
+  let lastMetalNote = '';
 
   await runProgram(ast, env, {
     onAction: async (name, args)=>{
@@ -1095,6 +1351,21 @@ document.getElementById('chemRunBtn').addEventListener('click', async ()=>{
       else if(name === 'addDrops'){
         const kind = args[0], amount = args[1];
         env.pH = Math.max(0, Math.min(14, (env.pH ?? 7) + (kind === 'acid' ? -amount : amount)));
+      } else if(name === 'addMetal'){
+        const metal = String(args[0]).toLowerCase();
+        const reactivity = METAL_REACTIVITY[metal] !== undefined ? METAL_REACTIVITY[metal] : 0;
+        // Real chemistry: metal + acid -> salt + hydrogen, and it's exothermic —
+        // the more reactive the metal, the faster the fizz and the bigger the
+        // temperature rise. A burst of fast particle motion stands in for bubbles.
+        env.temperature = (env.temperature||20) + reactivity;
+        renderChemReadout(env.temperature, env.pH ?? 7, stateName(env.temperature));
+        await chemAnimateFrames(ctx, canvas, (env.temperature||20) + reactivity*10, env.pH ?? 7, 14);
+        lastMetalNote = reactivity >= 7 ? `${metal} + acid → vigorous fizzing (metal salt + hydrogen).`
+          : reactivity >= 3 ? `${metal} + acid → steady bubbling (metal salt + hydrogen).`
+          : reactivity > 0 ? `${metal} + acid → barely any reaction.`
+          : `${metal} doesn't react with acid at all.`;
+        window.__lastCellResult = reactivity + 1; // +1 so "gold, reactivity 0" isn't confused with "not tested yet"
+        return;
       } else return;
       renderChemReadout(env.temperature, env.pH ?? 7, stateName(env.temperature));
       await chemAnimateFrames(ctx, canvas, env.temperature, env.pH ?? 7, 16);
@@ -1108,64 +1379,680 @@ document.getElementById('chemRunBtn').addEventListener('click', async ()=>{
   else if(Math.abs(pH-7) < 0.5) msg.textContent = 'Neutral — acid and alkali have cancelled each other out.';
   else msg.textContent = pH < 7 ? 'Mildly acidic.' : 'Mildly alkaline.';
   msg.textContent += ` Ended as a ${finalState}.`;
+  if(lastMetalNote) msg.textContent = lastMetalNote + ' ' + msg.textContent;
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Gear ratio — real mechanics: meshed gears always turn opposite ways, and
+   output speed = input speed × (driving teeth ÷ driven teeth). Same
+   interpreter, two new host actions (setGears, spin).
+   ========================================================================= */
+
+function drawGear(ctx, cx, cy, radius, teeth, angle, color){
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI*2);
+  ctx.fillStyle = color; ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+  const toothCount = Math.max(4, Math.min(24, teeth));
+  for(let i=0; i<toothCount; i++){
+    const a = (i / toothCount) * Math.PI * 2;
+    const x1 = Math.cos(a)*radius, y1 = Math.sin(a)*radius;
+    const x2 = Math.cos(a)*(radius+7), y2 = Math.sin(a)*(radius+7);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI*2); ctx.fillStyle = '#14162B'; ctx.fill();
+  ctx.restore();
+}
+function renderGearsReadout(teethA, teethB, inSpeed, outSpeed){
+  const r = document.getElementById('gearsReadout');
+  r.innerHTML = `
+    <span>gear A teeth</span><b>${teethA}</b>
+    <span>gear B teeth</span><b>${teethB}</b>
+    <span>input speed</span><b>${inSpeed.toFixed(1)}</b>
+    <span>output speed</span><b>${outSpeed.toFixed(1)}</b>`;
+}
+document.getElementById('gearsRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('gearsRunBtn');
+  const msg = document.getElementById('gearsMsg');
+  const canvas = document.getElementById('gearsCanvas');
+  const ctx = canvas.getContext('2d');
+  btn.disabled = true; msg.textContent = '';
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+  let teethA = 10, teethB = 10;
+  let angleA = 0, angleB = 0;
+  const radiusFor = t => 18 + t*2.2;
+
+  const draw = ()=>{
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const rA = radiusFor(teethA), rB = radiusFor(teethB);
+    const cxA = 80, cy = 100;
+    const cxB = cxA + rA + rB - 6; // touching, meshed
+    drawGear(ctx, cxA, cy, rA, teethA, angleA, '#E8834D');
+    drawGear(ctx, cxB, cy, rB, teethB, angleB, '#4FD1C5');
+  };
+  draw();
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(name === 'setGears'){
+        teethA = args[0]; teethB = args[1];
+        renderGearsReadout(teethA, teethB, 0, 0);
+        draw();
+      } else if(name === 'spin'){
+        const inSpeed = args[0];
+        const outSpeed = inSpeed * (teethA / teethB); // real gear ratio
+        renderGearsReadout(teethA, teethB, inSpeed, outSpeed);
+        // opposite directions — that's not a stylistic choice, meshed gears
+        // physically cannot turn the same way
+        for(let f=0; f<40; f++){
+          angleA += (inSpeed/40) * 0.05;
+          angleB -= (outSpeed/40) * 0.05;
+          draw();
+          await sleep(25);
+        }
+        msg.textContent = `Gear B turns at ${outSpeed.toFixed(1)} — ${outSpeed < inSpeed ? 'slower, but with more turning force' : 'faster, but with less turning force'} than Gear A, and the opposite way round.`;
+      }
+    }
+  });
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Circuit brightness — KS2 Y6: brightness comes from the number and
+   voltage of cells in the circuit. Real relationship (total voltage =
+   cells × volts each), including a bulb rating that can be exceeded.
+   ========================================================================= */
+
+const BULB_RATING = 9; // volts — push past this and it blows, like a real one
+function renderCircuitReadout(count, voltsEach, totalV){
+  const r = document.getElementById('circuitReadout');
+  r.innerHTML = `
+    <span>cells</span><b>${count}</b>
+    <span>volts each</span><b>${voltsEach}</b>
+    <span>total voltage</span><b>${totalV.toFixed(1)}V</b>
+    <span>bulb rating</span><b>${BULB_RATING}V</b>`;
+}
+document.getElementById('circuitRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('circuitRunBtn');
+  const msg = document.getElementById('circuitMsg');
+  const bulb = document.getElementById('circuitBulb');
+  btn.disabled = true; msg.textContent = ''; bulb.classList.remove('blown');
+  bulb.style.background = '#3a3d5c'; bulb.style.boxShadow = 'none';
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(name !== 'buildCircuit') return;
+      const count = args[0], voltsEach = args[1];
+      const totalV = count * voltsEach;
+      renderCircuitReadout(count, voltsEach, totalV);
+      await sleep(200);
+      if(totalV > BULB_RATING){
+        bulb.classList.add('blown');
+        msg.textContent = `${totalV.toFixed(1)}V is over the bulb's ${BULB_RATING}V rating — it's blown. Try fewer cells, or a lower voltage each.`;
+        window.__lastCellResult = 1; // blown
+      } else {
+        const brightness = Math.max(0, Math.min(1, totalV / BULB_RATING));
+        bulb.style.background = `rgb(${58+brightness*197},${61+brightness*140},${92-brightness*20})`;
+        bulb.style.boxShadow = brightness > 0.05 ? `0 0 ${20+brightness*40}px ${8+brightness*14}px rgba(255,220,120,${brightness*0.7})` : 'none';
+        msg.textContent = brightness < 0.2 ? 'Barely glowing — not enough voltage yet.'
+          : brightness < 0.6 ? 'Lit, but not at full brightness.'
+          : 'Bright! Close to the bulb\'s full rated voltage.';
+        window.__lastCellResult = 2; // worked
+      }
+    }
+  });
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Tower load test — real structural engineering: a freestanding tower can
+   stand roughly 3× as tall as its base is wide before it topples. Same
+   idea as the static "test before you build" example in the how-to guide,
+   now actually running.
+   ========================================================================= */
+
+const TOWER_STABILITY_RATIO = 3; // height can be at most this many × the base width
+function renderTowerReadout(baseWidth, blockCount){
+  const r = document.getElementById('towerReadout');
+  const limit = baseWidth * TOWER_STABILITY_RATIO;
+  r.innerHTML = `
+    <span>base width</span><b>${baseWidth}</b>
+    <span>blocks so far</span><b>${blockCount}</b>
+    <span>stable up to</span><b>${limit} blocks</b>`;
+}
+document.getElementById('towerRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('towerRunBtn');
+  const msg = document.getElementById('towerMsg');
+  const canvas = document.getElementById('towerCanvas');
+  const ctx = canvas.getContext('2d');
+  btn.disabled = true; msg.textContent = '';
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+  let baseWidth = 3, blocks = 0, collapsed = false;
+  const blockH = 16, floorY = 190;
+
+  const draw = (shake)=>{
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const baseW = baseWidth * 18;
+    const baseX = 130 - baseW/2;
+    ctx.fillStyle = '#4FD1C5';
+    ctx.fillRect(baseX, floorY-4, baseW, 6);
+    for(let i=0; i<blocks; i++){
+      const bx = baseX + (baseW - baseW*0.7)/2;
+      const by = floorY - 4 - (i+1)*blockH;
+      const tilt = collapsed ? (i * 2.2) : (shake ? Math.sin(i+shake)*1.5 : 0);
+      ctx.save();
+      ctx.translate(bx + baseW*0.35, by + blockH/2);
+      ctx.rotate(tilt * Math.PI/180);
+      ctx.fillStyle = collapsed ? '#D9667A' : (i % 2 === 0 ? '#E8834D' : '#E8B34D');
+      ctx.fillRect(-baseW*0.35, -blockH/2+1, baseW*0.7, blockH-2);
+      ctx.restore();
+    }
+  };
+  draw();
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(collapsed) return;
+      if(name === 'buildTower'){
+        baseWidth = args[0]; blocks = 0;
+        renderTowerReadout(baseWidth, blocks);
+        draw();
+      } else if(name === 'addBlock'){
+        blocks++;
+        const limit = baseWidth * TOWER_STABILITY_RATIO;
+        if(blocks > limit){
+          collapsed = true;
+          for(let f=0; f<10; f++){ draw(f); await sleep(40); }
+          msg.textContent = `Toppled at block ${blocks} — over ${limit} on a base of ${baseWidth}. A wider base would carry more.`;
+        } else {
+          for(let f=0; f<3; f++){ draw(f*0.3); await sleep(25); }
+          draw();
+          renderTowerReadout(baseWidth, blocks);
+        }
+      }
+    }
+  });
+  if(!collapsed) msg.textContent = `Stable at ${blocks} blocks on a base of ${baseWidth} — up to ${baseWidth*TOWER_STABILITY_RATIO} was possible.`;
+  window.__lastCellResult = collapsed ? 1 : 2; // 1 = collapsed, 2 = held
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Solar system — KS2 Year 5 Earth & Space: real orbital periods (in Earth
+   days). orbit(days) moves every added planet by its own true fraction of
+   an orbit for that many days, so the animation isn't just "planets go
+   round" — it's an honest demonstration of why a Neptune year is nothing
+   like an Earth year.
+   ========================================================================= */
+
+const PLANET_DATA = {
+  mercury: {order:1, days:88,    color:'#B5A18A'},
+  venus:   {order:2, days:225,   color:'#E8C39E'},
+  earth:   {order:3, days:365,   color:'#4FD1C5'},
+  mars:    {order:4, days:687,   color:'#D9667A'},
+  jupiter: {order:5, days:4333,  color:'#E8B34D'},
+  saturn:  {order:6, days:10759, color:'#E8D9A8'},
+  uranus:  {order:7, days:30687, color:'#9FE8E0'},
+  neptune: {order:8, days:60190, color:'#6F8FE8'}
+};
+const PLANET_RING = [0, 16, 24, 32, 40, 50, 60, 70, 80]; // px per order, index 0 unused
+
+function renderSolarReadout(added, daysSoFar){
+  const r = document.getElementById('solarReadout');
+  r.innerHTML = `
+    <span>planets added</span><b>${added.length}</b>
+    <span>Earth-days simulated</span><b>${daysSoFar}</b>`;
+}
+document.getElementById('solarRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('solarRunBtn');
+  const msg = document.getElementById('solarMsg');
+  const canvas = document.getElementById('solarCanvas');
+  const ctx = canvas.getContext('2d');
+  btn.disabled = true; msg.textContent = '';
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+  const cx = 130, cy = 110;
+  let added = []; // {name, days, color, order, angle}
+  let daysSoFar = 0;
+
+  const draw = ()=>{
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle = 'rgba(185,182,201,0.2)'; ctx.lineWidth = 1;
+    added.forEach(p=>{
+      const ring = PLANET_RING[p.order];
+      ctx.beginPath(); ctx.arc(cx, cy, ring, 0, Math.PI*2); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI*2); ctx.fillStyle = '#E8B34D'; ctx.fill();
+    added.forEach(p=>{
+      const ring = PLANET_RING[p.order];
+      const x = cx + Math.cos(p.angle)*ring, y = cy + Math.sin(p.angle)*ring;
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fillStyle = p.color; ctx.fill();
+    });
+  };
+  draw();
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(name === 'addPlanet'){
+        const key = String(args[0]).toLowerCase();
+        const data = PLANET_DATA[key];
+        if(!data) return;
+        added.push({name:key, days:data.days, color:data.color, order:data.order, angle:-Math.PI/2});
+        renderSolarReadout(added, daysSoFar);
+        draw();
+      } else if(name === 'orbit'){
+        const totalDays = args[0];
+        const frames = 50;
+        for(let f=0; f<frames; f++){
+          const stepDays = totalDays / frames;
+          added.forEach(p=>{ p.angle += (stepDays / p.days) * Math.PI * 2; });
+          daysSoFar += stepDays;
+          draw();
+          await sleep(20);
+        }
+        renderSolarReadout(added, Math.round(daysSoFar));
+        if(added.length){
+          const fastest = added.reduce((a,b)=> a.days < b.days ? a : b);
+          const slowest = added.reduce((a,b)=> a.days > b.days ? a : b);
+          const fastOrbits = (daysSoFar / fastest.days).toFixed(1);
+          const slowOrbits = (daysSoFar / slowest.days).toFixed(2);
+          msg.textContent = `In ${Math.round(daysSoFar)} Earth-days: ${fastest.name} completed ${fastOrbits} orbits, but ${slowest.name} only managed ${slowOrbits} — a ${slowest.name} year is ${(slowest.days/365).toFixed(1)} Earth years long.`;
+        }
+      }
+    }
+  });
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Savings growth — KS2 percentages / KS3 compound percentage change. The
+   compounding itself is ordinary LoomScript arithmetic (balance = balance
+   + balance*rate/100, run once per year) — showYear() only draws the bar,
+   it doesn't compute anything the interpreter didn't already work out.
+   ========================================================================= */
+
+function renderSavingsReadout(year, balance){
+  const r = document.getElementById('savingsReadout');
+  r.innerHTML = `
+    <span>year</span><b>${year}</b>
+    <span>balance</span><b>£${balance.toFixed(2)}</b>`;
+}
+document.getElementById('savingsRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('savingsRunBtn');
+  const msg = document.getElementById('savingsMsg');
+  const canvas = document.getElementById('savingsCanvas');
+  const ctx = canvas.getContext('2d');
+  btn.disabled = true; msg.textContent = '';
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+  let year = 0;
+  let startBalance = null;
+  let history = [];
+
+  const draw = ()=>{
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const maxBal = Math.max(...history, startBalance||1) * 1.1;
+    const barW = Math.max(4, 240 / Math.max(history.length,1) - 3);
+    history.forEach((bal,i)=>{
+      const h = (bal/maxBal) * 170;
+      ctx.fillStyle = i === history.length-1 ? '#E8B34D' : '#4FD1C5';
+      ctx.fillRect(12 + i*(barW+3), 190-h, barW, h);
+    });
+  };
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(name !== 'showYear') return;
+      const balance = args[0];
+      if(startBalance === null) startBalance = balance;
+      year++;
+      history.push(balance);
+      renderSavingsReadout(year, balance);
+      draw();
+      await sleep(80);
+    }
+  });
+
+  if(history.length){
+    const finalBalance = history[history.length-1];
+    const growth = startBalance ? ((finalBalance/startBalance - 1) * 100) : 0;
+    msg.textContent = `After ${year} years: £${finalBalance.toFixed(2)} — up ${growth.toFixed(0)}% from where it started.`;
+    window.__lastCellResult = Math.round(finalBalance);
+  }
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Ten-pin bowling — real scoring, not a simplified version. A strike
+   scores 10 + the next two rolls; a spare scores 10 + the next one roll;
+   an open frame just scores what fell. Crucially, a frame's score can be
+   *unknown* until later rolls happen — this walks through rolls() exactly
+   the way a real scoreboard would, including "pending" frames.
+   ========================================================================= */
+
+function computeBowlingFrames(rolls){
+  const frames = [];
+  let i = 0, frameNum = 1;
+  while(i < rolls.length && frameNum <= 10){
+    if(rolls[i] === 10){
+      if(i+2 < rolls.length) frames.push({num:frameNum, score:10+rolls[i+1]+rolls[i+2], type:'strike'});
+      else frames.push({num:frameNum, score:null, pending:true, type:'strike'});
+      i += 1;
+    } else if(i+1 < rolls.length && rolls[i]+rolls[i+1] === 10){
+      if(i+2 < rolls.length) frames.push({num:frameNum, score:10+rolls[i+2], type:'spare'});
+      else frames.push({num:frameNum, score:null, pending:true, type:'spare'});
+      i += 2;
+    } else if(i+1 < rolls.length){
+      frames.push({num:frameNum, score:rolls[i]+rolls[i+1], type:'open'});
+      i += 2;
+    } else {
+      frames.push({num:frameNum, score:null, pending:true, type:'incomplete'});
+      i += 1;
+    }
+    frameNum++;
+  }
+  return frames;
+}
+function renderBowlingReadout(frames){
+  const r = document.getElementById('bowlingReadout');
+  const symbols = {strike:'X', spare:'/', open:'', incomplete:'…'};
+  const total = frames.reduce((s,f)=> s + (f.score||0), 0);
+  r.innerHTML = frames.map(f =>
+    `<span>Frame ${f.num} ${symbols[f.type]}</span><b>${f.pending ? 'pending' : f.score}</b>`
+  ).join('') + `<span>Running total</span><b>${total}</b>`;
+}
+document.getElementById('bowlingRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('bowlingRunBtn');
+  const msg = document.getElementById('bowlingMsg');
+  const canvas = document.getElementById('bowlingCanvas');
+  const ctx = canvas.getContext('2d');
+  btn.disabled = true; msg.textContent = '';
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+  const rolls = [];
+  let pinsStanding = 10, isSecondRoll = false;
+
+  const drawPins = (standing)=>{
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // 4-3-2-1 triangle
+    const positions = [];
+    let py = 20;
+    for(let row=0; row<4; row++){
+      const count = row+1;
+      const startX = 130 - (count-1)*12;
+      for(let c=0; c<count; c++) positions.push({x:startX+c*24, y:py});
+      py += 26;
+    }
+    positions.forEach((p,idx)=>{
+      ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, Math.PI*2);
+      ctx.fillStyle = idx < standing ? '#F2EFE6' : '#333870';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(20,22,43,0.4)'; ctx.stroke();
+    });
+  };
+  drawPins(10);
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(name !== 'roll') return;
+      const pins = Math.max(0, Math.min(pinsStanding, Math.round(args[0])));
+      rolls.push(pins);
+      pinsStanding -= pins;
+      drawPins(pinsStanding);
+      await sleep(200);
+      const frames = computeBowlingFrames(rolls);
+      renderBowlingReadout(frames);
+      if(!isSecondRoll && pins === 10){
+        // strike — frame over, reset
+        pinsStanding = 10; isSecondRoll = false;
+        drawPins(10);
+      } else if(!isSecondRoll){
+        isSecondRoll = true; // pins stay down for the second roll
+      } else {
+        pinsStanding = 10; isSecondRoll = false; // frame over either way
+        await sleep(150);
+        drawPins(10);
+      }
+    }
+  });
+
+  const frames = computeBowlingFrames(rolls);
+  const total = frames.reduce((s,f)=> s + (f.score||0), 0);
+  const anyPending = frames.some(f=>f.pending);
+  msg.textContent = anyPending
+    ? `Total so far: ${total} — the last frame can't be scored yet, it needs the rolls that come after it.`
+    : `Final score: ${total}.`;
+  window.__lastCellResult = total + 1; // +1 so an all-gutter 0 game isn't confused with "not yet played"
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Pool — real reflection physics: the ball bounces off a rail at the exact
+   angle it hit it, same law as light off a mirror. Only corner pockets are
+   modelled (real tables have two more, mid-rail); no spin or friction.
+   ========================================================================= */
+
+const POOL_W = 236, POOL_H = 116, POOL_MARGIN = 12, POOL_POCKET_R = 9;
+const POOL_POCKETS = [
+  {x:POOL_MARGIN, y:POOL_MARGIN}, {x:POOL_MARGIN+POOL_W, y:POOL_MARGIN},
+  {x:POOL_MARGIN, y:POOL_MARGIN+POOL_H}, {x:POOL_MARGIN+POOL_W, y:POOL_MARGIN+POOL_H}
+];
+function simulatePoolShot(angleDeg, startX, startY){
+  const rad = angleDeg * Math.PI/180;
+  let dx = Math.cos(rad), dy = Math.sin(rad);
+  let x = startX, y = startY;
+  const path = [{x,y}];
+  const stepSize = 3, maxSteps = 1500;
+  let potted = false;
+  for(let s=0; s<maxSteps; s++){
+    x += dx*stepSize; y += dy*stepSize;
+    for(const p of POOL_POCKETS){
+      if(Math.hypot(x-p.x, y-p.y) < POOL_POCKET_R){ potted = true; break; }
+    }
+    if(potted){ path.push({x,y}); break; }
+    if(x <= POOL_MARGIN || x >= POOL_MARGIN+POOL_W){ dx = -dx; x = Math.max(POOL_MARGIN, Math.min(POOL_MARGIN+POOL_W, x)); }
+    if(y <= POOL_MARGIN || y >= POOL_MARGIN+POOL_H){ dy = -dy; y = Math.max(POOL_MARGIN, Math.min(POOL_MARGIN+POOL_H, y)); }
+    path.push({x,y});
+  }
+  return {path, potted};
+}
+function drawPoolTable(ctx, path, upTo){
+  ctx.clearRect(0,0,260,140);
+  ctx.fillStyle = '#1B3B2E'; ctx.fillRect(POOL_MARGIN, POOL_MARGIN, POOL_W, POOL_H);
+  ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = 4; ctx.strokeRect(POOL_MARGIN, POOL_MARGIN, POOL_W, POOL_H);
+  POOL_POCKETS.forEach(p=>{ ctx.beginPath(); ctx.arc(p.x, p.y, POOL_POCKET_R, 0, Math.PI*2); ctx.fillStyle = '#14162B'; ctx.fill(); });
+  ctx.strokeStyle = '#F2EFE6'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for(let i=0; i<Math.min(upTo, path.length); i++){
+    const p = path[i];
+    if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+  }
+  ctx.stroke();
+  if(upTo > 0 && upTo <= path.length){
+    const cur = path[Math.min(upTo,path.length)-1];
+    ctx.beginPath(); ctx.arc(cur.x, cur.y, 5, 0, Math.PI*2); ctx.fillStyle = '#E8B34D'; ctx.fill();
+  }
+}
+function renderPoolReadout(angle, bounces){
+  const r = document.getElementById('poolReadout');
+  r.innerHTML = `<span>angle</span><b>${angle}°</b><span>rail bounces</span><b>${bounces}</b>`;
+}
+document.getElementById('poolRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('poolRunBtn');
+  const msg = document.getElementById('poolMsg');
+  const canvas = document.getElementById('poolCanvas');
+  const ctx = canvas.getContext('2d');
+  btn.disabled = true; msg.textContent = '';
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const startX = POOL_MARGIN + 24, startY = POOL_MARGIN + POOL_H/2;
+  drawPoolTable(ctx, [{x:startX,y:startY}], 1);
+
+  await runProgram(ast, {}, {
+    onAction: async (name, args)=>{
+      if(name !== 'shoot') return;
+      const angle = args[0];
+      const {path, potted} = simulatePoolShot(angle, startX, startY);
+      let bounces = 0;
+      const step = Math.max(1, Math.floor(path.length/60));
+      for(let i=1; i<=path.length; i+=step){
+        drawPoolTable(ctx, path, i);
+        await sleep(12);
+      }
+      drawPoolTable(ctx, path, path.length);
+      renderPoolReadout(angle, bounces);
+      msg.textContent = potted ? `Potted! Straight into a pocket, bouncing off the rails to get there.` : `Missed — that line never reaches a pocket, however far it travels.`;
+      window.__lastCellResult = potted ? 2 : 1; // 2 = potted, 1 = missed, never 0
+    }
+  });
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Logic gates — KS3 Computing: Boolean logic (AND, OR, NOT). The gates
+   aren't simulated by the host — and/or/not are real LoomScript operators
+   now (see the grammar comment above runLoomScript). showGates() only
+   lights the LEDs; the interpreter did the actual logic.
+   ========================================================================= */
+
+document.getElementById('logicRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('logicRunBtn');
+  const msg = document.getElementById('logicMsg');
+  const ledAnd = document.getElementById('ledAnd');
+  const ledOr = document.getElementById('ledOr');
+  const ledNot = document.getElementById('ledNot');
+  btn.disabled = true; msg.textContent = '';
+  [ledAnd, ledOr, ledNot].forEach(l => l.classList.remove('on'));
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(name !== 'showGates') return;
+      const [andVal, orVal, notVal] = args;
+      const r = document.getElementById('logicReadout');
+      r.innerHTML = `
+        <span>AND result</span><b>${!!andVal}</b>
+        <span>OR result</span><b>${!!orVal}</b>
+        <span>NOT A result</span><b>${!!notVal}</b>`;
+      await sleep(150); ledAnd.classList.toggle('on', !!andVal);
+      await sleep(150); ledOr.classList.toggle('on', !!orVal);
+      await sleep(150); ledNot.classList.toggle('on', !!notVal);
+      msg.textContent = 'and/or/not are computed by the interpreter itself — this just lit the LEDs to match.';
+    }
+  });
+  btn.disabled = false;
+});
+
+/* =========================================================================
+   Binary search — KS3 Computing: comparing search algorithm efficiency.
+   checkGuess(n) is the only host action; the halving strategy itself is
+   real LoomScript (define + repeat + if + return), not host logic. A
+   linear search comparison number is reported for contrast.
+   ========================================================================= */
+
+function renderSearchReadout(low, high, guesses, target){
+  const r = document.getElementById('searchReadout');
+  r.innerHTML = `
+    <span>range</span><b>${low} – ${high}</b>
+    <span>guesses so far</span><b>${guesses}</b>
+    ${target !== null ? `<span>secret number</span><b>${target}</b>` : ''}`;
+}
+document.getElementById('searchRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('searchRunBtn');
+  const msg = document.getElementById('searchMsg');
+  const canvas = document.getElementById('searchCanvas');
+  const ctx = canvas.getContext('2d');
+  btn.disabled = true; msg.textContent = '';
+
+  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const env = {};
+  let target = null, max = 100, guesses = 0, low = 1, high = 100;
+
+  const draw = (currentGuess)=>{
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const x0 = 15, x1 = 245, y = 60;
+    ctx.strokeStyle = 'rgba(185,182,201,0.35)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0,y); ctx.lineTo(x1,y); ctx.stroke();
+    const toX = n => x0 + (n-1)/(max-1) * (x1-x0);
+    // remaining range highlighted
+    ctx.strokeStyle = '#4FD1C5'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(toX(low), y); ctx.lineTo(toX(high), y); ctx.stroke();
+    if(currentGuess !== undefined){
+      ctx.beginPath(); ctx.arc(toX(currentGuess), y, 6, 0, Math.PI*2);
+      ctx.fillStyle = '#E8B34D'; ctx.fill();
+    }
+  };
+  draw();
+
+  await runProgram(ast, env, {
+    onAction: async (name, args)=>{
+      if(name === 'pickNumber'){
+        max = args[0];
+        target = 1 + Math.floor(Math.random() * max);
+        guesses = 0; low = 1; high = max;
+        renderSearchReadout(low, high, guesses, null);
+        draw();
+        return 0;
+      }
+      if(name === 'checkGuess'){
+        const g = Math.round(args[0]);
+        guesses++;
+        let result;
+        if(g === target){ result = 0; low = g; high = g; }
+        else if(g < target){ result = 1; low = g + 1; }
+        else { result = -1; high = g - 1; }
+        renderSearchReadout(low, high, guesses, result===0 ? target : null);
+        draw(g);
+        await sleep(220);
+        return result;
+      }
+    }
+  });
+
+  if(target !== null){
+    const worstCase = Math.ceil(Math.log2(max));
+    msg.textContent = `Found ${target} in ${guesses} guesses. A linear search checking one number at a time could have needed up to ${max}; binary search here needed at most ${worstCase}.`;
+    window.__lastCellResult = target;
+  }
   btn.disabled = false;
 });
 
 /* =========================================================================
    Art world: a turtle on a real <canvas>, driven by the same interpreter.
+   (ART_EXAMPLES is now built from cells/maths.js and cells/technology.js,
+   near the top of this script — nothing to define here any more.)
    ========================================================================= */
 
-function makeArtBlock(type, indent, label, code, vals){
-  return { type, indent, label, code, vals };
-}
-const ART_EXAMPLES = {
-  polygon: WORLDS.art.starter,
-  square: [
-    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
-    makeArtBlock('loop', 1, 'Repeat <input type="number" value="4" min="3" max="12" data-k="v1"/> times', v=>`repeat ${v.v1} times {`, {v1:4}),
-    makeArtBlock('action', 2, 'Move forward 60', 'forward(60)'),
-    makeArtBlock('action', 2, 'Turn right 90°', 'turn(90)'),
-    makeArtBlock('close', 1, 'End repeat', '}')
-  ],
-  triangle: [
-    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
-    makeArtBlock('loop', 1, 'Repeat 3 times', 'repeat 3 times {'),
-    makeArtBlock('action', 2, 'Move forward 80', 'forward(80)'),
-    makeArtBlock('action', 2, 'Turn right 120° (360 ÷ 3)', 'turn(120)'),
-    makeArtBlock('close', 1, 'End repeat', '}')
-  ],
-  star: [
-    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
-    makeArtBlock('loop', 1, 'Repeat 5 times', 'repeat 5 times {'),
-    makeArtBlock('action', 2, 'Move forward 100', 'forward(100)'),
-    makeArtBlock('action', 2, 'Turn right 144° — predict this one first!', 'turn(144)'),
-    makeArtBlock('close', 1, 'End repeat', '}')
-  ],
-  spiral: [
-    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
-    makeArtBlock('variable', 1, 'Set <b>len</b> to <input type="number" value="4" data-k="v1"/>', v=>`set len = ${v.v1}`, {v1:4}),
-    makeArtBlock('loop', 1, 'Repeat 40 times', 'repeat 40 times {'),
-    makeArtBlock('action', 2, 'Move forward (len)', 'forward(len)'),
-    makeArtBlock('action', 2, 'Turn right 91°', 'turn(91)'),
-    makeArtBlock('variable', 2, 'len = len + 4', 'len = len + 4'),
-    makeArtBlock('close', 1, 'End repeat', '}')
-  ],
-  function: [
-    makeArtBlock('define', 0, 'Define <b>drawSquare</b>(size)', 'define drawSquare(size) {'),
-    makeArtBlock('loop', 1, 'Repeat 4 times', 'repeat 4 times {'),
-    makeArtBlock('action', 2, 'Move forward (size)', 'forward(size)'),
-    makeArtBlock('action', 2, 'Turn right 90°', 'turn(90)'),
-    makeArtBlock('close', 1, 'End repeat', '}'),
-    makeArtBlock('close', 0, 'End define', '}'),
-    makeArtBlock('event', 0, 'When you press "Draw"', 'on start:'),
-    makeArtBlock('action', 1, 'drawSquare(40)', 'drawSquare(40)'),
-    makeArtBlock('action', 1, 'drawSquare(80)', 'drawSquare(80)')
-  ]
-};
 function loadArtExample(key){
   const def = ART_EXAMPLES[key];
   state.art.blocks = def.map((b,i)=>({...b, id:'ex'+key+i, vals: b.vals?{...b.vals}:undefined}));
   state.art.view = 'blocks';
+  state.art.example = key;
   render();
 }
 
@@ -1244,7 +2131,357 @@ document.getElementById('artRebuildBtn').addEventListener('click', ()=>{
   state.art.view = 'blocks';
   render();
 });
-document.getElementById('artExamples').addEventListener('change', e=> loadArtExample(e.target.value));
+(function renderArtExamplesPicker(){
+  const row = document.getElementById('artExamples');
+  Object.keys(ART_EXAMPLES).forEach(key=>{
+    const meta = CELL_META[key] || {};
+    const btn = document.createElement('button');
+    btn.dataset.v = key;
+    if(meta.featured){ btn.className = 'featured'; btn.textContent = '⭐ ' + (meta.title || key); }
+    else { btn.textContent = meta.title || key; }
+    row.appendChild(btn);
+  });
+})();
+document.querySelectorAll('#artExamples button').forEach(btn=>{
+  btn.addEventListener('click', ()=> loadArtExample(btn.dataset.v));
+});
+
+// Deep-link support for the hub's showcase tiles and routing wizard, e.g.
+// loomstem.html?world=lab&experiment=coaster or ?world=art&example=function
+try {
+  const params = new URLSearchParams(location.search);
+  const wantedExperiment = params.get('experiment');
+  if(wantedExperiment && LAB_EXPERIMENTS[wantedExperiment]){
+    state.lab.experiment = wantedExperiment;
+    WORLDS.lab.palette = LAB_PALETTES[wantedExperiment];
+    state.lab.blocks = LAB_EXPERIMENTS[wantedExperiment].map((b,i)=>({...b, id:'lab'+wantedExperiment+i, vals: b.vals?{...b.vals}:undefined}));
+  }
+  const wantedExample = params.get('example');
+  if(wantedExample && ART_EXAMPLES[wantedExample]){
+    state.art.example = wantedExample;
+    state.art.blocks = ART_EXAMPLES[wantedExample].map((b,i)=>({...b, id:'ex'+wantedExample+i, vals: b.vals?{...b.vals}:undefined}));
+  }
+  if(wantedExperiment || wantedExample) render();
+} catch(e){ /* URL parsing unavailable — the pickers still work by hand */ }
+
+// One final render now that the Cell-driven picker rows actually exist in
+// the DOM, so their active-state highlighting is correct on first paint.
+render();
+
+/* =========================================================================
+   sySTEM / ecosySTEM lesson player. Pure orchestration — it doesn't teach
+   anything itself, it just steps through window.LOOM_SYSTEMS /
+   window.LOOM_ECOSYSTEMS (see systems/systems.js) and drives the exact
+   same world-switching machinery a person clicking around by hand would.
+   ========================================================================= */
+
+// Generic "open this Cell" — the one thing loadArtExample() and the Lab
+// experiment click handler each already do separately; this is the shared
+// version so the lesson player doesn't need to know which world a Cell
+// lives in.
+function goToCell(cellId){
+  const meta = CELL_META[cellId];
+  if(!meta) return;
+  current = meta.world;
+  if(meta.world === 'art'){
+    loadArtExample(cellId);
+  } else if(meta.world === 'lab'){
+    state.lab.experiment = cellId;
+    WORLDS.lab.palette = LAB_PALETTES[cellId];
+    state.lab.blocks = LAB_EXPERIMENTS[cellId].map((b,i)=>({...b, id:'lab'+cellId+i, vals: b.vals?{...b.vals}:undefined}));
+    state.lab.view = 'blocks';
+    render();
+  }
+}
+
+let lessonState = null; // {list, id, stepIndex, cellVisited}
+
+function allLessons(){
+  return [
+    ...(window.LOOM_SYSTEMS||[]).map(l=>({...l, kind:'sySTEM', subjects:[l.subject]})),
+    ...(window.LOOM_ECOSYSTEMS||[]).map(l=>({...l, kind:'ecosySTEM'}))
+  ];
+}
+function findLesson(id){ return allLessons().find(l=>l.id===id); }
+
+function openLessonsModal(){ document.getElementById('lessonsOverlay').classList.remove('hidden'); }
+function closeLessonsModal(){ document.getElementById('lessonsOverlay').classList.add('hidden'); }
+
+function renderLessonsCatalogue(){
+  const body = document.getElementById('lessonsBody');
+  const lessonCard = l => `
+    <div class="lessonCard">
+      <div class="lc-tags">
+        ${l.subjects.map(s=>`<span class="lc-tag sub">${s}</span>`).join('')}
+        <span class="lc-tag sub">${l.keyStage.join('/')}</span>
+      </div>
+      <h4>${l.title}</h4>
+      <p>${l.blurb}</p>
+      <button class="runBtn" data-lesson="${l.id}">Start (${l.steps.length} steps) →</button>
+    </div>
+  `;
+  const sy = allLessons().filter(l => l.kind === 'sySTEM');
+  const eco = allLessons().filter(l => l.kind === 'ecosySTEM');
+  body.innerHTML = `
+    <h3 style="font-family:var(--display); font-weight:600; font-size:20px; margin:0 0 4px;">📚 Lessons</h3>
+    <p style="color:var(--paper-dim); font-size:13px; margin:0 0 18px;">Two kinds, kept visually separate on purpose — one subject, or several woven together.</p>
+    <div class="lessonGroupLabel sy">sySTEMs — one subject</div>
+    ${sy.map(lessonCard).join('')}
+    <div class="lessonGroupLabel eco">ecosySTEMs — two or more subjects together</div>
+    ${eco.map(lessonCard).join('')}
+  `;
+  body.querySelectorAll('button[data-lesson]').forEach(btn=>{
+    btn.addEventListener('click', ()=> startLesson(btn.dataset.lesson));
+  });
+}
+
+function startLesson(id){
+  lessonState = { id, stepIndex: 0, cellVisited: false };
+  renderLessonStep();
+}
+
+function renderLessonStep(){
+  const lesson = findLesson(lessonState.id);
+  const step = lesson.steps[lessonState.stepIndex];
+  const body = document.getElementById('lessonsBody');
+  const stepNum = lessonState.stepIndex + 1;
+  const total = lesson.steps.length;
+
+  let inner = '';
+  if(step.type === 'explain'){
+    inner = `<div class="lessonStepLabel">${lesson.title} — Step ${stepNum} of ${total}</div>
+      <div class="lessonStepBody">${step.text}</div>
+      <div class="lessonNav"><span></span><button class="runBtn" id="lessonNextBtn">Next →</button></div>`;
+  } else if(step.type === 'reflect'){
+    inner = `<div class="lessonStepLabel">${lesson.title} — Step ${stepNum} of ${total} · Think about it</div>
+      <div class="lessonStepBody">${step.text}</div>
+      <div class="lessonNav"><span></span><button class="runBtn" id="lessonNextBtn">Next →</button></div>`;
+  } else if(step.type === 'cell'){
+    const meta = CELL_META[step.cellId] || {};
+    if(!lessonState.cellVisited){
+      inner = `<div class="lessonStepLabel">${lesson.title} — Step ${stepNum} of ${total} · ${meta.title||step.cellId}</div>
+        <div class="lessonStepBody">${step.task}</div>
+        <div class="lessonNav"><span></span><button class="runBtn" id="lessonGoBtn">Go try it →</button></div>`;
+    } else {
+      inner = `<div class="lessonStepLabel">${lesson.title} — Step ${stepNum} of ${total} · ${meta.title||step.cellId}</div>
+        <div class="lessonStepBody">${step.task}</div>
+        <div class="lessonNav"><span></span><button class="runBtn" id="lessonNextBtn">✓ Done — next step →</button></div>`;
+    }
+  }
+
+  if(lessonState.stepIndex === total - 1 && (step.type !== 'cell' || lessonState.cellVisited)){
+    // last step, about to finish — swap the next button for a completion one
+    inner = inner.replace(/id="lessonNextBtn"[^>]*>[^<]*</, 'id="lessonFinishBtn">🎉 Finish lesson<');
+  }
+
+  body.innerHTML = `<button class="runBtn ghost" id="lessonBackBtn" style="margin-bottom:16px;">← All lessons</button>` + inner;
+
+  const backBtn = document.getElementById('lessonBackBtn');
+  if(backBtn) backBtn.addEventListener('click', ()=>{ lessonState = null; renderLessonsCatalogue(); });
+  const nextBtn = document.getElementById('lessonNextBtn');
+  if(nextBtn) nextBtn.addEventListener('click', advanceLesson);
+  const finishBtn = document.getElementById('lessonFinishBtn');
+  if(finishBtn) finishBtn.addEventListener('click', finishLesson);
+  const goBtn = document.getElementById('lessonGoBtn');
+  if(goBtn) goBtn.addEventListener('click', ()=>{
+    lessonState.cellVisited = true;
+    goToCell(step.cellId);
+    closeLessonsModal();
+    showLessonBanner();
+  });
+}
+
+function advanceLesson(){
+  lessonState.stepIndex++;
+  lessonState.cellVisited = false;
+  renderLessonStep();
+}
+
+function finishLesson(){
+  const lesson = findLesson(lessonState.id);
+  const body = document.getElementById('lessonsBody');
+  body.innerHTML = `
+    <div class="lessonStepLabel">${lesson.title} — Complete</div>
+    <div class="lessonStepBody">🎉 Nicely done. You've worked through ${lesson.steps.filter(s=>s.type==='cell').length} real Cell${lesson.steps.filter(s=>s.type==='cell').length===1?'':'s'} and ${lesson.steps.filter(s=>s.type==='reflect').length} reflection question${lesson.steps.filter(s=>s.type==='reflect').length===1?'':'s'} covering ${lesson.subjects.join(', ')}.</div>
+    <div class="lessonNav"><span></span><button class="runBtn" id="lessonDoneBtn">← Back to all lessons</button></div>
+  `;
+  document.getElementById('lessonDoneBtn').addEventListener('click', ()=>{ lessonState = null; renderLessonsCatalogue(); });
+  document.getElementById('lessonBanner').classList.add('hidden');
+}
+
+function showLessonBanner(){
+  const lesson = findLesson(lessonState.id);
+  document.getElementById('lessonBannerText').innerHTML =
+    `<strong>📚 ${lesson.title}</strong> — step ${lessonState.stepIndex+1} of ${lesson.steps.length}. Try the Cell above, then come back to continue.`;
+  document.getElementById('lessonBanner').classList.remove('hidden');
+}
+
+document.getElementById('btnLessons').addEventListener('click', ()=>{
+  if(lessonState) renderLessonStep(); else renderLessonsCatalogue();
+  openLessonsModal();
+});
+document.getElementById('lessonsCloseBtn').addEventListener('click', closeLessonsModal);
+document.getElementById('lessonContinueBtn').addEventListener('click', ()=>{
+  renderLessonStep();
+  openLessonsModal();
+});
+
+/* =========================================================================
+   My Cells — personal, non-destructive saves. The canonical Cell in
+   cells/*.js is never touched; saving snapshots the CURRENT blocks (with
+   any function-based code frozen to a plain string using the values the
+   player set right now) under a new name. Stored in this browser via
+   localStorage, plus an optional download-as-file for portability —
+   reusing the same "it's just a JSON file" idea Loom's own Save/Load uses.
+   ========================================================================= */
+
+const MY_CELLS_KEY = 'loomstem_my_cells';
+
+function loadMyCells(){
+  try { return JSON.parse(localStorage.getItem(MY_CELLS_KEY) || '[]'); }
+  catch(e){ return []; }
+}
+function saveMyCellsList(list){
+  try { localStorage.setItem(MY_CELLS_KEY, JSON.stringify(list)); return true; }
+  catch(e){ return false; }
+}
+
+// A block's code/label can depend on live input values (code as a function,
+// <input> elements in the label). Freezing bakes in the exact values the
+// player has right now, so the saved result is plain JSON — no functions,
+// nothing that depends on this page's in-memory state to make sense later.
+function freezeBlockForSave(b){
+  const code = codeFor(b);
+  let label = b.label;
+  if(b.vals){
+    label = label.replace(/<input[^>]*data-k="(\w+)"[^>]*\/?>/g, (m, key) => {
+      const val = b.vals[key];
+      return val !== undefined ? String(val) : m;
+    });
+  }
+  return { type: b.type, indent: b.indent, label, code };
+}
+
+function saveCurrentAsMyCell(name){
+  const w = current;
+  const s = state[w];
+  const entry = {
+    id: 'my_' + Date.now(),
+    title: name,
+    world: w,
+    context: w === 'lab' ? s.experiment : (w === 'art' ? s.example : null),
+    savedAt: Date.now(),
+    blocks: s.blocks.map(freezeBlockForSave)
+  };
+  const list = loadMyCells();
+  list.push(entry);
+  return saveMyCellsList(list) ? entry : null;
+}
+
+function applyMyCell(entry){
+  current = entry.world;
+  const blocks = entry.blocks.map((b,i)=>({...b, id:'my'+entry.id+i}));
+  if(entry.world === 'lab' && entry.context){
+    state.lab.experiment = entry.context;
+    WORLDS.lab.palette = LAB_PALETTES[entry.context] || [];
+  } else if(entry.world === 'art' && entry.context){
+    state.art.example = entry.context;
+  }
+  state[entry.world].blocks = blocks;
+  state[entry.world].view = 'blocks';
+  render();
+}
+
+function downloadMyCell(entry){
+  const blob = new Blob([JSON.stringify(entry, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = (entry.title.replace(/[^a-z0-9]+/gi,'_') || 'my-cell') + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function renderMyCellsModal(){
+  const body = document.getElementById('myCellsBody');
+  const list = loadMyCells();
+  const worldLabel = { art:'Art', lab:'Lab', game:'Game', story:'Story' };
+  const cards = list.length ? list.map(entry => `
+    <div class="myCellCard" data-id="${entry.id}">
+      <div class="mc-info">
+        <h4>${entry.title}</h4>
+        <p>${worldLabel[entry.world]||entry.world}${entry.context ? ' · '+entry.context : ''} · saved ${new Date(entry.savedAt).toLocaleDateString()}</p>
+      </div>
+      <div class="mc-actions">
+        <button class="primary" data-act="load">Load</button>
+        <button data-act="download">⬇</button>
+        <button class="danger" data-act="delete">✕</button>
+      </div>
+    </div>
+  `).join('') : `<p style="color:var(--paper-dim); font-size:13px;">Nothing saved yet — build something, then save it below.</p>`;
+
+  body.innerHTML = `
+    <h3 style="font-family:var(--display); font-weight:600; font-size:20px; margin:0 0 4px;">💾 My Cells</h3>
+    <p style="color:var(--paper-dim); font-size:13px; margin:0 0 4px;">Your own saved versions — the original Cell in the catalogue is never changed. Saved in this browser; download one to keep it, or move it to another computer.</p>
+    <div class="saveRow">
+      <input type="text" id="myCellNameInput" placeholder="Name this version..." maxlength="40">
+      <button class="runBtn" id="myCellSaveBtn">💾 Save current ${current}</button>
+    </div>
+    <button class="runBtn ghost" id="myCellLoadFileBtn" style="margin-bottom:16px;">📂 Load a Cell from file</button>
+    ${cards}
+  `;
+
+  document.getElementById('myCellSaveBtn').addEventListener('click', ()=>{
+    const input = document.getElementById('myCellNameInput');
+    const name = input.value.trim();
+    if(!name){ input.focus(); return; }
+    saveCurrentAsMyCell(name);
+    renderMyCellsModal();
+  });
+  document.getElementById('myCellLoadFileBtn').addEventListener('click', ()=>{
+    document.getElementById('myCellsFileInput').click();
+  });
+  body.querySelectorAll('.myCellCard').forEach(card=>{
+    const id = card.dataset.id;
+    card.querySelector('[data-act="load"]').addEventListener('click', ()=>{
+      const entry = loadMyCells().find(e=>e.id===id);
+      if(entry){ applyMyCell(entry); closeMyCellsModal(); }
+    });
+    card.querySelector('[data-act="download"]').addEventListener('click', ()=>{
+      const entry = loadMyCells().find(e=>e.id===id);
+      if(entry) downloadMyCell(entry);
+    });
+    card.querySelector('[data-act="delete"]').addEventListener('click', ()=>{
+      const list = loadMyCells().filter(e=>e.id!==id);
+      saveMyCellsList(list);
+      renderMyCellsModal();
+    });
+  });
+}
+
+function openMyCellsModal(){ renderMyCellsModal(); document.getElementById('myCellsOverlay').classList.remove('hidden'); }
+function closeMyCellsModal(){ document.getElementById('myCellsOverlay').classList.add('hidden'); }
+
+document.getElementById('btnMyCells').addEventListener('click', openMyCellsModal);
+document.getElementById('myCellsCloseBtn').addEventListener('click', closeMyCellsModal);
+document.getElementById('myCellsFileInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const entry = JSON.parse(reader.result);
+      if(!entry.blocks || !entry.world){ alert("That file doesn't look like a saved Cell."); return; }
+      entry.id = 'my_' + Date.now();
+      entry.savedAt = Date.now();
+      const list = loadMyCells();
+      list.push(entry);
+      saveMyCellsList(list);
+      renderMyCellsModal();
+    } catch(err){ alert("Couldn't read that file — is it a Cell exported from here?"); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
 </script>
 </body>
 </html>

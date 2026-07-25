@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<!-- File version: 1 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Loom &amp; LoomSTEM actually work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14162B; --ink-2:#1B1E3A; --ink-3:#262A52; --ink-4:#333870;
+  --gold:#E8B34D; --gold-dim:#9c7a3c; --teal:#4FD1C5; --rose:#D9667A;
+  --paper:#F2EFE6; --paper-dim:#B9B6C9; --loop:#9C8CF2; --action:#6FB1E8; --define:#E8834D;
+  --display:'Fraunces', Georgia, serif; --ui:'Work Sans', system-ui, sans-serif; --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--ink); color:var(--paper); font-family:var(--ui); line-height:1.6;}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
+a{color:var(--teal);}
+code{font-family:var(--mono); background:var(--ink-3); color:var(--teal); padding:1px 6px; border-radius:5px; font-size:0.92em;}
+::selection{background:var(--gold); color:var(--ink);}
+
+.hero{padding:54px 24px 34px; border-bottom:1px solid var(--ink-4); background:linear-gradient(180deg, var(--ink-2), var(--ink));}
+.hero-inner{max-width:900px; margin:0 auto;}
+.brand{display:flex; align-items:center; gap:9px; margin-bottom:18px;}
+.brand svg{width:28px;height:28px;}
+.brand span{font-family:var(--display); font-weight:600; font-size:19px;}
+.hero h1{font-size:34px; margin:0 0 10px;}
+.hero p{color:var(--paper-dim); font-size:16px; max-width:64ch; margin:0;}
+.hero .backlink{display:inline-block; margin-top:16px; font-size:13px; color:var(--paper-dim); text-decoration:none;}
+
+.layout{display:flex; max-width:1200px; margin:0 auto; align-items:flex-start;}
+nav.toc{position:sticky; top:0; width:230px; flex-shrink:0; padding:36px 18px 60px 24px; height:100vh; overflow-y:auto;}
+nav.toc a{display:block; color:var(--paper-dim); text-decoration:none; font-size:13.5px; padding:6px 10px; border-radius:7px; margin-bottom:2px;}
+nav.toc a:hover{color:var(--paper); background:var(--ink-3);}
+nav.toc .toc-label{color:var(--paper-dim); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; margin:18px 0 6px 10px;}
+nav.toc .toc-label:first-child{margin-top:0;}
+
+main{flex:1; min-width:0; padding:40px 32px 100px; max-width:820px;}
+section{margin-bottom:56px; scroll-margin-top:24px;}
+section h2{font-size:26px; border-bottom:1px solid var(--ink-4); padding-bottom:10px; margin-bottom:18px;}
+section h3{font-size:18px; margin:26px 0 10px; color:var(--paper);}
+p{margin:0 0 14px;}
+
+.card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:14px; padding:20px 22px; margin:18px 0;}
+.card.tip{border-color:var(--teal);}
+.card.tip::before{content:"💡 Tip"; display:block; font-weight:700; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:8px;}
+
+table{width:100%; border-collapse:collapse; margin:16px 0; font-size:14px;}
+th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--ink-4); vertical-align:top;}
+th{color:var(--paper-dim); font-size:12px; text-transform:uppercase; letter-spacing:0.05em; font-weight:700;}
+
+.pipeline{display:flex; align-items:stretch; gap:8px; margin:20px 0; flex-wrap:wrap;}
+.pipeline .stage{flex:1; min-width:130px; background:var(--ink-2); border:1px solid var(--ink-4); border-radius:12px; padding:14px 16px;}
+.pipeline .stage h4{font-family:var(--display); font-weight:600; font-size:14.5px; margin:0 0 6px; color:var(--gold);}
+.pipeline .stage p{font-size:12.5px; color:var(--paper-dim); margin:0;}
+.pipeline .arrow{display:flex; align-items:center; color:var(--paper-dim); font-size:18px;}
+@media (max-width:640px){.pipeline{flex-direction:column;} .pipeline .arrow{transform:rotate(90deg); justify-content:center; padding:2px 0;}}
+
+pre{background:var(--ink); border:1px solid var(--ink-4); border-radius:10px; padding:16px 18px; overflow-x:auto; font-family:var(--mono); font-size:13px; line-height:1.75; margin:14px 0;}
+pre code{background:none; padding:0; color:var(--paper);}
+
+footer{text-align:center; padding:30px; color:var(--paper-dim); font-size:12.5px; border-top:1px solid var(--ink-4);}
+@media (max-width:900px){
+  nav.toc{display:none;}
+  main{padding:30px 20px 80px; max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <svg viewBox="0 0 26 26" fill="none">
+        <path d="M2 6C8 6 8 20 13 20C18 20 18 6 24 6" stroke="#E8B34D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M2 13C8 13 8 13 13 13C18 13 18 13 24 13" stroke="#4FD1C5" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+      <span>Loom &amp; LoomSTEM</span>
+    </div>
+    <h1>How Loom &amp; LoomSTEM actually work</h1>
+    <p>Not marketing copy — the real mechanics. For anyone (teacher, developer, curious student) who wants to know what actually happens when you press Run.</p>
+    <a class="backlink" href="index.html">← Back to the hub</a>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc-label">The short answer</div>
+    <a href="#overview">Two real languages, no compiler</a>
+    <div class="toc-label">LoomScript</div>
+    <a href="#pipeline">What happens when you press Run</a>
+    <a href="#compiler">Compiler vs interpreter</a>
+    <div class="toc-label">Loom</div>
+    <a href="#story-format">A second, separate, smaller language</a>
+    <div class="toc-label">The two, together</div>
+    <a href="#bridge">The bridge is just a URL</a>
+    <a href="#why">Why it's built this way</a>
+  </nav>
+
+  <main>
+
+    <section id="overview">
+      <h2>Two real languages, no compiler</h2>
+      <p><strong>LoomSTEM's language (LoomScript)</strong> and <strong>Loom's own story format</strong> are both genuine, working language implementations — not simplified demos, not templates with the labels changed. Each has a real grammar, a real parser, and a real evaluator. Neither needs a separate compile step: everything happens live, in the browser, the instant you press Run, using plain JavaScript running the interpreter itself.</p>
+      <p>That last point is why this entire suite is just HTML files — no installer, no build tool, no server. Open the file, and the language runs itself.</p>
+    </section>
+
+    <section id="pipeline">
+      <h2>What happens when you press Run</h2>
+      <p>Take a single line: <code>forward(50)</code>. Three things happen, in order, every single time:</p>
+      <div class="pipeline">
+        <div class="stage">
+          <h4>1. Tokenizer</h4>
+          <p>Chops the text into meaningful pieces: <code>forward</code>, <code>(</code>, <code>50</code>, <code>)</code> — four tokens, not one blob of characters.</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="stage">
+          <h4>2. Parser</h4>
+          <p>Assembles the tokens into a tree describing the code's real structure — "a call to forward, with the number 50 as its argument."</p>
+        </div>
+        <div class="arrow">→</div>
+        <div class="stage">
+          <h4>3. Evaluator</h4>
+          <p>Walks that tree and actually does it — looks up what "forward" means in the current world, and hands it the value 50.</p>
+        </div>
+      </div>
+      <p>That tree from step 2 is called an <strong>AST</strong> — an abstract syntax tree. Here's roughly what it looks like for something with real structure, a loop:</p>
+      <pre><code>repeat 4 times {
+  forward(50)
+  turn(90)
+}</code></pre>
+      <pre><code>{
+  type: "repeat",
+  countExpr: { k:"num", v:4 },
+  body: [
+    { type:"call", name:"forward", args:[{k:"num", v:50}] },
+    { type:"call", name:"turn",    args:[{k:"num", v:90}] }
+  ]
+}</code></pre>
+      <p>The evaluator's job is genuinely simple once you see it this way: for a <code>repeat</code> node, run <code>body</code> that many times. For a <code>call</code> node, work out the arguments and either run a function you defined, or hand it to whichever world you're in (Art draws a line, Lab updates an experiment, and so on). For <code>define</code>, remember the function for later. For <code>return</code>, stop and hand a value back to whoever called it — including, correctly, when that call is itself nested inside a loop inside another function, which is what makes real recursion work.</p>
+      <p>This approach — walk the tree directly rather than translating it into something else first — is called a <strong>tree-walking interpreter</strong>. It's a completely standard, textbook way to build a language. It trades raw speed for simplicity: there's no intermediate step to get wrong, no separate bytecode format to maintain, and the entire interpreter is a few hundred lines of readable JavaScript. For programs a few dozen lines long — which is what anyone writes in LoomSTEM — that speed tradeoff is invisible. You'd need a program doing millions of operations before a tree-walking interpreter's overhead became noticeable at all.</p>
+    </section>
+
+    <section id="compiler">
+      <h3>So — compiler or interpreter?</h3>
+      <p>Interpreter, definitely, and deliberately. A compiler's job is to translate source code into a <em>different</em> form before running it — bytecode, machine code, or another language entirely — specifically so that running it later is fast. Python compiles to bytecode first. A C compiler produces literal machine instructions. LoomScript skips that translation step completely: parse and execute happen together, every time you press Run, on the exact code as written.</p>
+      <div class="card tip">
+        <p>The practical consequence: there's no "build" for a LoomSTEM program. The code you see in Code mode <em>is</em> what runs — not a preview of something that gets compiled later. What you read is what executes.</p>
+      </div>
+    </section>
+
+    <section id="story-format">
+      <h2>Loom's story format: a second, separate, smaller language</h2>
+      <p>Loom's own script — <code>:: card_name</code>, <code>+ [Choice] -&gt; target</code>, <code>(+flag)</code> — is not LoomScript wearing a different outfit. It's an entirely separate implementation: its own tokenizer, its own parser (a function called <code>parseScript</code>), its own tiny expression language for things like <code>{clue &gt; 40?text::text}</code> in card text. None of that code is shared with LoomScript's interpreter.</p>
+      <p>That's deliberate, not an oversight. LoomScript is a general-purpose teaching language — variables, loops, conditions, real functions — built for learning to code. Loom's format is a narrower, purpose-built language for branching narrative: cards, choices, flags, and simple conditions on them. It doesn't need loops or user-defined functions, because branching stories don't need them the way programs do — so it doesn't have them, and stays smaller and simpler for exactly the job it does.</p>
+      <table>
+        <tr><th>LoomScript</th><th>Loom's story format</th></tr>
+        <tr><td>General-purpose: sequence, variables, conditions, loops, real functions</td><td>Narrative-specific: cards, choices, flags, simple conditions</td></tr>
+        <tr><td>Runs Art and Lab worlds in LoomSTEM</td><td>Runs every story in Loom</td></tr>
+        <tr><td>Its own tokenizer/parser/evaluator</td><td>Its own, separate tokenizer/parser/evaluator</td></tr>
+      </table>
+    </section>
+
+    <section id="bridge">
+      <h2>The bridge between them is just a URL</h2>
+      <p>LoomSTEM Cells can now hand an answer back to a Loom story (the mechanism behind Loom sySTEM Logs). It's tempting to assume that needs the two languages to talk to each other somehow — a shared API, a message format, something clever. It doesn't. It's a browser address bar.</p>
+      <p>When a LoomSTEM Cell produces an answer, the page can send the player to a URL like <code>loom.html?clue=61</code>. When Loom's page loads, it reads that value straight out of the address bar and folds it into the story's existing variable system — the same mechanism any story author already uses to set a variable. There's no shared memory, no live connection between the two pages, no protocol beyond "read this piece of text out of the URL." It works precisely because it's that plain.</p>
+    </section>
+
+    <section id="why">
+      <h2>Why it's built this way</h2>
+      <p>Every choice here — tree-walking over compiling, two separate small languages over one large one, a URL over an API — trades a bit of raw performance or theoretical elegance for something more valuable in this context: the whole suite stays as a handful of self-contained HTML files. No installation, no server, no account, no build pipeline to keep working. Open a file on any computer, with or without internet after the first load, and it just runs — which is the actual requirement, for a classroom.</p>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Part of the Loom &amp; LoomSTEM suite — <a href="index.html">back to the hub</a>, or the <a href="how-to.html">LoomSTEM how-to guide</a> for the full grammar reference.
+</footer>
+</body>
+</html>

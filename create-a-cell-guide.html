@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<!-- File version: 1 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Building a LoomSTEM Project From Scratch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14162B; --ink-2:#1B1E3A; --ink-3:#262A52; --ink-4:#333870;
+  --gold:#E8B34D; --teal:#4FD1C5; --rose:#D9667A; --paper:#F2EFE6; --paper-dim:#B9B6C9;
+  --display:'Fraunces', Georgia, serif; --ui:'Work Sans', system-ui, sans-serif; --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--ink); color:var(--paper); font-family:var(--ui); line-height:1.6;}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
+a{color:var(--teal);}
+code{font-family:var(--mono); background:var(--ink-3); color:var(--teal); padding:1px 6px; border-radius:5px; font-size:0.92em;}
+::selection{background:var(--gold); color:var(--ink);}
+
+.hero{padding:44px 24px 30px; border-bottom:1px solid var(--ink-4); background:linear-gradient(180deg, var(--ink-2), var(--ink));}
+.hero-inner{max-width:900px; margin:0 auto;}
+.hero h1{font-size:30px; margin:0 0 10px;}
+.hero p{color:var(--paper-dim); font-size:15px; max-width:66ch; margin:0;}
+.hero .backlink{display:inline-block; margin-top:14px; font-size:13px; color:var(--paper-dim); text-decoration:none;}
+
+.layout{display:flex; max-width:1200px; margin:0 auto; align-items:flex-start;}
+nav.toc{position:sticky; top:0; width:230px; flex-shrink:0; padding:36px 18px 60px 24px; height:100vh; overflow-y:auto;}
+nav.toc a{display:block; color:var(--paper-dim); text-decoration:none; font-size:13.5px; padding:6px 10px; border-radius:7px; margin-bottom:2px;}
+nav.toc a:hover{color:var(--paper); background:var(--ink-3);}
+nav.toc .toc-label{color:var(--paper-dim); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; margin:18px 0 6px 10px;}
+nav.toc .toc-label:first-child{margin-top:0;}
+
+main{flex:1; min-width:0; padding:36px 32px 100px; max-width:820px;}
+section{margin-bottom:52px; scroll-margin-top:24px;}
+section h2{font-size:24px; border-bottom:1px solid var(--ink-4); padding-bottom:10px; margin-bottom:16px;}
+section h3{font-size:17px; margin:24px 0 8px; color:var(--paper);}
+p{margin:0 0 14px;}
+
+.card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:14px; padding:18px 20px; margin:16px 0;}
+.card.tip{border-color:var(--teal);}
+.card.tip::before{content:"💡 Tip"; display:block; font-weight:700; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:8px;}
+.card.dare{border-color:var(--rose);}
+.card.dare::before{content:"⚠ Learned the hard way"; display:block; font-weight:700; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--rose); margin-bottom:8px;}
+
+.steps-num{border-left:2px solid var(--ink-4); margin:16px 0; padding-left:0; counter-reset:step;}
+.steps-num li{position:relative; padding:2px 0 20px 26px; list-style:none; font-size:14.5px;}
+.steps-num li::before{content:counter(step); counter-increment:step; position:absolute; left:-12px; top:0; width:22px; height:22px; border-radius:50%; background:var(--gold); color:var(--ink); font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center;}
+
+pre{background:var(--ink); border:1px solid var(--ink-4); border-radius:10px; padding:16px 18px; overflow-x:auto; font-family:var(--mono); font-size:12.5px; line-height:1.7; margin:14px 0;}
+pre code{background:none; padding:0; color:var(--paper);}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px;}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--ink-4); vertical-align:top;}
+th{color:var(--paper-dim); font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; font-weight:700;}
+
+footer{text-align:center; padding:26px; color:var(--paper-dim); font-size:12px; border-top:1px solid var(--ink-4);}
+@media (max-width:900px){
+  nav.toc{display:none;}
+  main{padding:26px 18px 80px; max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Building a LoomSTEM Project From Scratch</h1>
+    <p>The full process, from "I have an idea" to a real, tested Cell — with the bowling Cell as a genuine worked example, following the exact order it was actually built in.</p>
+    <a class="backlink" href="index.html">← Back to the hub</a>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc-label">The process</div>
+    <a href="#process">Six steps, in order</a>
+    <div class="toc-label">Worked example</div>
+    <a href="#example-1">1. Pick the real rule</a>
+    <a href="#example-2">2. Verify it by hand</a>
+    <a href="#example-3">3. Build the panel</a>
+    <a href="#example-4">4. Wire the host handler</a>
+    <a href="#example-5">5. Write the Cell data</a>
+    <a href="#example-6">6. Test, then publish</a>
+    <div class="toc-label">Reference</div>
+    <a href="#pitfalls">Pitfalls already hit</a>
+  </nav>
+
+  <main>
+
+    <section id="process">
+      <h2>Six steps, in order</h2>
+      <p>Every Cell in this suite — the rollercoaster, compound interest, bowling, all of them — was built the same way. The order matters: verifying the rule happens <em>before</em> any UI gets built, not after.</p>
+      <ol class="steps-num">
+        <li><strong>Pick a real rule.</strong> Not "something that looks educational" — an actual formula, algorithm, or law you could point to in a textbook.</li>
+        <li><strong>Verify it by hand, in isolation, before writing any UI.</strong> A plain script, no HTML, no canvas — just the maths, checked against a hand-calculated or independently-known-correct answer.</li>
+        <li><strong>Build the panel</strong> — the HTML box the Cell lives in, plus whatever visual (canvas, bars, LEDs) suits the rule.</li>
+        <li><strong>Wire the host handler</strong> — the JS that runs when the player presses the button: parse the blocks, run them through the real interpreter, react to whatever verb the Cell defines.</li>
+        <li><strong>Write the Cell data</strong> — the entry in <code>cells/*.js</code> that makes it choosable, with a real curriculum citation.</li>
+        <li><strong>Test again with the real UI wiring in place, then publish.</strong> Step 2 proved the maths; this step proves the whole thing together didn't break anything else.</li>
+      </ol>
+    </section>
+
+    <section id="example-1">
+      <h2>Worked example: the bowling Cell</h2>
+      <h3>1. Pick the real rule</h3>
+      <p>Real ten-pin scoring isn't just "add up the pins" — it's an algorithm with lookahead: a strike scores 10 plus your <em>next two</em> rolls; a spare scores 10 plus your <em>next one</em> roll. Crucially, you sometimes can't know a frame's score the moment it happens — a real, teachable, slightly surprising fact, not an invented one.</p>
+    </section>
+
+    <section id="example-2">
+      <h3>2. Verify it by hand, before touching any HTML</h3>
+      <p>A plain scoring function, tested against a hand-calculated example and a known-correct sanity check — nothing about LoomSTEM yet, just the algorithm:</p>
+      <pre><code>function computeBowlingFrames(rolls){
+  const frames = [];
+  let i = 0, frameNum = 1;
+  while(i < rolls.length && frameNum <= 10){
+    if(rolls[i] === 10){                          // strike
+      if(i+2 < rolls.length) frames.push({score: 10+rolls[i+1]+rolls[i+2]});
+      else frames.push({score:null, pending:true}); // can't know yet
+      i += 1;
+    } else if(rolls[i]+rolls[i+1] === 10){         // spare
+      frames.push({score: 10+rolls[i+2]});
+      i += 2;
+    } else {                                        // open frame
+      frames.push({score: rolls[i]+rolls[i+1]});
+      i += 2;
+    }
+    frameNum++;
+  }
+  return frames;
+}
+
+// Hand-calculated: strike, 7+2, 6+4 spare, strike, 3+3 → expect 70
+computeBowlingFrames([10,7,2,6,4,10,3,3]); // → totals to 70. Matched.
+
+// Sanity check: 12 strikes in a row is a well-known "perfect game" = 300
+computeBowlingFrames(Array(12).fill(10)); // → 300. Matched.</code></pre>
+      <div class="card tip">
+        <p>Both checks passed before a single line of HTML existed. If they hadn't, nothing past this point would have been worth building — a broken formula with a beautiful UI around it is still broken.</p>
+      </div>
+    </section>
+
+    <section id="example-3">
+      <h3>3. Build the panel</h3>
+      <p>Every Lab experiment follows the same shape: a dark box on the left for the visual, a readout + message + Run button on the right. Bowling's version:</p>
+      <pre><code>&lt;div class="labRow hidden" id="labBowlingView"&gt;
+  &lt;div class="chemBox"&gt;&lt;canvas id="bowlingCanvas" width="260" height="140"&gt;&lt;/canvas&gt;&lt;/div&gt;
+  &lt;div class="labInfo"&gt;
+    &lt;div class="labReadout" id="bowlingReadout"&gt;&lt;/div&gt;
+    &lt;div class="labMsg" id="bowlingMsg"&gt;&lt;/div&gt;
+    &lt;button class="labRunBtn" id="bowlingRunBtn"&gt;▶ Bowl&lt;/button&gt;
+    &lt;div class="labNote"&gt;...explains the real rule in one sentence...&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      <p>One line also has to go into the panel-switching logic that already exists for every other experiment — easy to forget, and the symptom if you do is the picker button appears to do nothing:</p>
+      <pre><code>document.getElementById('labBowlingView').classList.toggle('hidden', labView!=='bowling');</code></pre>
+    </section>
+
+    <section id="example-4">
+      <h3>4. Wire the host handler</h3>
+      <p>This is the part that actually runs the student's blocks through the real interpreter and reacts to the Cell's verb — here, <code>roll(pins)</code>. The scoring function from step 2 gets reused <em>unchanged</em> — the verification already happened, this step just connects it to the UI:</p>
+      <pre><code>document.getElementById('bowlingRunBtn').addEventListener('click', async ()=&gt;{
+  const source = state.lab.blocks.map(b=&gt;codeFor(b)).join('\n');
+  const ast = parseLoomScript(source.split('\n'));
+  const rolls = [];
+
+  await runProgram(ast, {}, {
+    onAction: async (name, args)=&gt;{
+      if(name !== 'roll') return;
+      rolls.push(args[0]);
+      // ...update the pin visual, redraw...
+      const frames = computeBowlingFrames(rolls);
+      renderBowlingReadout(frames);            // the same function from step 2
+    }
+  });
+
+  window.__lastCellResult = total + 1;  // for a future sySTEM Log — see the trap below
+});</code></pre>
+    </section>
+
+    <section id="example-5">
+      <h3>5. Write the Cell data</h3>
+      <p>The entry in <code>cells/maths.js</code> that makes it real — a starter block program, a curriculum citation, and (optionally) palette buttons for quick variations:</p>
+      <pre><code>{
+  id: 'bowling',
+  title: 'Ten-pin bowling: real scoring',
+  subjects: ['maths', 'technology'],
+  keyStage: ['KS2', 'KS3'],
+  curriculum: 'KS2/KS3 Maths: addition, sequences of dependent calculations; KS3 Computing: algorithms with lookahead',
+  world: 'lab',
+  labView: 'bowling',
+  starter: [
+    {type:'action', indent:1, label:'roll(10) — a strike', code:'roll(10)'},
+    {type:'action', indent:1, label:'roll(7)', code:'roll(7)'},
+    // ...
+  ]
+}</code></pre>
+      <p><code>labView</code> matters more than it looks: it's what lets a future Cell share this same visual panel rather than needing its own (that's how "reactivity" and "chemistry" already share one beaker).</p>
+    </section>
+
+    <section id="example-6">
+      <h3>6. Test again with everything wired together, then publish</h3>
+      <p>Run the actual starter program through the actual interpreter, exactly as a student would trigger it, and check the result matches step 2's hand-verified answer:</p>
+      <pre><code>const ast = parseLoomScript(starterSource.split('\n'));
+const rolls = [];
+await runProgram(ast, {}, { onAction: async(name,args)=&gt;{ if(name==='roll') rolls.push(args[0]); } });
+console.log(computeBowlingFrames(rolls));  // must still total 70</code></pre>
+      <p>Then run the whole suite's existing regression checks (every other Cell, every lesson, every story chapter) before publishing — the point isn't just "does the new thing work," it's "did adding the new thing break anything old."</p>
+    </section>
+
+    <section id="pitfalls">
+      <h2>Pitfalls already hit — save yourself the rediscovery</h2>
+      <table>
+        <tr><th>Pitfall</th><th>What happens</th><th>Fix</th></tr>
+        <tr><td>A block's <code>code</code> is a function (for editable numbers), not a string</td><td><code>JSON.stringify</code> silently drops it — breaks the "My Cells" save feature with no error</td><td>Only matters if you touch the save system; otherwise leave <code>code</code> as a function freely</td></tr>
+        <tr><td>Two files declare the same top-level <code>const</code>/<code>function</code> name</td><td>Classic <code>&lt;script src&gt;</code> tags share one global scope — the later-loaded one silently wins</td><td>Check existing Cell files for name collisions before adding a new top-level helper</td></tr>
+        <tr><td>Reporting <code>window.__lastCellResult = 0</code> for a real answer</td><td><code>0</code> already means "hasn't answered yet" to anything reading the result (e.g. a sySTEM Log) — a real zero-valued answer becomes indistinguishable from "not tried"</td><td>Shift the range by 1, or use a sentinel that's never a real answer (this is why reactivity reports <code>reactivity + 1</code>, and bowling reports <code>total + 1</code>)</td></tr>
+        <tr><td>Using a variable (not a literal) as a <code>repeat</code> count</td><td>Nothing — it already works — but it had never been tried until the savings Cell needed it</td><td>Don't assume something's unsupported just because no existing Cell happens to use it; check the grammar, then test it</td></tr>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Part of the Loom &amp; LoomSTEM suite — <a href="index.html">back to the hub</a>, or <a href="facilitator-notes.html">Facilitator Notes</a> for sySTEM/ecosySTEM/sySTEM Log specifically.
+</footer>
+</body>
+</html>

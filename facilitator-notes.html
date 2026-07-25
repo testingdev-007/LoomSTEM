@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<!-- File version: 3 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facilitator Notes — sySTEM, ecosySTEM & sySTEM Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14162B; --ink-2:#1B1E3A; --ink-3:#262A52; --ink-4:#333870;
+  --gold:#E8B34D; --gold-dim:#9c7a3c; --teal:#4FD1C5; --rose:#D9667A;
+  --paper:#F2EFE6; --paper-dim:#B9B6C9; --loop:#9C8CF2; --action:#6FB1E8; --define:#E8834D;
+  --display:'Fraunces', Georgia, serif; --ui:'Work Sans', system-ui, sans-serif; --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--ink); color:var(--paper); font-family:var(--ui); line-height:1.6;}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
+a{color:var(--teal);}
+code{font-family:var(--mono); background:var(--ink-3); color:var(--teal); padding:1px 6px; border-radius:5px; font-size:0.92em;}
+::selection{background:var(--gold); color:var(--ink);}
+
+.hero{padding:44px 24px 30px; border-bottom:1px solid var(--ink-4); background:linear-gradient(180deg, var(--ink-2), var(--ink));}
+.hero-inner{max-width:900px; margin:0 auto;}
+.brand{display:flex; align-items:center; gap:9px; margin-bottom:14px;}
+.brand svg{width:26px;height:26px;}
+.brand span{font-family:var(--display); font-weight:600; font-size:18px;}
+.hero h1{font-size:30px; margin:0 0 10px;}
+.hero p{color:var(--paper-dim); font-size:15px; max-width:66ch; margin:0;}
+.hero .backlink{display:inline-block; margin-top:14px; font-size:13px; color:var(--paper-dim); text-decoration:none;}
+
+.layout{display:flex; max-width:1200px; margin:0 auto; align-items:flex-start;}
+nav.toc{position:sticky; top:0; width:230px; flex-shrink:0; padding:36px 18px 60px 24px; height:100vh; overflow-y:auto;}
+nav.toc a{display:block; color:var(--paper-dim); text-decoration:none; font-size:13.5px; padding:6px 10px; border-radius:7px; margin-bottom:2px;}
+nav.toc a:hover{color:var(--paper); background:var(--ink-3);}
+nav.toc .toc-label{color:var(--paper-dim); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; font-weight:700; margin:18px 0 6px 10px;}
+nav.toc .toc-label:first-child{margin-top:0;}
+
+main{flex:1; min-width:0; padding:36px 32px 100px; max-width:820px;}
+section{margin-bottom:52px; scroll-margin-top:24px;}
+section h2{font-size:24px; border-bottom:1px solid var(--ink-4); padding-bottom:10px; margin-bottom:16px;}
+section h3{font-size:17px; margin:24px 0 8px; color:var(--paper);}
+p{margin:0 0 14px;}
+
+.card{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:14px; padding:18px 20px; margin:16px 0;}
+.card.tip{border-color:var(--teal);}
+.card.tip::before{content:"💡 Tip"; display:block; font-weight:700; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--teal); margin-bottom:8px;}
+.card.dare{border-color:var(--rose);}
+.card.dare::before{content:"🎲 If you dare"; display:block; font-weight:700; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--rose); margin-bottom:8px;}
+
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px;}
+th,td{text-align:left; padding:9px 11px; border-bottom:1px solid var(--ink-4); vertical-align:top;}
+th{color:var(--paper-dim); font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; font-weight:700;}
+
+.ladder{display:flex; align-items:center; gap:10px; margin:18px 0; flex-wrap:wrap;}
+.ladder .step{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:12px; padding:14px 16px; flex:1; min-width:150px;}
+.ladder .step h4{font-family:var(--display); font-weight:600; font-size:14.5px; margin:0 0 5px; color:var(--gold);}
+.ladder .step p{font-size:12px; color:var(--paper-dim); margin:0;}
+.ladder .arrow{color:var(--paper-dim); font-size:18px; flex-shrink:0;}
+@media (max-width:640px){.ladder{flex-direction:column;} .ladder .arrow{transform:rotate(90deg);}}
+
+.steps-num{border-left:2px solid var(--ink-4); margin:16px 0; padding-left:0;}
+.steps-num li{position:relative; padding:2px 0 16px 24px; list-style:none; font-size:14px;}
+.steps-num li::before{content:counter(step); counter-increment:step; position:absolute; left:-11px; top:0; width:20px; height:20px; border-radius:50%; background:var(--gold); color:var(--ink); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;}
+.steps-num{counter-reset:step;}
+
+pre{background:var(--ink); border:1px solid var(--ink-4); border-radius:10px; padding:16px 18px; overflow-x:auto; font-family:var(--mono); font-size:12.5px; line-height:1.7; margin:14px 0;}
+pre code{background:none; padding:0; color:var(--paper);}
+
+footer{text-align:center; padding:26px; color:var(--paper-dim); font-size:12px; border-top:1px solid var(--ink-4);}
+@media (max-width:900px){
+  nav.toc{display:none;}
+  main{padding:26px 18px 80px; max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <svg viewBox="0 0 26 26" fill="none">
+        <path d="M2 6C8 6 8 20 13 20C18 20 18 6 24 6" stroke="#E8B34D" stroke-width="2" stroke-linecap="round"/>
+        <path d="M2 13C8 13 8 13 13 13C18 13 18 13 24 13" stroke="#4FD1C5" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+      <span>Loom &amp; LoomSTEM</span>
+    </div>
+    <h1>Facilitator Notes: sySTEM, ecosySTEM &amp; sySTEM Log</h1>
+    <p>What each one actually is, how to run one with a group, and — if you want to go that far — how to write a new one yourself. No prior knowledge of the codebase assumed.</p>
+    <a class="backlink" href="index.html">← Back to the hub</a>
+  </div>
+</div>
+
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <div class="toc-label">What are they</div>
+    <a href="#overview">The three formats, and how they relate</a>
+    <div class="toc-label">Running one</div>
+    <a href="#run-systems">A sySTEM or ecosySTEM</a>
+    <a href="#run-logs">A sySTEM Log chapter</a>
+    <div class="toc-label">Creating one</div>
+    <a href="#make-systems">Write a sySTEM or ecosySTEM</a>
+    <a href="#make-logs">Write a sySTEM Log chapter</a>
+    <div class="toc-label">Worked examples</div>
+    <a href="#worked-examples">A finance/banking example of each</a>
+    <a href="#checklist">Before you ship it — a checklist</a>
+  </nav>
+
+  <main>
+
+    <section id="overview">
+      <h2>The three formats, and how they relate</h2>
+      <p>All three sit on top of the same foundation: <strong>Cells</strong>, the small real programs in <code>cells/*.js</code> — a rollercoaster, a chemistry beaker, a gear pair, and so on. Nothing described on this page invents new code logic. Each format is a different way of <em>arranging</em> Cells that already exist and already work.</p>
+      <div class="ladder">
+        <div class="step"><h4>Cell</h4><p>One real, tested program. Lives in LoomSTEM.</p></div>
+        <div class="arrow">→</div>
+        <div class="step"><h4>sySTEM</h4><p>A guided sequence of Cells, one subject, with explain/reflect text between them.</p></div>
+        <div class="arrow">→</div>
+        <div class="step"><h4>ecosySTEM</h4><p>Same shape, but the Cells span 2+ subjects.</p></div>
+      </div>
+      <div class="ladder">
+        <div class="step"><h4>Cell</h4><p>Same starting point.</p></div>
+        <div class="arrow">→</div>
+        <div class="step"><h4>sySTEM Log</h4><p>A full Loom story where solving a Cell mid-chapter genuinely changes what happens next.</p></div>
+      </div>
+      <table>
+        <tr><th></th><th>sySTEM</th><th>ecosySTEM</th><th>sySTEM Log</th></tr>
+        <tr><td>Lives in</td><td>LoomSTEM</td><td>LoomSTEM</td><td>Loom</td></tr>
+        <tr><td>Data file</td><td><code>systems/systems.js</code></td><td><code>systems/systems.js</code></td><td><code>stories/systemlogs.js</code></td></tr>
+        <tr><td>Structure</td><td>Steps: explain / cell / reflect</td><td>Same shape as sySTEM</td><td>A real branching story, Loom's own script format</td></tr>
+        <tr><td>Subjects</td><td>Exactly one</td><td>Two or more</td><td>Whatever the plot needs</td></tr>
+      </table>
+    </section>
+
+    <section id="run-systems">
+      <h2>Running a sySTEM or ecosySTEM</h2>
+      <ol class="steps-num">
+        <li>Open <code>loomstem.html</code>.</li>
+        <li>Click <strong>📚 Lessons</strong> in the top bar.</li>
+        <li>The catalogue is split into two labelled groups — sySTEMs, then ecosySTEMs. Pick one.</li>
+        <li>Each step is either something to read, something to try in a real Cell (a "Go try it →" button sends you there directly), or a reflection question. A progress banner stays visible while you're off in the Cell, so you can find your way back.</li>
+        <li>The last step ends with a short "🎉 Finish" summary — how many Cells and reflections were covered, and which subjects.</li>
+      </ol>
+      <div class="card tip">
+        <p>Good for: a single lesson slot, one subject or a deliberate two-subject pairing, no setup beyond opening the page.</p>
+      </div>
+    </section>
+
+    <section id="run-logs">
+      <h2>Running a sySTEM Log chapter</h2>
+      <ol class="steps-num">
+        <li>Open <code>loom.html</code>.</li>
+        <li>Click <strong>📖 Stories</strong> in the top bar.</li>
+        <li>Stories are grouped by series, chapter-numbered. Pick a chapter and press Play.</li>
+        <li>Read normally, making choices, until a card contains a real link out to LoomSTEM. Click it.</li>
+        <li>Solve the Cell you land on — the puzzle framing tells you what to do. When you're done, a "🔗 Send answer back to the story" button appears. Click it.</li>
+        <li>You're back in Loom, on the same chapter, and the story has already branched on what you found — no need to re-navigate anything.</li>
+      </ol>
+      <div class="card tip">
+        <p>Good for: a session with more narrative weight, or letting two students compare notes afterward on which trail they ended up on and why.</p>
+      </div>
+    </section>
+
+    <section id="make-systems">
+      <h2>Write a sySTEM or ecosySTEM</h2>
+      <p>Open <code>systems/systems.js</code>. Both formats use the same shape — push a new object into <code>window.LOOM_SYSTEMS</code> (one subject) or <code>window.LOOM_ECOSYSTEMS</code> (2+):</p>
+      <pre><code>window.LOOM_SYSTEMS.push({
+  id: 'sy-your-id',                 // unique, used internally — pick something short and clear
+  title: 'A Title Someone Would Click',
+  subject: 'maths',                 // one of: maths, science, technology, engineering
+  keyStage: ['KS2', 'KS3'],
+  blurb: 'One sentence — shown on the catalogue card.',
+  steps: [
+    {type:'explain', text:'Set the scene before anyone touches a Cell.'},
+    {type:'cell', cellId:'polygon', task:'What should they try, and what should they predict first?'},
+    {type:'reflect', text:'A question with a real, checkable answer — not just "discuss."'},
+    {type:'cell', cellId:'star', task:'A second Cell, building on the first.'},
+    {type:'reflect', text:'Bring it together.'}
+  ]
+});</code></pre>
+      <p>An ecosySTEM is identical except <code>subject</code> becomes <code>subjects: ['science', 'maths']</code> (an array, 2 or more) — and, by design, it doesn't need to touch all four. Two genuinely connected subjects beats four loosely bolted together.</p>
+      <div class="card tip">
+        <p><code>cellId</code> must match a real Cell's <code>id</code> exactly — check <code>cells/maths.js</code>, <code>science.js</code>, <code>engineering.js</code>, or <code>technology.js</code> for the current list. A typo here fails silently at runtime rather than erroring loudly, so it's worth double-checking by eye before trusting it.</p>
+      </div>
+    </section>
+
+    <section id="make-logs">
+      <h2>Write a sySTEM Log chapter</h2>
+      <p>Open <code>stories/systemlogs.js</code>. Each chapter is an entry in <code>window.LOOM_STORIES</code>:</p>
+      <pre><code>window.LOOM_STORIES['your-id'] = {
+  title: "A Chapter Title",
+  series: "Your Series Name", chapter: 1,
+  blurb: "One sentence — shown in Loom's Stories picker.",
+  script: `:: start
+Set the scene here. This is Loom's own script format — not LoomScript.
+
++ [A choice] -> next_card
+
+:: next_card
+More story. This is where the puzzle happens.
+
+loomstem.html?world=lab&experiment=search&returnTo=loom.html%3Fstory%3Dyour-id
+
++ [Go back and think] -> next_card_wait {clue == 0}
++ [High result] -> ending_a {clue > 50}
++ [Low result] -> ending_b {clue > 0, clue <= 50}
+
+:: next_card_wait
++ [Try again] -> next_card
+
+:: ending_a (ending: One Outcome)
+How this trail concludes.
+
+:: ending_b (ending: A Different Trail)
+How the other one does.`
+};</code></pre>
+      <h3>The one real trick, explained properly</h3>
+      <p>That plain <code>loomstem.html?...</code> line in the card text isn't decoration — Loom's renderer turns bare URLs into real clickable links automatically. Three parts matter:</p>
+      <table>
+        <tr><th>Part</th><th>What it does</th></tr>
+        <tr><td><code>world=lab&amp;experiment=search</code></td><td>Which Cell the player lands on — must be a real <code>id</code> from a Lab-world Cell (or <code>world=art&amp;example=...</code> for an Art-world one).</td></tr>
+        <tr><td><code>returnTo=loom.html%3Fstory%3Dyour-id</code></td><td>Where the answer comes back to. Must be percent-encoded — <code>%3F</code> for <code>?</code>, <code>%3D</code> for <code>=</code> — because it's a URL inside a URL. Get this wrong and the round trip silently breaks.</td></tr>
+        <tr><td><code>{clue == 0}</code> / <code>{clue &gt; 50}</code> on choices</td><td>Loom's own requires syntax — <strong>not</strong> LoomScript's. Comma means AND, pipe (<code>|</code>) means OR — there's no <code>and</code>/<code>or</code> keyword here. <code>clue</code> starts at <code>0</code> until the player actually visits and returns.</td></tr>
+      </table>
+      <div class="card dare">
+        <p>The Cell you send someone to needs to actually report a result — not every Cell does yet. Check whether its run handler sets <code>window.__lastCellResult</code> (search for it in <code>loomstem.html</code>). If it doesn't, either pick a different Cell or add one line to that Cell's handler yourself: <code>window.__lastCellResult = someValue;</code> — just never use <code>0</code> for a real result, since <code>0</code> already means "hasn't answered yet." (This is exactly the trap the reactivity Cell hit — gold's real reactivity value is 0 — fixed by reporting <code>reactivity + 1</code> instead.)</p>
+      </div>
+      <h3>Which Cell for which kind of branch</h3>
+      <table>
+        <tr><th>Want…</th><th>Use</th><th>Why</th></tr>
+        <tr><td>The lightest touch — the answer shapes the story, but nobody can really fail</td><td><code>search</code></td><td>Always converges. Branches on where the found number falls (e.g. <code>clue &gt; 50</code>).</td></tr>
+        <tr><td>One genuine right/wrong answer</td><td><code>circuit</code> or <code>tower</code></td><td>Both have a real pass/fail threshold depending on what the player chose to build.</td></tr>
+        <tr><td>Several genuinely different wrong paths, not just two</td><td><code>reactivity</code></td><td>10 metals, a real spread of values — map to 3+ narrative bands.</td></tr>
+      </table>
+    </section>
+
+    <section id="worked-examples">
+      <h2>A finance/banking example of each</h2>
+      <p>Not hypothetical — these three are actually built, tested, and playable right now. None of the existing Cells were really about money, so a new one came first: <strong><code>savings</code></strong> (in <code>cells/maths.js</code>) — real compound interest, <code>balance = balance + balance × rate ÷ 100</code>, run once per year. That single Cell is what all three examples below are built from.</p>
+      <div class="card tip">
+        <p>Before writing any of the three, the Cell was checked against the real formula by hand: £100 at 5% for 10 years, run step by step, matched <code>100 × 1.05¹⁰</code> to the penny. That's the standing practice from the checklist below, not a one-off for this example.</p>
+      </div>
+
+      <h3>sySTEM: "Money That Grows Itself"</h3>
+      <p><em>Subject: maths. Open LoomSTEM → 📚 Lessons → sySTEMs.</em> Contrasts a fixed amount added each step (the <code>spiral</code> Cell, already existed) against a fixed <em>percentage</em> added each step (the new <code>savings</code> Cell) — including the genuinely counterintuitive bit: doubling the interest rate does not double the final balance, because compounding isn't linear.</p>
+
+      <h3>ecosySTEM: "Saving Up: How Long Will It Take?"</h3>
+      <p><em>Subjects: maths + technology.</em> Pairs <code>savings</code> with the existing <code>search</code> Cell, reframed — instead of "guess my number," it's "a bank statement only tells you before/after a given year, never the exact one; narrow it down." Same binary-search efficiency lesson as before, now with a genuinely financial framing rather than an invented one.</p>
+
+      <h3>sySTEM Log: "The Coin Jar"</h3>
+      <p><em>Open Loom → 📖 Stories → The Coin Jar, or go straight to <code>loom.html?story=finance1</code>.</em> A one-chapter worked example of the whole round trip: Nushka needs £150 for a bike; £100 in a coin jar either does or doesn't get there depending on the rate and years the player sets in the <code>savings</code> Cell.</p>
+      <pre><code>+ [Go back and calculate it properly] -> savings_wait {clue == 0}
++ [£150 or more — the bike is within reach] -> ending_enough {clue >= 150}
++ [Less than £150 — not quite enough yet] -> ending_short {clue > 0, clue < 150}</code></pre>
+      <p>Boundary-tested with the Cell's actual output before shipping: the default settings (£100, 5%, 10 years) produce £162.89 — comfortably over £150, so the default playthrough succeeds. Turning "years" down to 5 produces £127.63 — genuinely short. Both endings are reachable through ordinary use of the Cell, not just in theory.</p>
+    </section>
+
+    <section id="checklist">
+      <h2>Before you ship it — a checklist</h2>
+      <p>Every Cell, sySTEM, and chapter in this suite was tested this way before being trusted. Same standard applies to anything new:</p>
+      <ol class="steps-num">
+        <li>If it references a Cell by id — open that Cell in LoomSTEM directly and confirm the id is exactly right.</li>
+        <li>If it's a sySTEM Log branch — work out by hand what value the Cell will actually report for a few different real inputs, <em>before</em> writing the story text around it. Don't guess the boundary numbers.</li>
+        <li>Play it end to end yourself, including the "wrong" or "haven't answered yet" paths, not just the happy path.</li>
+        <li>Bump the file's version comment at the top (<code>// File version: N</code>) — filename stays the same, this is how we track that something changed without a build system.</li>
+      </ol>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Part of the Loom &amp; LoomSTEM suite — <a href="index.html">back to the hub</a>, <a href="planning.html">project planning</a> for what's still outstanding, or <a href="create-a-cell-guide.html">Building a LoomSTEM Project From Scratch</a> to write a brand new Cell.
+</footer>
+</body>
+</html>

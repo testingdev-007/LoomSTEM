@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!-- File version: 1 -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Play: Rollercoaster, Bowling &amp; Pool — LoomSTEM Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B1E3A; --gold:#9c7a3c; --teal:#1f7d74; --rose:#a83a52; --paper:#FBFAF6; --line:#d9d5c8;
+  --display:'Fraunces', Georgia, serif; --ui:'Work Sans', system-ui, sans-serif; --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--ui); line-height:1.6; max-width:760px; margin:0 auto; padding:0 24px 60px;}
+h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
+code{font-family:var(--mono); background:#efece2; padding:1px 6px; border-radius:4px; font-size:0.9em;}
+.header{padding:34px 0 20px; border-bottom:2px solid var(--ink);}
+.header h1{font-size:28px; margin:0 0 8px;}
+.header p{color:#555; font-size:14.5px; margin:0;}
+.print-btn{
+  display:inline-block; margin-top:14px; background:var(--ink); color:var(--paper); border:none;
+  padding:9px 18px; border-radius:8px; font-family:var(--ui); font-weight:700; font-size:13px; cursor:pointer;
+}
+.game-section{margin:40px 0; page-break-inside:avoid;}
+.game-section h2{font-size:22px; border-bottom:2px solid; padding-bottom:8px; margin-bottom:14px;}
+.game-section.bowling h2{border-color:var(--gold); color:var(--gold);}
+.game-section.pool h2{border-color:var(--teal); color:var(--teal);}
+.game-section.coaster h2{border-color:var(--rose); color:var(--rose);}
+.rule-box{background:#efece2; border-left:4px solid var(--ink); padding:14px 18px; margin:16px 0; font-size:14.5px;}
+.rule-box strong{display:block; margin-bottom:4px; font-size:12px; text-transform:uppercase; letter-spacing:0.05em; color:#555;}
+.screen-map{border:1.5px dashed #999; border-radius:10px; padding:16px 18px; margin:16px 0; font-size:13.5px; background:#fff;}
+.screen-map .row{display:flex; justify-content:space-between; gap:16px; padding:6px 0; border-bottom:1px dotted #ccc;}
+.screen-map .row:last-child{border-bottom:none;}
+.screen-map .label{font-weight:700; color:#555; min-width:130px; flex-shrink:0;}
+ol.steps{padding-left:20px; margin:14px 0;}
+ol.steps li{margin-bottom:10px; font-size:14.5px;}
+.try-this{background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:16px 0;}
+.try-this strong{color:var(--ink);}
+table{width:100%; border-collapse:collapse; margin:14px 0; font-size:13.5px;}
+th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line);}
+th{font-size:11.5px; text-transform:uppercase; letter-spacing:0.04em; color:#555;}
+footer{text-align:center; padding:30px 0; color:#888; font-size:12px; border-top:1px solid var(--line); margin-top:30px;}
+@media print{
+  .print-btn{display:none;}
+  body{max-width:100%;}
+  .game-section{page-break-after:always;}
+  .game-section:last-of-type{page-break-after:auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>How to Play: Rollercoaster, Bowling &amp; Pool</h1>
+  <p>A printable guide to three real Lab experiments in LoomSTEM — what each one actually teaches, and exactly how to play it. Print it, or read it on screen.</p>
+  <button class="print-btn" onclick="window.print()">🖨 Print this guide</button>
+</div>
+
+<div class="screen-map">
+  <strong style="display:block; font-family:var(--display); font-size:15px; margin-bottom:8px;">Before you start — what's on screen in Lab world</strong>
+  <div class="row"><span class="label">Top of the page</span><span>World tabs: Story, Game, Art, <strong>Lab</strong>. Click Lab.</span></div>
+  <div class="row"><span class="label">Picker row</span><span>A row of buttons — one per experiment (Falling object, Rollercoaster, Bowling, Pool, and others). Click one to open it.</span></div>
+  <div class="row"><span class="label">Left side</span><span>A dark box with the experiment's picture inside — pins, a table, a track. This is where you watch it happen.</span></div>
+  <div class="row"><span class="label">Right side</span><span>A readout (numbers updating live), a message line underneath, and a ▶ button to run it.</span></div>
+  <div class="row"><span class="label">Below that</span><span>The actual blocks — coloured strips of instructions. Any number you can change has a little box you can type straight into, right inside the block.</span></div>
+  <div class="row"><span class="label">To try something different</span><span>Change a number in a block (click it, type a new one), or press one of the extra buttons under the blocks — then press ▶ again.</span></div>
+</div>
+
+<div class="game-section coaster">
+  <h2>🎢 Rollercoaster</h2>
+  <div class="rule-box"><strong>The real rule</strong>Energy conservation: <code>speed = √(2 × gravity × height dropped)</code>. The bigger the drop, the faster the cart goes at the bottom — every time, no exceptions.</div>
+  <ol class="steps">
+    <li>In the picker row, click <strong>Rollercoaster</strong>.</li>
+    <li>Look at the blocks — each one sets the height of one point on the track, in metres.</li>
+    <li>Press <strong>▶ Launch</strong>. Watch the readout and the message at the end — it tells you a "thrill score," and whether the ride is exciting or would make someone feel sick.</li>
+    <li>Change one of the height numbers (click the box inside the block, type a new number) and press ▶ again. Try making one drop much bigger.</li>
+  </ol>
+  <div class="try-this"><strong>Try this:</strong> Can you design a track that's thrilling but doesn't tip into "sick"? What's the biggest single drop you can get away with?</div>
+</div>
+
+<div class="game-section bowling">
+  <h2>🎳 Ten-pin bowling</h2>
+  <div class="rule-box"><strong>The real rule</strong>Real scoring, not simplified: a <strong>strike</strong> (all 10 pins, first ball) scores 10 + your next two rolls. A <strong>spare</strong> (10 pins across two balls) scores 10 + your next one roll. An open frame just scores what fell.</div>
+  <ol class="steps">
+    <li>In the picker row, click <strong>Ten-pin bowling</strong>.</li>
+    <li>Each block is one roll — <code>roll(10)</code> means "knocked down 10 pins."</li>
+    <li>Press <strong>▶ Bowl</strong>. Watch the pin triangle in the picture, and the frame-by-frame scoreboard on the right filling in as you go.</li>
+    <li>Look closely at a strike frame (marked X) — its score is bigger than 10, because of the bonus rule above.</li>
+  </ol>
+  <table>
+    <tr><th>Frame result</th><th>Symbol</th><th>How it scores</th></tr>
+    <tr><td>Strike (10 first ball)</td><td>X</td><td>10 + next two rolls</td></tr>
+    <tr><td>Spare (10 across two balls)</td><td>/</td><td>10 + next one roll</td></tr>
+    <tr><td>Open (didn't clear all 10)</td><td>—</td><td>Just what fell</td></tr>
+  </table>
+  <div class="try-this"><strong>Try this:</strong> Use the palette button for a gutter ball (0) somewhere in the middle. What happens to that frame's score — and does it change any frame around it?</div>
+</div>
+
+<div class="game-section pool">
+  <h2>🎱 Pool</h2>
+  <div class="rule-box"><strong>The real rule</strong>Reflection: a ball bounces off a rail at the exact same angle it hit it — the same law light follows off a mirror. No spin, no friction, just that one rule, every bounce.</div>
+  <ol class="steps">
+    <li>In the picker row, click <strong>Pool</strong>.</li>
+    <li>The one block sets the shot's angle in degrees.</li>
+    <li>Press <strong>▶ Take the shot</strong>. Watch the ball trace its path across the table, bouncing off the rails, and see whether it pots.</li>
+    <li>Change the angle and press ▶ again. Small changes can be the difference between potting and missing completely.</li>
+  </ol>
+  <div class="try-this"><strong>Try this:</strong> The default angle (15°) pots straight away. Can you find an angle that pots after bouncing off exactly one rail first? (Hint: the "bank shot" palette button is one answer — can you find a different one?)</div>
+</div>
+
+<footer>
+  Part of the Loom &amp; LoomSTEM suite. For teachers: see <a href="facilitator-notes.html">Facilitator Notes</a> for how these fit into a lesson.
+</footer>
+</body>
+</html>

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- File version: 6 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -62,6 +63,19 @@ h1{font-family:var(--display); font-weight:600; font-size:34px; margin:0 0 14px;
 }
 .helpToggle:hover{border-color:var(--gold); color:var(--paper);}
 
+.showcase{margin-bottom:26px;}
+.showcase-label{font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--paper-dim); font-weight:700; margin-bottom:10px;}
+.showcase-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px;}
+.show-tile{
+  display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left;
+  background:var(--ink-2); border:1.5px solid var(--gold); border-radius:14px; padding:16px 14px;
+  text-decoration:none; color:var(--paper); transition:transform .12s, box-shadow .15s, background .15s;
+}
+.show-tile:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(0,0,0,0.35); background:var(--ink-3);}
+.show-tile .st-emoji{font-size:24px;}
+.show-tile .st-title{font-family:var(--display); font-weight:600; font-size:14.5px; margin-top:4px;}
+.show-tile .st-sub{color:var(--paper-dim); font-size:11.5px; line-height:1.4;}
+
 .wizard{background:var(--ink-2); border:1.5px solid var(--gold); border-radius:16px; padding:26px 28px; text-align:left; margin-bottom:28px;}
 .wizard.hidden{display:none;}
 .wizard .wz-step-label{font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--gold); font-weight:700; margin-bottom:10px;}
@@ -100,6 +114,37 @@ footer a:hover{text-decoration:underline;}
   <h1>One suite: learn to code, then write real interactive fiction</h1>
   <p class="lede">LoomSTEM teaches the fundamentals — sequence, variables, conditions, loops — through blocks and real STEM simulations. Loom is where those same ideas turn into branching stories with real depth. Start wherever fits.</p>
 
+  <div class="showcase">
+    <div class="showcase-label">See it work — one click, no reading required</div>
+    <div class="showcase-grid">
+      <a class="show-tile" href="loomstem.html?world=lab&amp;experiment=coaster">
+        <span class="st-emoji">🎢</span>
+        <span class="st-title">Rollercoaster physics</span>
+        <span class="st-sub">Real gravity &amp; speed, tuned by you</span>
+      </a>
+      <a class="show-tile" href="loomstem.html?world=lab&amp;experiment=chemistry">
+        <span class="st-emoji">🧪</span>
+        <span class="st-title">Chemistry lab</span>
+        <span class="st-sub">States of matter &amp; pH, live</span>
+      </a>
+      <a class="show-tile" href="loomstem.html?world=art&amp;example=function">
+        <span class="st-emoji">⭐</span>
+        <span class="st-title">Real functions</span>
+        <span class="st-sub">One shape, reused, two sizes</span>
+      </a>
+      <a class="show-tile" href="loom.html?level=junior">
+        <span class="st-emoji">🪡</span>
+        <span class="st-title">Write a story</span>
+        <span class="st-sub">A branching tale, wizard-generated</span>
+      </a>
+      <a class="show-tile" href="loom.html?story=mystery1">
+        <span class="st-emoji">🕵️</span>
+        <span class="st-title">Solve a mystery</span>
+        <span class="st-sub">A Loom sySTEM Log — your answer decides the trail</span>
+      </a>
+    </div>
+  </div>
+
   <button class="helpToggle" id="wzToggle">🧭 Not sure where to start? Answer 2 quick questions →</button>
 
   <div class="wizard hidden" id="wizard">
@@ -130,7 +175,15 @@ footer a:hover{text-decoration:underline;}
   <div class="thread"></div>
 
   <footer>
-    One self-contained suite — open any page on any computer, with or without an internet connection after the first load. Running this as a first session with a group? Start with <a href="intro-module.html">Introduction to Loom &amp; LoomSTEM</a>.
+    One self-contained suite — open any page on any computer, with or without an internet connection after the first load.
+    <div style="margin-top:10px; font-size:13px;">
+      <a href="intro-module.html">Introduction to Loom &amp; LoomSTEM</a> — running this as a first session with a group?<br>
+      <a href="how-it-works.html">How Loom &amp; LoomSTEM actually work</a> — curious how it's built?<br>
+      <a href="facilitator-notes.html">Facilitator Notes</a> — running sySTEMs, ecosySTEMs, or sySTEM Logs?<br>
+      <a href="printable-guide-lab-games.html">How to Play</a> — a printable guide to the Lab games (rollercoaster, bowling, pool)<br>
+      <a href="create-a-cell-guide.html">Building a LoomSTEM Project From Scratch</a> — writing your own Cell
+    </div>
+    <div style="margin-top:10px; opacity:0.55; font-size:11.5px;"><a href="planning.html" style="color:inherit;">Project planning (behind the scenes — not for students)</a></div>
   </footer>
 </div>
 
@@ -247,6 +300,13 @@ document.getElementById('wzToggle').addEventListener('click', ()=>{
   const nowHidden = wiz.classList.toggle('hidden');
   if(!nowHidden){ wzPath = ['start']; wzRender(); }
 });
+
+// Arriving via index.html#wizard (e.g. from the intro module) opens it right away.
+if(location.hash === '#wizard'){
+  document.getElementById('wizard').classList.remove('hidden');
+  wzRender();
+  document.getElementById('wizard').scrollIntoView({behavior:'smooth', block:'center'});
+}
 </script>
 </body>
 </html>
