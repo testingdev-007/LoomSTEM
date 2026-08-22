@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- File version: 10 -->
+<!-- File version: 11 — inlined all Cell/system data, no longer depends on loading sibling files -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -516,11 +516,698 @@ footer a{color:var(--teal); text-decoration:none;}
   </footer>
 </div>
 
-<script src="cells/maths.js"></script>
-<script src="cells/science.js"></script>
-<script src="cells/engineering.js"></script>
-<script src="cells/technology.js"></script>
-<script src="systems/systems.js"></script>
+<script>
+/* --- inlined from cells/maths.js --- */
+// File version: 3
+/* LoomSTEM Cells — Maths
+   Pure data. No interpreter logic lives here — edit freely without
+   touching loomstem.html's core. Each Cell is a self-contained starter
+   program for one LoomSTEM world.
+
+   Shape:
+     id         — unique key, also used as the Cell's identity in the URL
+                  (?example=id for Art world, ?experiment=id for Lab world)
+     title      — shown on the picker button and in any future catalogue view
+     subjects   — array; a Cell can legitimately belong to more than one
+     keyStage   — array of UK key stages this fits
+     curriculum — one-line citation of what it's grounded in
+     world      — which LoomSTEM world this Cell opens in ('art' | 'lab' | 'game' | 'story')
+     featured   — optional; marks it with a star in the picker
+     palette    — optional; extra draggable blocks specific to this Cell (Lab only)
+     starter    — the block program itself, same shape used everywhere else
+*/
+window.LOOMSTEM_CELLS = window.LOOMSTEM_CELLS || [];
+window.LOOMSTEM_CELLS.push(
+  {
+    id: 'polygon',
+    title: 'Regular polygon (sides + colour rule)',
+    subjects: ['maths'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'Angles at a point make one whole turn (360°); finding angles in regular polygons',
+    world: 'art',
+    starter: [
+      {type:'event', indent:0, label:'When you press "Draw"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>size</b> to <input type="number" value="50" data-k="v1"/>', code:v=>`set size = ${v.v1}`, vals:{v1:50}},
+      {type:'loop', indent:1, label:'Repeat <input type="number" value="4" min="1" max="12" data-k="v2"/> times', code:v=>`repeat ${v.v2} times {`, vals:{v2:4}},
+      {type:'action', indent:2, label:'Move forward (size)', code:'forward(size)'},
+      {type:'action', indent:2, label:'Turn right 90°', code:'turn(90)'},
+      {type:'close', indent:1, label:'End repeat', code:'}'},
+      {type:'condition', indent:1, label:'If size &gt; 100', code:'if size > 100 {'},
+      {type:'action', indent:2, label:'Change color to teal', code:'setColor("teal")'},
+      {type:'close', indent:1, label:'End if', code:'}'}
+    ]
+  },
+  {
+    id: 'square',
+    title: 'Square',
+    subjects: ['maths'],
+    keyStage: ['KS1', 'KS2'],
+    curriculum: 'Properties of shape — right angles',
+    world: 'art',
+    starter: [
+      {type:'event', indent:0, label:'When you press "Draw"', code:'on start:'},
+      {type:'loop', indent:1, label:'Repeat <input type="number" value="4" min="3" max="12" data-k="v1"/> times', code:v=>`repeat ${v.v1} times {`, vals:{v1:4}},
+      {type:'action', indent:2, label:'Move forward 60', code:'forward(60)'},
+      {type:'action', indent:2, label:'Turn right 90°', code:'turn(90)'},
+      {type:'close', indent:1, label:'End repeat', code:'}'}
+    ]
+  },
+  {
+    id: 'triangle',
+    title: 'Triangle',
+    subjects: ['maths'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'Angles in triangles; exterior angle relationships',
+    world: 'art',
+    starter: [
+      {type:'event', indent:0, label:'When you press "Draw"', code:'on start:'},
+      {type:'loop', indent:1, label:'Repeat 3 times', code:'repeat 3 times {'},
+      {type:'action', indent:2, label:'Move forward 80', code:'forward(80)'},
+      {type:'action', indent:2, label:'Turn right 120° (360 ÷ 3)', code:'turn(120)'},
+      {type:'close', indent:1, label:'End repeat', code:'}'}
+    ]
+  },
+  {
+    id: 'star',
+    title: 'Five-pointed star',
+    subjects: ['maths'],
+    keyStage: ['KS3'],
+    curriculum: 'Angle prediction beyond simple regular polygons',
+    world: 'art',
+    starter: [
+      {type:'event', indent:0, label:'When you press "Draw"', code:'on start:'},
+      {type:'loop', indent:1, label:'Repeat 5 times', code:'repeat 5 times {'},
+      {type:'action', indent:2, label:'Move forward 100', code:'forward(100)'},
+      {type:'action', indent:2, label:'Turn right 144° — predict this one first!', code:'turn(144)'},
+      {type:'close', indent:1, label:'End repeat', code:'}'}
+    ]
+  },
+  {
+    id: 'spiral',
+    title: 'Growing spiral',
+    subjects: ['maths'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'Arithmetic sequences — a value that increases by a fixed amount each step',
+    world: 'art',
+    starter: [
+      {type:'event', indent:0, label:'When you press "Draw"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>len</b> to <input type="number" value="4" data-k="v1"/>', code:v=>`set len = ${v.v1}`, vals:{v1:4}},
+      {type:'loop', indent:1, label:'Repeat 40 times', code:'repeat 40 times {'},
+      {type:'action', indent:2, label:'Move forward (len)', code:'forward(len)'},
+      {type:'action', indent:2, label:'Turn right 91°', code:'turn(91)'},
+      {type:'variable', indent:2, label:'len = len + 4', code:'len = len + 4'},
+      {type:'close', indent:1, label:'End repeat', code:'}'}
+    ]
+  },
+  {
+    id: 'savings',
+    title: 'Savings growth: compound interest',
+    subjects: ['maths'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'KS2 percentages; KS3 Maths: compound percentage change and rates of change',
+    world: 'lab',
+    labView: 'savings',
+    featured: true,
+    palette: [
+      {type:'action', label:'Try a higher rate (10%)', code:'set rate = 10'},
+      {type:'action', label:'Save for longer (20 years)', code:'set years = 20'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Grow my savings"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>balance</b> to £<input type="number" value="100" min="1" max="1000" data-k="v1"/>', code:v=>`set balance = ${v.v1}`, vals:{v1:100}},
+      {type:'variable', indent:1, label:'Set <b>rate</b> to <input type="number" value="5" min="0" max="20" data-k="v2"/>% each year', code:v=>`set rate = ${v.v2}`, vals:{v2:5}},
+      {type:'variable', indent:1, label:'Save for <input type="number" value="10" min="1" max="30" data-k="v3"/> years', code:v=>`set years = ${v.v3}`, vals:{v3:10}},
+      {type:'loop', indent:1, label:'Repeat (years) times', code:'repeat years times {'},
+      {type:'variable', indent:2, label:'balance = balance + balance × rate ÷ 100', code:'balance = balance + balance * rate / 100'},
+      {type:'action', indent:2, label:'Show this year\'s balance', code:'showYear(balance)'},
+      {type:'close', indent:1, label:'End repeat', code:'}'}
+    ]
+  },
+  {
+    id: 'bowling',
+    title: 'Ten-pin bowling: real scoring',
+    subjects: ['maths', 'technology'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'KS2/KS3 Maths: addition, sequences of dependent calculations; KS3 Computing: algorithms with lookahead/dependency',
+    world: 'lab',
+    labView: 'bowling',
+    featured: true,
+    palette: [
+      {type:'action', label:'Roll a gutter ball (0)', code:'roll(0)'},
+      {type:'action', label:'Try for a strike', code:'roll(10)'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Bowl"', code:'on start:'},
+      {type:'action', indent:1, label:'roll(10) — a strike', code:'roll(10)'},
+      {type:'action', indent:1, label:'roll(7)', code:'roll(7)'},
+      {type:'action', indent:1, label:'roll(2) — open frame', code:'roll(2)'},
+      {type:'action', indent:1, label:'roll(6)', code:'roll(6)'},
+      {type:'action', indent:1, label:'roll(4) — a spare', code:'roll(4)'},
+      {type:'action', indent:1, label:'roll(10) — another strike', code:'roll(10)'},
+      {type:'action', indent:1, label:'roll(3)', code:'roll(3)'},
+      {type:'action', indent:1, label:'roll(3) — open frame', code:'roll(3)'}
+    ]
+  }
+);
+
+</script>
+<script>
+/* --- inlined from cells/science.js --- */
+// File version: 4
+/* LoomSTEM Cells — Science
+   See cells/maths.js for the shape every Cell follows.
+   Lab Cells additionally carry a `palette` — extra draggable blocks
+   specific to that experiment, since "add friction" means nothing in
+   the chemistry Cell and "add drops of acid" means nothing in the
+   falling-object one. */
+window.LOOMSTEM_CELLS = window.LOOMSTEM_CELLS || [];
+window.LOOMSTEM_CELLS.push(
+  {
+    id: 'fall',
+    title: 'Falling object',
+    subjects: ['science'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'KS2 Forces: gravity pulling unsupported objects down; KS3 Physics: speed = distance ÷ time',
+    world: 'lab',
+    labView: 'fall',
+    palette: [
+      {type:'action', label:'Add friction', code:'velocity = velocity * 0.98'},
+      {type:'action', label:'Bounce off ground', code:'velocity = velocity * -0.6'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Run experiment"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>gravity</b> to <input type="number" value="2" step="0.5" data-k="v1"/>', code:v=>`set gravity = ${v.v1}`, vals:{v1:2}},
+      {type:'variable', indent:1, label:'Set <b>velocity</b> to 0', code:'set velocity = 0'},
+      {type:'variable', indent:1, label:'Set <b>position</b> to 0', code:'set position = 0'},
+      {type:'loop', indent:1, label:'Repeat <input type="number" value="30" min="5" max="60" data-k="v2"/> ticks', code:v=>`repeat ${v.v2} times {`, vals:{v2:30}},
+      {type:'action', indent:2, label:'velocity = velocity + gravity', code:'velocity = velocity + gravity'},
+      {type:'action', indent:2, label:'position = position + velocity', code:'position = position + velocity'},
+      {type:'condition', indent:2, label:'If position &gt;= <input type="number" value="230" min="50" max="230" data-k="v3"/>', code:v=>`if position >= ${v.v3} {`, vals:{v3:230}},
+      {type:'action', indent:3, label:'Say "Landed!"', code:'say("Landed!")'},
+      {type:'close', indent:2, label:'End if', code:'}'},
+      {type:'close', indent:1, label:'End repeat', code:'}'}
+    ]
+  },
+  {
+    id: 'coaster',
+    title: 'Rollercoaster',
+    subjects: ['science', 'engineering'],
+    keyStage: ['KS3'],
+    curriculum: 'KS3 Physics: forces and motion, energy conservation (v = √(2·gravity·Δheight))',
+    world: 'lab',
+    labView: 'coaster',
+    featured: true,
+    palette: [
+      {type:'action', label:'Add a track point', code:'trackPoint(30)'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Launch"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>gravity</b> to <input type="number" value="9.8" step="0.1" data-k="v1"/>', code:v=>`set gravity = ${v.v1}`, vals:{v1:9.8}},
+      {type:'action', indent:1, label:'Track point: height <input type="number" value="80" min="0" max="100" data-k="v2"/>m (start)', code:v=>`trackPoint(${v.v2})`, vals:{v2:80}},
+      {type:'action', indent:1, label:'Track point: height <input type="number" value="10" min="0" max="100" data-k="v3"/>m (big drop!)', code:v=>`trackPoint(${v.v3})`, vals:{v3:10}},
+      {type:'action', indent:1, label:'Track point: height <input type="number" value="55" min="0" max="100" data-k="v4"/>m', code:v=>`trackPoint(${v.v4})`, vals:{v4:55}},
+      {type:'action', indent:1, label:'Track point: height <input type="number" value="20" min="0" max="100" data-k="v5"/>m', code:v=>`trackPoint(${v.v5})`, vals:{v5:20}},
+      {type:'action', indent:1, label:'Track point: height <input type="number" value="45" min="0" max="100" data-k="v6"/>m (end)', code:v=>`trackPoint(${v.v6})`, vals:{v6:45}}
+    ]
+  },
+  {
+    id: 'chemistry',
+    title: 'Chemistry: states & pH',
+    subjects: ['science'],
+    keyStage: ['KS3'],
+    curriculum: 'KS3 Chemistry: particle model of states of matter; acids/alkalis; neutralisation; pH scale',
+    world: 'lab',
+    labView: 'chemistry',
+    palette: [
+      {type:'action', label:'Heat by 20°', code:'heat(20)'},
+      {type:'action', label:'Cool by 20°', code:'cool(20)'},
+      {type:'action', label:'Add 2 drops of acid', code:'addDrops("acid", 2)'},
+      {type:'action', label:'Add 2 drops of alkali', code:'addDrops("alkali", 2)'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Run reaction"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>temperature</b> to <input type="number" value="20" data-k="v1"/>', code:v=>`set temperature = ${v.v1}`, vals:{v1:20}},
+      {type:'variable', indent:1, label:'Set <b>pH</b> to <input type="number" value="7" min="0" max="14" data-k="v2"/>', code:v=>`set pH = ${v.v2}`, vals:{v2:7}},
+      {type:'action', indent:1, label:'Heat by <input type="number" value="60" data-k="v3"/>°', code:v=>`heat(${v.v3})`, vals:{v3:60}},
+      {type:'action', indent:1, label:'Add <input type="number" value="4" data-k="v4"/> drops of "acid"', code:v=>`addDrops("acid", ${v.v4})`, vals:{v4:4}},
+      {type:'action', indent:1, label:'Cool by <input type="number" value="90" data-k="v5"/>°', code:v=>`cool(${v.v5})`, vals:{v5:90}},
+      {type:'action', indent:1, label:'Add <input type="number" value="6" data-k="v6"/> drops of "alkali"', code:v=>`addDrops("alkali", ${v.v6})`, vals:{v6:6}}
+    ]
+  },
+  {
+    id: 'reactivity',
+    title: 'Metal + acid reactivity',
+    subjects: ['science'],
+    keyStage: ['KS3'],
+    curriculum: 'KS3 Chemistry: reactions of acids with metals produce a salt plus hydrogen; the reactivity series ranks how vigorously different metals react',
+    world: 'lab',
+    labView: 'chemistry',
+    featured: true,
+    palette: [
+      {type:'action', label:'Add potassium', code:'addMetal("potassium")'},
+      {type:'action', label:'Add magnesium', code:'addMetal("magnesium")'},
+      {type:'action', label:'Add zinc', code:'addMetal("zinc")'},
+      {type:'action', label:'Add copper', code:'addMetal("copper")'},
+      {type:'action', label:'Add gold', code:'addMetal("gold")'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Run reaction"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>temperature</b> to 20', code:'set temperature = 20'},
+      {type:'variable', indent:1, label:'Set <b>pH</b> to 1 (a strong acid)', code:'set pH = 1'},
+      {type:'action', indent:1, label:'Add potassium — predict this one first', code:'addMetal("potassium")'},
+      {type:'action', indent:1, label:'Add copper', code:'addMetal("copper")'}
+    ]
+  },
+  {
+    id: 'solar',
+    title: 'Solar system: real orbits',
+    subjects: ['science', 'maths'],
+    keyStage: ['KS2'],
+    curriculum: 'KS2 Year 5 Earth & Space: describe the movement of Earth and other planets relative to the Sun; the eight planets in order from the Sun',
+    world: 'lab',
+    labView: 'solar',
+    featured: true,
+    palette: [
+      {type:'action', label:'Simulate 1 more year', code:'orbit(365)'},
+      {type:'action', label:'Simulate 100 years', code:'orbit(36500)'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Let time pass"', code:'on start:'},
+      {type:'action', indent:1, label:'Add Mercury', code:'addPlanet("mercury")'},
+      {type:'action', indent:1, label:'Add Venus', code:'addPlanet("venus")'},
+      {type:'action', indent:1, label:'Add Earth', code:'addPlanet("earth")'},
+      {type:'action', indent:1, label:'Add Mars', code:'addPlanet("mars")'},
+      {type:'action', indent:1, label:'Add Jupiter', code:'addPlanet("jupiter")'},
+      {type:'action', indent:1, label:'Add Saturn', code:'addPlanet("saturn")'},
+      {type:'action', indent:1, label:'Add Uranus', code:'addPlanet("uranus")'},
+      {type:'action', indent:1, label:'Add Neptune', code:'addPlanet("neptune")'},
+      {type:'action', indent:1, label:'Let <input type="number" value="3650" min="365" max="60190" data-k="v1"/> Earth-days pass', code:v=>`orbit(${v.v1})`, vals:{v1:3650}}
+    ]
+  },
+  {
+    id: 'pool',
+    title: 'Pool: reflection off the rails',
+    subjects: ['science', 'maths'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'KS3 Physics: reflection (angle of incidence = angle of reflection); KS2/KS3 Maths: angles and geometry',
+    world: 'lab',
+    labView: 'pool',
+    featured: true,
+    palette: [
+      {type:'action', label:'Try a bank shot (40°)', code:'shoot(40)'},
+      {type:'action', label:'Try a shot that misses (0°)', code:'shoot(0)'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Take the shot"', code:'on start:'},
+      {type:'action', indent:1, label:'Shoot at <input type="number" value="15" min="0" max="359" data-k="v1"/>°', code:v=>`shoot(${v.v1})`, vals:{v1:15}}
+    ]
+  }
+);
+
+</script>
+<script>
+/* --- inlined from cells/engineering.js --- */
+// File version: 4
+/* LoomSTEM Cells — Engineering
+   See cells/maths.js for the shape every Cell follows.
+*/
+window.LOOMSTEM_CELLS = window.LOOMSTEM_CELLS || [];
+window.LOOMSTEM_CELLS.push(
+  {
+    id: 'gears',
+    title: 'Gear ratio',
+    subjects: ['engineering', 'maths'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'KS2 D&T: mechanical systems — gears, pulleys, cams, levers; KS2/KS3 Maths: ratio and proportion',
+    world: 'lab',
+    labView: 'gears',
+    featured: true,
+    palette: [
+      {type:'action', label:'Try equal gears (10, 10)', code:'setGears(10, 10)'},
+      {type:'action', label:'Try a big jump (6, 30)', code:'setGears(6, 30)'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Spin"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>speed</b> to <input type="number" value="20" min="1" max="60" data-k="v1"/>', code:v=>`set speed = ${v.v1}`, vals:{v1:20}},
+      {type:'action', indent:1, label:'Set gears: <input type="number" value="8" min="3" max="24" data-k="v2"/> teeth &amp; <input type="number" value="24" min="3" max="24" data-k="v3"/> teeth', code:v=>`setGears(${v.v2}, ${v.v3})`, vals:{v2:8, v3:24}},
+      {type:'action', indent:1, label:'Spin gear A at (speed)', code:'spin(speed)'}
+    ]
+  },
+  {
+    id: 'circuit',
+    title: 'Circuit brightness',
+    subjects: ['engineering', 'science'],
+    keyStage: ['KS2'],
+    curriculum: 'KS2 Year 6 Electricity: associate the brightness of a lamp with the number and voltage of cells used in the circuit',
+    world: 'lab',
+    labView: 'circuit',
+    palette: [
+      {type:'action', label:'Try 6 cells (probably too many!)', code:'buildCircuit(6, 1.5)'},
+      {type:'action', label:'Try just 1 cell', code:'buildCircuit(1, 1.5)'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Build circuit"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>cells</b> to <input type="number" value="2" min="1" max="8" data-k="v1"/>', code:v=>`set cells = ${v.v1}`, vals:{v1:2}},
+      {type:'variable', indent:1, label:'Set <b>volts</b> to <input type="number" value="1.5" step="0.5" data-k="v2"/> per cell', code:v=>`set volts = ${v.v2}`, vals:{v2:1.5}},
+      {type:'action', indent:1, label:'Build circuit with (cells) cells at (volts) each', code:'buildCircuit(cells, volts)'}
+    ]
+  },
+  {
+    id: 'tower',
+    title: 'Tower load test',
+    subjects: ['engineering', 'maths'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'KS2/KS3 D&T: exploring how structures can be made stronger, stiffer and more stable; testing designs against constraints',
+    world: 'lab',
+    labView: 'tower',
+    featured: true,
+    palette: [
+      {type:'action', label:'Add one block', code:'addBlock()'},
+      {type:'action', label:'Try a narrow base (2)', code:'buildTower(2)'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Build tower"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>width</b> to <input type="number" value="3" min="1" max="6" data-k="v1"/>', code:v=>`set width = ${v.v1}`, vals:{v1:3}},
+      {type:'action', indent:1, label:'Build tower with base (width)', code:'buildTower(width)'},
+      {type:'loop', indent:1, label:'Repeat <input type="number" value="8" min="1" max="20" data-k="v2"/> times', code:v=>`repeat ${v.v2} times {`, vals:{v2:8}},
+      {type:'action', indent:2, label:'Add one block', code:'addBlock()'},
+      {type:'close', indent:1, label:'End repeat', code:'}'}
+    ]
+  }
+);
+
+
+
+</script>
+<script>
+/* --- inlined from cells/technology.js --- */
+// File version: 3
+/* LoomSTEM Cells — Technology
+   See cells/maths.js for the shape every Cell follows. */
+window.LOOMSTEM_CELLS = window.LOOMSTEM_CELLS || [];
+window.LOOMSTEM_CELLS.push(
+  {
+    id: 'function',
+    title: 'Reusable shape (a real function)',
+    subjects: ['technology', 'maths'],
+    keyStage: ['KS2', 'KS3'],
+    curriculum: 'KS2 Computing: sequence, selection, repetition; designing modular, reusable code',
+    world: 'art',
+    featured: true,
+    starter: [
+      {type:'define', indent:0, label:'Define <b>drawSquare</b>(size)', code:'define drawSquare(size) {'},
+      {type:'loop', indent:1, label:'Repeat 4 times', code:'repeat 4 times {'},
+      {type:'action', indent:2, label:'Move forward (size)', code:'forward(size)'},
+      {type:'action', indent:2, label:'Turn right 90°', code:'turn(90)'},
+      {type:'close', indent:1, label:'End repeat', code:'}'},
+      {type:'close', indent:0, label:'End define', code:'}'},
+      {type:'event', indent:0, label:'When you press "Draw"', code:'on start:'},
+      {type:'action', indent:1, label:'drawSquare(40)', code:'drawSquare(40)'},
+      {type:'action', indent:1, label:'drawSquare(80)', code:'drawSquare(80)'}
+    ]
+  },
+  {
+    id: 'logic',
+    title: 'Logic gates: AND / OR / NOT',
+    subjects: ['technology'],
+    keyStage: ['KS3'],
+    curriculum: 'KS3 Computing: simple Boolean logic (AND, OR, NOT) and its uses in circuits and programming',
+    world: 'lab',
+    labView: 'logic',
+    featured: true,
+    palette: [
+      {type:'action', label:'Both sensors off', code:'set doorOpen = 0'},
+      {type:'action', label:'Both sensors on', code:'set motionDetected = 1'}
+    ],
+    starter: [
+      {type:'event', indent:0, label:'When you press "Run gates"', code:'on start:'},
+      {type:'variable', indent:1, label:'Set <b>doorOpen</b> to <input type="number" value="1" min="0" max="1" data-k="v1"/>', code:v=>`set doorOpen = ${v.v1}`, vals:{v1:1}},
+      {type:'variable', indent:1, label:'Set <b>motionDetected</b> to <input type="number" value="0" min="0" max="1" data-k="v2"/>', code:v=>`set motionDetected = ${v.v2}`, vals:{v2:0}},
+      {type:'variable', indent:1, label:'bothTrue = doorOpen and motionDetected', code:'set bothTrue = doorOpen and motionDetected'},
+      {type:'variable', indent:1, label:'eitherTrue = doorOpen or motionDetected', code:'set eitherTrue = doorOpen or motionDetected'},
+      {type:'variable', indent:1, label:'doorClosed = not doorOpen', code:'set doorClosed = not doorOpen'},
+      {type:'action', indent:1, label:'showGates(bothTrue, eitherTrue, doorClosed)', code:'showGates(bothTrue, eitherTrue, doorClosed)'}
+    ]
+  },
+  {
+    id: 'search',
+    title: 'Binary search: guess my number',
+    subjects: ['technology', 'maths'],
+    keyStage: ['KS3'],
+    curriculum: 'KS3 Computing: understand and compare the efficiency of searching algorithms (linear vs binary search)',
+    world: 'lab',
+    labView: 'search',
+    featured: true,
+    palette: [
+      {type:'action', label:'Try a bigger range (1-1000)', code:'pickNumber(1000)'}
+    ],
+    starter: [
+      {type:'define', indent:0, label:'Define <b>binarySearch</b>(max)', code:'define binarySearch(max) {'},
+      {type:'variable', indent:1, label:'Set <b>low</b> to 1', code:'set low = 1'},
+      {type:'variable', indent:1, label:'Set <b>high</b> to (max)', code:'set high = max'},
+      {type:'loop', indent:1, label:'Repeat 10 times', code:'repeat 10 times {'},
+      {type:'variable', indent:2, label:'mid = (low + high) / 2', code:'set mid = (low + high) / 2'},
+      {type:'variable', indent:2, label:'result = checkGuess(mid)', code:'set result = checkGuess(mid)'},
+      {type:'condition', indent:2, label:'If result == 0 (correct!)', code:'if result == 0 {'},
+      {type:'define', indent:3, label:'Return mid', code:'return mid'},
+      {type:'close', indent:2, label:'End if', code:'}'},
+      {type:'condition', indent:2, label:'If result == 1 (too low)', code:'if result == 1 {'},
+      {type:'variable', indent:3, label:'low = mid + 1', code:'low = mid + 1'},
+      {type:'close', indent:2, label:'End if', code:'}'},
+      {type:'condition', indent:2, label:'If result == -1 (too high)', code:'if result == -1 {'},
+      {type:'variable', indent:3, label:'high = mid - 1', code:'high = mid - 1'},
+      {type:'close', indent:2, label:'End if', code:'}'},
+      {type:'close', indent:1, label:'End repeat', code:'}'},
+      {type:'close', indent:0, label:'End define', code:'}'},
+      {type:'event', indent:0, label:'When you press "Search"', code:'on start:'},
+      {type:'action', indent:1, label:'pickNumber(100)', code:'pickNumber(100)'},
+      {type:'action', indent:1, label:'binarySearch(100)', code:'binarySearch(100)'}
+    ]
+  }
+);
+
+</script>
+<script>
+/* --- inlined from systems/systems.js --- */
+// File version: 6
+/* Loom sySTEMs & ecosySTEMs — packaged lessons built from LoomSTEM Cells.
+   Pure data, same philosophy as cells/*.js: no interpreter logic here,
+   just a sequence of steps referencing Cells that already exist and work.
+
+   Step shape:
+     {type:'explain', text}                    — read this, then continue
+     {type:'cell', cellId, task}                — go run a real Cell, then continue
+     {type:'reflect', text}                     — a question to think about, then continue
+
+   A sySTEM has one `subject`. An ecosySTEM has `subjects` (2 or more) —
+   that's the only structural difference; the player renders both the
+   same way.
+*/
+window.LOOM_SYSTEMS = window.LOOM_SYSTEMS || [];
+window.LOOM_ECOSYSTEMS = window.LOOM_ECOSYSTEMS || [];
+
+window.LOOM_SYSTEMS.push(
+  {
+    id: 'sy-shapes-angles',
+    title: 'Shapes & Angles',
+    subject: 'maths',
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'Every shape LoomSTEM draws is really just angles and repeats — five short stops to see how predictable that makes them.',
+    steps: [
+      {type:'explain', text:'Every shape LoomSTEM draws is really just angles and repeats. Let\'s see how predictable that makes them, one shape at a time.'},
+      {type:'cell', cellId:'square', task:'Run the square. Count the turns as it draws — why exactly 4, and why 90° each time?'},
+      {type:'cell', cellId:'triangle', task:'Now the triangle. Before you press Run, predict the turn angle: 360 ÷ 3 = ?'},
+      {type:'reflect', text:'The triangle turned 120° each time, not 60°. If a shape\'s interior angle feels like the "obvious" number, why is the turtle\'s turn angle actually the exterior angle instead?'},
+      {type:'cell', cellId:'polygon', task:'Change "sides" to 6, predict the turn angle using 360 ÷ sides, then run it to check.'},
+      {type:'reflect', text:'What\'s the rule connecting number of sides to turn angle? Would it still work for 100 sides? What would that shape basically look like?'},
+      {type:'cell', cellId:'star', task:'The star breaks the simple pattern on purpose — predict what a 144° turn does before running it.'},
+      {type:'reflect', text:'A pentagon (5 sides) turns 72° per step. The star also uses 5 points but turns 144° — exactly double. Why does doubling the turn angle turn a pentagon into a star?'}
+    ]
+  },
+  {
+    id: 'sy-real-physics',
+    title: 'Real Physics, Real Numbers',
+    subject: 'science',
+    keyStage: ['KS3'],
+    blurb: 'The falling object, the rollercoaster, and the reactivity series all run on real formulas and real data — not just "looks about right."',
+    steps: [
+      {type:'explain', text:'Every experiment in the Lab uses a real formula or real data, not just numbers that look plausible. This walk-through proves it to yourself, one experiment at a time.'},
+      {type:'cell', cellId:'fall', task:'Run the falling object with the default settings. Before it finishes, guess roughly which tick it will land on.'},
+      {type:'reflect', text:'Try doubling gravity and running it again. Did it land in roughly half the ticks, or something else? What does that tell you about how gravity affects falling time?'},
+      {type:'cell', cellId:'coaster', task:'Run the rollercoaster as-is. It\'s deliberately tuned a little too wild — read the verdict at the end.'},
+      {type:'reflect', text:'Try changing just the second track point (the big drop) to something gentler. What happened to the total thrill score, and why did that one number matter more than the others?'},
+      {type:'cell', cellId:'reactivity', task:'Run the reactivity Cell as-is — potassium then copper, in the same acid.'},
+      {type:'reflect', text:'Potassium is roughly 10x more reactive than copper on the scale this Cell uses. Does the temperature change you saw roughly match that ratio? Why might it not be exact?'}
+    ]
+  },
+  {
+    id: 'sy-code-reuse',
+    title: 'Code That Reuses Itself',
+    subject: 'technology',
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'Three real ideas from computer science — reusable functions, Boolean logic, and efficient searching — each one genuinely running, not just described.',
+    steps: [
+      {type:'explain', text:'Sequence and loops get you a long way, but real programs lean on three more ideas: writing something once and reusing it, combining true/false conditions logically, and searching efficiently instead of just checking everything one at a time. This walk-through is all three.'},
+      {type:'cell', cellId:'function', task:'Run the reusable shape Cell. Before it finishes, predict: will the second square look different from the first, and why, given it\'s the same defined shape both times?'},
+      {type:'reflect', text:'The function was defined once but called twice with different sizes. What would you have had to do instead if LoomScript didn\'t have functions at all?'},
+      {type:'cell', cellId:'logic', task:'Predict all three LED states (AND, OR, NOT A) before you press Run — then check.'},
+      {type:'reflect', text:'The AND light only turns on when both sensors are true. Where else in real life — not just circuits — do you need two things to both be true before something happens?'},
+      {type:'cell', cellId:'search', task:'Before you press Run, guess how many guesses binary search will need for a number between 1 and 100. Then run it and check.'},
+      {type:'reflect', text:'A linear search checking one number at a time could need up to 100 guesses; binary search never needs more than 7. What would happen to that gap if the range were 1 to 1,000,000 instead of 1 to 100?'}
+    ]
+  },
+  {
+    id: 'sy-build-to-last',
+    title: 'Build It to Last',
+    subject: 'engineering',
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'Gears, circuits, and towers all fail in a real, predictable way when you push past their limits — the same "design within constraints" thinking, in three different materials.',
+    steps: [
+      {type:'explain', text:'Engineering is really just design within real limits — a mechanism has to turn the right speed, a circuit has to carry the right voltage, a structure has to carry its own height. Push any of them too far and they fail in a genuine, predictable way, not a random one. This walk-through hits all three.'},
+      {type:'cell', cellId:'gears', task:'Run the default 8/24 gear setup. Before it finishes, predict: will the second gear spin faster or slower than the first, and which direction?'},
+      {type:'reflect', text:'A small gear driving a big one turns it slower but with more force. Where would you actually want that trade — and where would you want the opposite, a fast but weak turn?'},
+      {type:'cell', cellId:'circuit', task:'Run the default circuit. Then try the "6 cells" palette button — predict whether the bulb survives before you run it.'},
+      {type:'reflect', text:'The bulb has a fixed voltage rating and blows past it — that\'s not a bug, it\'s exactly how real components work. Why do real engineers deliberately rate components below their true breaking point, rather than right at it?'},
+      {type:'cell', cellId:'tower', task:'Run the default tower (base 3, 8 blocks). Then try a base of 2 with the same 8 blocks — predict whether it survives before running.'},
+      {type:'reflect', text:'All three — gears, circuit, tower — have one thing in common: a hard number where things stop working. Which of the three limits would be cheapest to redesign around in a real product, and which would be most expensive?'}
+    ]
+  },
+  {
+    id: 'sy-growing-patterns',
+    title: 'Growing Patterns',
+    subject: 'maths',
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'Not every pattern is a fixed shape — some grow, one step at a time, by the same small rule applied over and over. A different kind of maths than angles: accumulation.',
+    steps: [
+      {type:'explain', text:'The Shapes & Angles sySTEM was about fixed rules — a square always turns 90°, always. This one is about patterns that grow: the same small rule, applied again and again, building into something much bigger than any single step.'},
+      {type:'cell', cellId:'spiral', task:'Run the spiral. Watch the "len" value — before it finishes, predict whether the spiral keeps curling tighter, or opens outward, and why.'},
+      {type:'reflect', text:'The spiral adds 4 to "len" every single loop — the rule never changes. So why does the shape look so different near the start compared to near the end, if the rule applied each time is identical?'},
+      {type:'cell', cellId:'solar', task:'Let 10 years pass. Mercury and Neptune both follow one simple rule each tick (move forward by a fixed fraction of their orbit) — watch how differently that plays out for each.'},
+      {type:'reflect', text:'A spiral growing by 4 each step and a planet orbiting by a fixed fraction each tick are the same underlying idea: repeat a fixed small change, many times. Where else — savings growing in a bank account, a rumour spreading, a plant growing — have you seen a fixed small rule add up to something big?'}
+    ]
+  },
+  {
+    id: 'sy-money-that-grows',
+    title: 'Money That Grows Itself',
+    subject: 'maths',
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'Two ways of adding up over time — a fixed amount each step, and a fixed percentage each step — and why they end up nothing alike.',
+    steps: [
+      {type:'explain', text:'Saving £4 more each week and earning 5% interest each year both sound like "steady growth." They are not the same kind of growth at all. This walk-through proves it with real numbers, not just a claim.'},
+      {type:'cell', cellId:'spiral', task:'Run the spiral. It adds exactly 4 to "len" every single loop — the same fixed amount, every time. That\'s what saving a flat amount each week looks like.'},
+      {type:'reflect', text:'If you saved a fixed £4 a week for a year (52 weeks), how much would you have? It\'s just multiplication — work it out before moving on.'},
+      {type:'cell', cellId:'savings', task:'Run the savings Cell with the default numbers. Watch the yearly amounts — is the balance going up by the same amount each year, or a different amount?'},
+      {type:'reflect', text:'The balance goes up by more each year, even though the rate (5%) never changes. Why would a fixed percentage of a growing number produce a growing increase, when a fixed amount (like the spiral\'s +4) never does?'},
+      {type:'cell', cellId:'savings', task:'Try doubling the rate to 10% using the palette button, same 10 years. Predict first: will the final balance simply double too?'},
+      {type:'reflect', text:'Doubling the rate almost certainly did *not* just double the final balance — compounding doesn\'t work in straight multiples. What does that tell you about why banks (and adverts) talk about interest rates so carefully?'}
+    ]
+  },
+  {
+    id: 'sy-secretly-maths',
+    title: 'Games That Are Secretly Maths',
+    subject: 'maths',
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'A bowling scoreboard and a pool shot both hide a strict mathematical rule inside something that doesn\'t look like maths at all.',
+    steps: [
+      {type:'explain', text:'Nobody thinks of bowling or pool as "doing maths" — but a bowling scoreboard is a real algorithm, and a pool shot is real angle geometry, whether anyone notices or not. This walk-through pulls both rules out into the open.'},
+      {type:'cell', cellId:'bowling', task:'Run the default game. Before the scoreboard finishes, predict: will Frame 1 (a strike) show a score of 10, or something bigger?'},
+      {type:'reflect', text:'Frame 1 scored 19, not 10 — a strike scores 10 plus whatever you roll on your next two balls. That means you can\'t always know a frame\'s score the moment it happens. Which frame in the default game couldn\'t be scored straight away, and why?'},
+      {type:'cell', cellId:'pool', task:'Before running the default shot (15°), predict: will it go straight into a pocket, or bounce off a rail first?'},
+      {type:'reflect', text:'Try the "bank shot" palette button (40°) next. It still pots — just after bouncing off a rail first. The ball always leaves a rail at the exact same angle it arrived at. Where else does that exact rule apply, outside of pool?'},
+      {type:'reflect', text:'Bowling scoring and pool shots don\'t look anything alike on the surface — one\'s arithmetic, one\'s angles. What\'s the actual connection: both are real activities where a strict, unbending rule decides the outcome, whether or not anyone playing realises it.'}
+    ]
+  }
+);
+
+window.LOOM_ECOSYSTEMS.push(
+  {
+    id: 'eco-thrill-ride',
+    title: 'Design a Thrill Ride',
+    subjects: ['science', 'engineering', 'maths'],
+    keyStage: ['KS3'],
+    blurb: 'A real ride designer needs gear ratios for the lift hill, energy and forces for the drops, and structural stability for the supports — all three, together.',
+    steps: [
+      {type:'explain', text:'A real themepark engineer designing a rollercoaster needs three different kinds of thinking at once: mechanisms to haul the cart uphill, physics to make the drops thrilling but safe, and structural stability so the supports don\'t fail. This walk-through is all three, in the order a real design process would hit them.'},
+      {type:'cell', cellId:'gears', task:'The lift hill motor drives a gear pair. Run the default 8/24 setup, then try swapping to a big jump (6, 30) using the palette button — what happens to the output speed?'},
+      {type:'reflect', text:'A smaller driving gear made the output turn slower but (in a real motor) with more force — that trade-off is exactly why lift hills use gear-down motors rather than a direct drive. Why would a designer want a slow, high-force climb rather than a fast one?'},
+      {type:'cell', cellId:'coaster', task:'Now design the actual drops. Adjust the track points until the verdict says thrilling, not sick — that\'s the real design constraint a ride engineer works within.'},
+      {type:'cell', cellId:'tower', task:'The ride\'s support tower needs to hold its height. Try a base width of 3 with more than 9 blocks — does it survive?'},
+      {type:'reflect', text:'Bring it together: the gear ratio decides how the cart gets up, the track points decide how thrilling and safe the ride down is, and the base width decides whether the whole structure stays standing. Which of the three would you adjust first if the ride were judged "too tame" — and which would you never compromise on, no matter what?'}
+    ]
+  },
+  {
+    id: 'eco-search-the-sky',
+    title: 'Search the Sky',
+    subjects: ['science', 'technology'],
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'Real astronomy generates huge amounts of data — real orbital periods spanning years, and a real search technique for finding one signal in all of it.',
+    steps: [
+      {type:'explain', text:'An astronomer scanning for a signal, or tracking a planet\'s position, is dealing with genuinely huge numbers and huge ranges — not a handful of values you can just eyeball. This walk-through pairs a real solar system simulation with the same search technique astronomers actually rely on to narrow down a huge range fast.'},
+      {type:'cell', cellId:'solar', task:'Let 10 years pass. Watch how many times Mercury laps the Sun compared to Neptune, in the exact same stretch of time.'},
+      {type:'reflect', text:'Neptune\'s real year is about 165 Earth years long. If you were an astronomer trying to confirm Neptune\'s exact orbital period just by watching and waiting, roughly how many Earth-years of patient observation would that take?'},
+      {type:'cell', cellId:'search', task:'Imagine this isn\'t "guess my number" — it\'s narrowing down which of 100 possible radio frequencies carries a real signal. Run it, and count the guesses.'},
+      {type:'reflect', text:'Real sky surveys scan millions of possible signal frequencies, not 100. Binary search needs at most 7 guesses for a range of 100 — roughly how many would it need for a range of a million? (Hint: each guess still only halves the range, however big it starts.)'}
+    ]
+  },
+  {
+    id: 'eco-how-machines-work',
+    title: 'How Machines Work',
+    subjects: ['engineering', 'science'],
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'A gear train and an electrical circuit are both "machines" in the KS2 sense — mechanisms and electricity, the two building blocks of most real devices, side by side.',
+    steps: [
+      {type:'explain', text:'Most real machines are built from just two kinds of parts: mechanisms that move (gears, levers, pulleys) and circuits that power them. This walk-through looks at one of each, using the real relationships that govern both.'},
+      {type:'cell', cellId:'gears', task:'Run the gears with the default 8/24 setup, then try the "big jump" palette button (6, 30). What happens to the output speed as the size gap grows?'},
+      {type:'reflect', text:'If you needed a mechanism to turn something very slowly but very powerfully — like a car jack — would you want a bigger or smaller gap between the two gear sizes?'},
+      {type:'cell', cellId:'circuit', task:'Run the default circuit (2 cells). Then try 1 cell alone using the palette button — does the bulb still light, just dimmer, or does something else happen?'},
+      {type:'reflect', text:'A gear train and a circuit both follow a strict rule — one about ratios, one about voltage. Which one would be more dangerous to get wrong in a real product, and why?'}
+    ]
+  },
+  {
+    id: 'eco-chemistry-by-numbers',
+    title: 'Chemistry by the Numbers',
+    subjects: ['science', 'maths'],
+    keyStage: ['KS3'],
+    blurb: 'The reactivity series and the pH scale both look like plain chemistry — but underneath, both are proportional reasoning wearing a lab coat.',
+    steps: [
+      {type:'explain', text:'Chemistry gets taught as facts to remember, but a lot of it is really proportional reasoning: how much more reactive, how much more acidic, how much hotter. This walk-through pulls the numbers out into the open.'},
+      {type:'cell', cellId:'reactivity', task:'Run the reactivity Cell. Potassium is scored 10, copper is scored 1 on this Cell\'s reactivity scale — before running, predict roughly how many times bigger potassium\'s temperature rise will be.'},
+      {type:'reflect', text:'The scale used here (0-10) is relative, not a real physical unit — real chemists rank reactivity by observation (how fast, how vigorous) rather than a single number. Why might reducing a whole reaction to one number lose something important?'},
+      {type:'cell', cellId:'chemistry', task:'Run the default chemistry Cell. Before running, predict: after heating by 60° then cooling by 90°, will the final temperature be above or below where it started?'},
+      {type:'reflect', text:'If you doubled every "add drops of acid" amount in this Cell, would the pH change by exactly double? Try changing the numbers and find out — what does that tell you about whether pH is a simple linear scale?'}
+    ]
+  },
+  {
+    id: 'eco-same-idea-different-scale',
+    title: 'Same Idea, Different Scale',
+    subjects: ['technology', 'engineering'],
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'A reusable function and a gear ratio look like completely different subjects — but both are really "the same fixed rule, run at a different size."',
+    steps: [
+      {type:'explain', text:'A function you define once and a gear ratio you set once look nothing alike on the surface — one\'s code, one\'s a mechanism. But both do the exact same trick: apply one fixed rule, and get a different result just by changing the size you feed it. This walk-through makes that connection directly.'},
+      {type:'cell', cellId:'function', task:'Run the reusable shape Cell. drawSquare(40) and drawSquare(80) both use the exact same defined rule — before it finishes, predict what stays identical between the two squares, and what\'s different.'},
+      {type:'reflect', text:'Nothing about the drawSquare function itself changed between the two calls — only the size argument did. What\'s the actual rule inside drawSquare that stayed fixed no matter what size goes in?'},
+      {type:'cell', cellId:'gears', task:'Run the default 8/24 gears, then try the "big jump" palette button (6, 30). The rule — output speed = input × teethA ÷ teethB — never changes between the two runs. Predict the new output speed before running.'},
+      {type:'reflect', text:'A function takes a parameter (size) and a gear pair takes a ratio (teethA, teethB) — in both cases, one fixed rule produces a different real-world result depending on what number you hand it. Can you think of a rule from a completely different part of LoomSTEM — Art, Lab, anywhere — that works the exact same way?'}
+    ]
+  },
+  {
+    id: 'eco-saving-up',
+    title: 'Saving Up: How Long Will It Take?',
+    subjects: ['maths', 'technology'],
+    keyStage: ['KS2', 'KS3'],
+    blurb: 'Real compound interest, and the same halving trick that makes binary search fast, both aimed at one question: how long until you can actually afford it?',
+    steps: [
+      {type:'explain', text:'"How many years until I can afford this?" sounds like a maths question, but working it out efficiently is exactly the same skill as an efficient search — checking one year at a time works, but there\'s a faster way, and it\'s the same faster way either time.'},
+      {type:'cell', cellId:'savings', task:'Run the savings Cell with the default numbers. Note the final balance after 10 years.'},
+      {type:'reflect', text:'There\'s a rough real rule some people use to estimate doubling time: divide 72 by the interest rate. At 5%, that\'s about 14.4 years. Try changing "years" to 14 or 15 and see how close the balance gets to double the starting amount.'},
+      {type:'cell', cellId:'search', task:'Imagine this isn\'t "guess my number" — a bank statement only tells you whether your balance crossed £500 before or after a given year, never the exact year outright. Narrow it down.'},
+      {type:'reflect', text:'Checking year 1, then year 2, then year 3 one at a time would work eventually — but binary search never needs more than about 7 tries even across 100 possible years. Why does "is it before or after here" cut through the problem so much faster than "is it exactly here"?'}
+    ]
+  }
+);
+
+</script>
 <script>
 // Build this world's example/experiment lookups from whatever Cell files
 // loaded above. Adding a Cell to any cells/*.js file is enough — nothing
