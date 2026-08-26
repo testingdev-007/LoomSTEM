@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- File version: 11 — inlined all Cell/system data, no longer depends on loading sibling files -->
+<!-- File version: 15 — added universal building-block palette + Clear All, inlined build -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -79,6 +79,7 @@ main{flex:1; padding:24px; max-width:1200px; margin:0 auto; width:100%;}
   color:var(--ink); cursor:grab; user-select:none; box-shadow:0 2px 0 rgba(0,0,0,0.15);
 }
 .palette-item:active{cursor:grabbing;}
+.paletteDivider{font-size:10.5px; text-transform:uppercase; letter-spacing:0.04em; color:var(--paper-dim); margin:12px 0 8px; padding-top:10px; border-top:1px solid var(--ink-4);}
 .palette-hint{font-size:11.5px; color:var(--paper-dim); margin-top:4px; line-height:1.5;}
 
 .stage{background:var(--ink-2); border:1px solid var(--ink-4); border-radius:var(--radius); padding:16px; min-height:420px; display:flex; flex-direction:column;}
@@ -119,13 +120,19 @@ footer a{color:var(--teal); text-decoration:none;}
 .labPanel.hidden{display:none;}
 .labRow{display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;}
 .labTrack{
-  position:relative; width:120px; height:260px; background:var(--ink-3);
+  position:relative; width:120px; height:260px;
+  background:linear-gradient(180deg, #0e0f22 0%, #1b2340 85%, #2a2f1e 100%);
   border:1px solid var(--ink-4); border-radius:10px; overflow:hidden; flex-shrink:0;
 }
-.labGround{position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--gold);}
+.labGround{position:absolute; left:0; right:0; bottom:0; height:6px; background:#2a2f1e; border-top:2px solid rgba(143,209,79,0.5);}
+.labBallShadow{
+  position:absolute; left:50%; width:20px; height:5px; margin-left:-10px; bottom:4px;
+  border-radius:50%; background:rgba(0,0,0,0.5); transition:width 90ms linear, opacity 90ms linear;
+}
 .labBall{
   position:absolute; left:50%; width:20px; height:20px; margin-left:-10px;
-  border-radius:50%; background:var(--teal); top:4px; transition:top 90ms linear;
+  border-radius:50%; background:radial-gradient(circle at 35% 30%, #8FE8DD, var(--teal)); top:4px; transition:top 90ms linear;
+  box-shadow:0 0 6px rgba(79,209,197,0.5);
 }
 .labInfo{flex:1; min-width:180px;}
 .labReadout{display:grid; grid-template-columns:auto auto; gap:4px 14px; font-family:var(--mono); font-size:12.5px; color:var(--paper-dim); margin-bottom:12px;}
@@ -336,6 +343,7 @@ footer a{color:var(--teal); text-decoration:none;}
       <div class="stage">
         <div class="stage-toolbar">
           <span class="label" id="stageLabel">Workspace</span>
+          <button id="btnClearBlocks" class="runBtn ghost" style="font-size:11.5px; padding:5px 10px;" title="Remove every block and start from nothing">🗑 Clear all</button>
           <div class="viewToggle">
             <button id="btnBlocks" class="active">Blocks</button>
             <button id="btnCode">Code</button>
@@ -357,6 +365,14 @@ footer a{color:var(--teal); text-decoration:none;}
           </div>
         </div>
 
+        <div class="codeEditor hidden" id="labCodeEditor">
+          <textarea id="labCode" spellcheck="false"></textarea>
+          <div class="codeEditorBtns">
+            <button class="runBtn" id="labCodeRunBtn">▶ Run this code</button>
+            <button class="runBtn ghost" id="labRebuildBtn">↻ Rebuild blocks from this code</button>
+          </div>
+        </div>
+
         <div class="artPanel hidden" id="artPanel">
           <div class="artRow">
             <div class="artCanvasBox"><canvas id="artCanvas" width="260" height="260"></canvas></div>
@@ -374,7 +390,7 @@ footer a{color:var(--teal); text-decoration:none;}
           <div class="pickerRow" id="labExperiment"></div>
 
           <div class="labRow" id="labFallView">
-            <div class="labTrack"><div class="labGround"></div><div class="labBall" id="labBall"></div></div>
+            <div class="labTrack"><div class="labGround"></div><div class="labBallShadow" id="labBallShadow"></div><div class="labBall" id="labBall"></div></div>
             <div class="labInfo">
               <div class="labReadout" id="labReadout"></div>
               <div class="labMsg" id="labMsg"></div>
@@ -1242,6 +1258,19 @@ const LEGEND = [
   {type:'action',    label:'Do something (action)'}
 ];
 
+// Structural blocks every program can use, regardless of which Cell or
+// world is active -- these were never in any palette before, only ever
+// hand-placed inside a Cell's own starter. pairClose means: dropping this
+// automatically adds its matching closing brace too, so the result is
+// always syntactically valid the moment it lands, even with an empty body.
+const CORE_BLOCKS = [
+  {type:'event', label:'When it starts', code:'on start:'},
+  {type:'loop', label:'Repeat 3 times', code:'repeat 3 times {', pairClose:true},
+  {type:'condition', label:'If a value > 0', code:'if value > 0 {', pairClose:true},
+  {type:'variable', label:'Set a variable', code:'set myVar = 0'},
+  {type:'define', label:'Define a function', code:'define myFunction() {', pairClose:true}
+];
+
 // each block: {type, indent, label(html-safe with optional <input>), code(fn(vals)=>string), vals:{}}
 const WORLDS = {
   story: {
@@ -1368,13 +1397,27 @@ function render(){
     el.ondragstart = e=>{ e.dataTransfer.setData('text/plain', JSON.stringify({type:p.type, label:p.label, code:p.code})); };
     pal.appendChild(el);
   });
+  const coreLabel = document.createElement('div');
+  coreLabel.className = 'paletteDivider';
+  coreLabel.textContent = 'Building blocks (any program can use these)';
+  pal.appendChild(coreLabel);
+  CORE_BLOCKS.forEach(p=>{
+    const el = document.createElement('div');
+    el.className = 'palette-item';
+    el.style.background = COLORS[p.type];
+    el.textContent = p.label;
+    el.draggable = true;
+    el.ondragstart = e=>{ e.dataTransfer.setData('text/plain', JSON.stringify({type:p.type, label:p.label, code:p.code, pairClose:!!p.pairClose})); };
+    pal.appendChild(el);
+  });
 
   // view toggle
   document.getElementById('btnBlocks').classList.toggle('active', s.view==='blocks');
   document.getElementById('btnCode').classList.toggle('active', s.view==='code');
   document.getElementById('dropzone').classList.toggle('hidden', s.view!=='blocks');
-  document.getElementById('codeview').classList.toggle('hidden', !(s.view==='code' && current!=='art'));
+  document.getElementById('codeview').classList.toggle('hidden', !(s.view==='code' && current!=='art' && current!=='lab'));
   document.getElementById('artCodeEditor').classList.toggle('hidden', !(s.view==='code' && current==='art'));
+  document.getElementById('labCodeEditor').classList.toggle('hidden', !(s.view==='code' && current==='lab'));
   document.getElementById('artPanel').classList.toggle('hidden', current!=='art');
   if(current==='art'){
     document.querySelectorAll('#artExamples button').forEach(b=>{
@@ -1383,6 +1426,9 @@ function render(){
   }
   if(current==='art' && s.view==='code'){
     document.getElementById('artCode').value = s.blocks.map(b=>codeFor(b)).join('\n');
+  }
+  if(current==='lab' && s.view==='code'){
+    document.getElementById('labCode').value = s.blocks.map(b=>codeFor(b)).join('\n');
   }
   document.getElementById('labPanel').classList.toggle('hidden', current!=='lab');
   if(current==='lab'){
@@ -1459,6 +1505,11 @@ function renderCode(){
 
 document.getElementById('btnBlocks').onclick = ()=>{ state[current].view='blocks'; render(); };
 document.getElementById('btnCode').onclick = ()=>{ state[current].view='code'; render(); };
+document.getElementById('btnClearBlocks').onclick = ()=>{
+  if(state[current].blocks.length && !confirm('Remove every block and start from nothing?')) return;
+  state[current].blocks = [];
+  render();
+};
 
 const dz = document.getElementById('dropzone');
 dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('dragover'); });
@@ -1467,7 +1518,11 @@ dz.addEventListener('drop', e=>{
   e.preventDefault(); dz.classList.remove('dragover');
   const data = JSON.parse(e.dataTransfer.getData('text/plain'));
   const s = state[current];
-  s.blocks.push({...data, indent:1, id:'b'+Date.now()});
+  const indent = data.type === 'event' ? 0 : 1;
+  s.blocks.push({type:data.type, indent, label:data.label, code:data.code, id:'b'+Date.now()});
+  if(data.pairClose){
+    s.blocks.push({type:'close', indent, label:'End block', code:'}', id:'b'+Date.now()+'c'});
+  }
   render();
 });
 
@@ -1824,6 +1879,9 @@ async function runProgram(stmts, env, hooks){
 }
 
 function sourceForCurrentLab(){
+  // Code editor is the source of truth when it's the visible view; otherwise use the blocks.
+  // (Same rule Art already follows in currentArtSource() -- Lab just never had it.)
+  if(state.lab.view === 'code') return document.getElementById('labCode').value;
   return state.lab.blocks.map(b => codeFor(b)).join('\n');
 }
 
@@ -1839,6 +1897,7 @@ function renderLabReadout(env, tick){
 document.getElementById('labRunBtn').addEventListener('click', async ()=>{
   const btn = document.getElementById('labRunBtn');
   const ball = document.getElementById('labBall');
+  const shadow = document.getElementById('labBallShadow');
   const msg = document.getElementById('labMsg');
   btn.disabled = true; msg.textContent = '';
   const lines = sourceForCurrentLab().split('\n');
@@ -1847,12 +1906,18 @@ document.getElementById('labRunBtn').addEventListener('click', async ()=>{
   let tick = 0;
   let lastMsg = '';
   ball.style.top = '4px';
+  const trackHeight = 236; // 260 track - 20 ball - 4 top margin
   await runProgram(ast, env, {
     onTick: async (env)=>{
       tick++;
-      const trackHeight = 236; // 260 track - 20 ball - 4 top margin
       const y = Math.max(0, Math.min(trackHeight, (env.position||0) / 230 * trackHeight));
       ball.style.top = (4+y) + 'px';
+      // shadow grows and darkens as the ball nears the ground -- a depth cue,
+      // driven by the exact same position value, no new physics involved
+      const closeness = y / trackHeight;
+      shadow.style.width = (10 + closeness*14) + 'px';
+      shadow.style.marginLeft = (-(10 + closeness*14)/2) + 'px';
+      shadow.style.opacity = (0.15 + closeness*0.55).toFixed(2);
       renderLabReadout(env, tick);
       await sleep(90);
     },
@@ -1909,14 +1974,44 @@ document.getElementById('coasterRunBtn').addEventListener('click', async ()=>{
   const canvas = document.getElementById('coasterCanvas');
   const ctx = canvas.getContext('2d');
   btn.disabled = true; msg.textContent = ''; face.textContent = '🙂';
-  ctx.clearRect(0,0,canvas.width,canvas.height);
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   let prevHeight = null, prevV = 0, thrill = 0, tick = 0, stalled = false;
   const scaleY = 1.6, stepX = 65, startX = 20;
-  const toCanvasY = h => canvas.height - 15 - h*scaleY;
+  const groundY = canvas.height - 12;
+  const toCanvasY = h => groundY - 15 - h*scaleY;
+  let currentFace = '🙂';
+
+  // Sky, drawn once — the track and pylons layer on top of this each point.
+  const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  sky.addColorStop(0, '#0e0f22'); sky.addColorStop(1, '#1b2340');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#2a2f1e'; ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+  ctx.strokeStyle = 'rgba(143,209,79,0.4)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(canvas.width, groundY); ctx.stroke();
+
+  function drawPylon(x, y){
+    ctx.strokeStyle = 'rgba(185,182,201,0.5)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, groundY); ctx.stroke();
+    // simple cross-brace, purely decorative -- reads as a support structure
+    ctx.beginPath(); ctx.moveTo(x-6, groundY-14); ctx.lineTo(x+6, groundY-2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+6, groundY-14); ctx.lineTo(x-6, groundY-2); ctx.stroke();
+  }
+  function drawCart(x, y, fastMotion){
+    if(fastMotion){
+      ctx.strokeStyle = 'rgba(232,179,77,0.5)'; ctx.lineWidth = 2;
+      for(let i=1;i<=3;i++){ ctx.beginPath(); ctx.moveTo(x-10-i*6, y); ctx.lineTo(x-4-i*6, y); ctx.stroke(); }
+    }
+    ctx.fillStyle = '#E8B34D';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x-10, y-8, 20, 12, 3) : ctx.rect(x-10, y-8, 20, 12);
+    ctx.fill();
+    ctx.fillStyle = '#14162B';
+    ctx.beginPath(); ctx.arc(x-6, y+6, 3, 0, Math.PI*2); ctx.arc(x+6, y+6, 3, 0, Math.PI*2); ctx.fill();
+    ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(currentFace, x, y-10);
+  }
 
   await runProgram(ast, env, {
     onAction: async (name, args)=>{
@@ -1924,8 +2019,9 @@ document.getElementById('coasterRunBtn').addEventListener('click', async ()=>{
       const val = args[0];
       const x = startX + tick*stepX;
       const y = toCanvasY(val);
+      drawPylon(x, y);
       if(prevHeight === null){
-        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fillStyle = '#E8B34D'; ctx.fill();
+        drawCart(x, y, false);
         prevHeight = val; prevV = 0;
       } else {
         const vSq = prevV*prevV + 2*env.gravity*(prevHeight - val);
@@ -1933,13 +2029,13 @@ document.getElementById('coasterRunBtn').addEventListener('click', async ()=>{
         if(vSq <= 0) stalled = true;
         const jolt = Math.abs(newV - prevV);
         thrill += jolt;
-        // draw the segment
         const px = startX + (tick-1)*stepX, py = toCanvasY(prevHeight);
         ctx.strokeStyle = '#4FD1C5'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
-        ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fillStyle = '#E8B34D'; ctx.fill();
+        currentFace = thrill > 55 ? '🤢' : thrill > 30 ? '😲' : thrill > 12 ? '😃' : '🙂';
+        drawCart(x, y, jolt > 8);
         renderCoasterReadout(val, newV, jolt, thrill, tick+1);
-        face.textContent = thrill > 55 ? '🤢' : thrill > 30 ? '😲' : thrill > 12 ? '😃' : '🙂';
+        face.textContent = currentFace;
         prevHeight = val; prevV = newV;
       }
       tick++;
@@ -1980,18 +2076,52 @@ function phColor(pH){
 async function chemAnimateFrames(ctx, canvas, temperature, pH, frames){
   const color = phColor(pH);
   const speedScale = Math.max(0.15, Math.min(4, temperature/40));
+  const beakerLeft = 48, beakerRight = 212, beakerBottom = 188, beakerTop = 28;
   // how tall a region the particles are allowed to roam in: solid < liquid < gas
-  const roamHeight = temperature < 0 ? 36 : temperature <= 100 ? 110 : 175;
-  const floor = canvas.height - 12, ceiling = floor - roamHeight;
-  for(let f=0; f<frames; f++){
+  const roamHeight = temperature < 0 ? 36 : temperature <= 100 ? 130 : 155;
+  const floor = beakerBottom - 6, ceiling = floor - roamHeight;
+
+  function drawBeaker(){
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.strokeStyle = 'rgba(185,182,201,0.35)'; ctx.lineWidth = 1.5;
-    ctx.strokeRect(10,10,canvas.width-20,canvas.height-20);
+    // liquid fill, behind the particles
+    ctx.fillStyle = color.replace('rgb', 'rgba').replace(')', ',0.22)');
+    ctx.fillRect(beakerLeft, ceiling-4, beakerRight-beakerLeft, beakerBottom-(ceiling-4));
+    // glass walls
+    ctx.strokeStyle = 'rgba(185,182,201,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(beakerLeft, beakerTop); ctx.lineTo(beakerLeft, beakerBottom);
+    ctx.lineTo(beakerRight, beakerBottom); ctx.lineTo(beakerRight, beakerTop);
+    ctx.stroke();
+    // pour spout notch, top-left -- the one visual tell for "this is a beaker"
+    ctx.beginPath(); ctx.moveTo(beakerLeft-4, beakerTop); ctx.lineTo(beakerLeft+6, beakerTop-6); ctx.lineTo(beakerLeft+10, beakerTop); ctx.stroke();
+    // graduation marks
+    ctx.strokeStyle = 'rgba(185,182,201,0.35)'; ctx.lineWidth = 1;
+    for(let i=1;i<=3;i++){ const gy = beakerBottom - i*(beakerBottom-beakerTop)/4; ctx.beginPath(); ctx.moveTo(beakerLeft, gy); ctx.lineTo(beakerLeft+8, gy); ctx.stroke(); }
+    // state cues: steam lines above the liquid if gas, a frost shimmer if solid
+    if(temperature > 100){
+      ctx.strokeStyle = 'rgba(220,220,220,0.4)'; ctx.lineWidth = 1.5;
+      [beakerLeft+30, beakerLeft+80, beakerLeft+130].forEach((sx,i)=>{
+        ctx.beginPath();
+        ctx.moveTo(sx, ceiling-8);
+        ctx.quadraticCurveTo(sx+8, ceiling-20-i*4, sx, ceiling-32-i*3);
+        ctx.stroke();
+      });
+    } else if(temperature < 0){
+      ctx.strokeStyle = 'rgba(200,230,255,0.5)'; ctx.lineWidth = 1;
+      for(let i=0;i<6;i++){
+        const fx = beakerLeft + 10 + i*26, fy = floor - 4;
+        ctx.beginPath(); ctx.moveTo(fx-4,fy); ctx.lineTo(fx+4,fy); ctx.moveTo(fx,fy-4); ctx.lineTo(fx,fy+4); ctx.stroke();
+      }
+    }
+  }
+
+  for(let f=0; f<frames; f++){
+    drawBeaker();
     CHEM_PARTICLES.forEach(p=>{
       p.x += p.vx*speedScale; p.y += p.vy*speedScale;
-      if(p.x<20||p.x>canvas.width-20) p.vx *= -1;
+      if(p.x<beakerLeft+6||p.x>beakerRight-6) p.vx *= -1;
       if(p.y<ceiling||p.y>floor) p.vy *= -1;
-      p.x = Math.max(20, Math.min(canvas.width-20, p.x));
+      p.x = Math.max(beakerLeft+6, Math.min(beakerRight-6, p.x));
       p.y = Math.max(ceiling, Math.min(floor, p.y));
       ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2);
       ctx.fillStyle = color; ctx.fill();
@@ -2025,7 +2155,7 @@ document.getElementById('chemRunBtn').addEventListener('click', async ()=>{
   const ctx = canvas.getContext('2d');
   btn.disabled = true; msg.textContent = '';
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   const stateName = t => t < 0 ? 'solid' : t <= 100 ? 'liquid' : 'gas';
@@ -2110,7 +2240,7 @@ document.getElementById('gearsRunBtn').addEventListener('click', async ()=>{
   const ctx = canvas.getContext('2d');
   btn.disabled = true; msg.textContent = '';
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   let teethA = 10, teethB = 10;
@@ -2174,7 +2304,7 @@ document.getElementById('circuitRunBtn').addEventListener('click', async ()=>{
   btn.disabled = true; msg.textContent = ''; bulb.classList.remove('blown');
   bulb.style.background = '#3a3d5c'; bulb.style.boxShadow = 'none';
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
 
@@ -2226,7 +2356,7 @@ document.getElementById('towerRunBtn').addEventListener('click', async ()=>{
   const ctx = canvas.getContext('2d');
   btn.disabled = true; msg.textContent = '';
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   let baseWidth = 3, blocks = 0, collapsed = false;
@@ -2312,7 +2442,7 @@ document.getElementById('solarRunBtn').addEventListener('click', async ()=>{
   const ctx = canvas.getContext('2d');
   btn.disabled = true; msg.textContent = '';
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   const cx = 130, cy = 110;
@@ -2388,7 +2518,7 @@ document.getElementById('savingsRunBtn').addEventListener('click', async ()=>{
   const ctx = canvas.getContext('2d');
   btn.disabled = true; msg.textContent = '';
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   let year = 0;
@@ -2474,7 +2604,7 @@ document.getElementById('bowlingRunBtn').addEventListener('click', async ()=>{
   const ctx = canvas.getContext('2d');
   btn.disabled = true; msg.textContent = '';
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   const rolls = [];
@@ -2591,7 +2721,7 @@ document.getElementById('poolRunBtn').addEventListener('click', async ()=>{
   const ctx = canvas.getContext('2d');
   btn.disabled = true; msg.textContent = '';
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const startX = POOL_MARGIN + 24, startY = POOL_MARGIN + POOL_H/2;
   drawPoolTable(ctx, [{x:startX,y:startY}], 1);
@@ -2632,7 +2762,7 @@ document.getElementById('logicRunBtn').addEventListener('click', async ()=>{
   btn.disabled = true; msg.textContent = '';
   [ledAnd, ledOr, ledNot].forEach(l => l.classList.remove('on'));
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
 
@@ -2675,7 +2805,7 @@ document.getElementById('searchRunBtn').addEventListener('click', async ()=>{
   const ctx = canvas.getContext('2d');
   btn.disabled = true; msg.textContent = '';
 
-  const source = state.lab.blocks.map(b=>codeFor(b)).join('\n');
+  const source = sourceForCurrentLab();
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   let target = null, max = 100, guesses = 0, low = 1, high = 100;
@@ -2817,6 +2947,53 @@ document.getElementById('artRebuildBtn').addEventListener('click', ()=>{
   state.art.blocks = blocks;
   state.art.view = 'blocks';
   render();
+});
+
+document.getElementById('labRebuildBtn').addEventListener('click', ()=>{
+  const code = document.getElementById('labCode').value;
+  const lines = code.split('\n').map(l=>l.trim()).filter(l=>l.length);
+  let depth = 0;
+  const blocks = [];
+  lines.forEach((line, idx)=>{
+    if(/^on\s+start\s*:?$/.test(line)){
+      blocks.push({type:'event', indent:0, label:line, code:line, id:'lb'+idx});
+      return;
+    }
+    if(line === '}'){
+      depth = Math.max(0, depth-1);
+      blocks.push({type:'close', indent:depth+1, label:'End block', code:'}', id:'lb'+idx});
+      return;
+    }
+    let type = 'action';
+    if(line.startsWith('define ')) type = 'define';
+    else if(line.startsWith('if ')) type = 'condition';
+    else if(line.startsWith('repeat ')) type = 'loop';
+    else if(line.startsWith('return')) type = 'define';
+    else if(line.startsWith('set ')) type = 'variable';
+    else if(/^[A-Za-z_][A-Za-z0-9_]*\s*=[^=]/.test(line)) type = 'variable';
+    const thisIndent = depth + 1;
+    const isOpen = line.endsWith('{');
+    blocks.push({ type, indent: thisIndent, label: isOpen ? line.slice(0,-1).trim() : line, code: line, id:'lb'+idx });
+    if(isOpen) depth++;
+  });
+  state.lab.blocks = blocks;
+  state.lab.view = 'blocks';
+  render();
+});
+
+// The single "Run this code" button in Code view has to trigger whichever
+// Cell-specific run handler matches the currently-selected experiment --
+// each of those already reads sourceForCurrentLab() (see above), so
+// clicking through re-uses the exact same, already-tested run logic
+// rather than duplicating it a 12th time.
+const LAB_RUN_BUTTON_BY_EXPERIMENT = {
+  fall:'labRunBtn', coaster:'coasterRunBtn', chemistry:'chemRunBtn', reactivity:'chemRunBtn',
+  gears:'gearsRunBtn', circuit:'circuitRunBtn', tower:'towerRunBtn', solar:'solarRunBtn',
+  savings:'savingsRunBtn', bowling:'bowlingRunBtn', pool:'poolRunBtn', logic:'logicRunBtn', search:'searchRunBtn'
+};
+document.getElementById('labCodeRunBtn').addEventListener('click', ()=>{
+  const btnId = LAB_RUN_BUTTON_BY_EXPERIMENT[state.lab.experiment];
+  if(btnId) document.getElementById(btnId).click();
 });
 (function renderArtExamplesPicker(){
   const row = document.getElementById('artExamples');
