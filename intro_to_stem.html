@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- File version: 1 -->
+<!-- File version: 2 — fixed disabled-button bug on step 5, added code reveal + free-play sandbox step -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -42,6 +42,15 @@ h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
 #coasterCanvas{display:block; border-radius:8px;}
 .faceRow{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; font-size:22px;}
 
+.codeReveal{background:var(--ink-3); border:1px solid var(--teal); border-radius:10px; padding:12px 14px; margin:14px 0;}
+.codeRevealLabel{font-size:11.5px; color:var(--teal); margin-bottom:8px; font-weight:600;}
+.codeReveal pre{margin:0; font-family:var(--mono); font-size:13px; color:var(--paper); white-space:pre-wrap; line-height:1.6;}
+.sandboxGrid{display:flex; flex-direction:column; gap:10px; margin-bottom:14px;}
+.sandboxGrid label{font-size:12.5px; color:var(--paper-dim); display:flex; flex-direction:column; gap:4px;}
+.sandboxGrid input{
+  background:var(--ink-3); border:1px solid var(--ink-4); border-radius:7px; padding:8px 10px;
+  color:var(--paper); font-family:var(--mono); font-size:14px;
+}
 .readout{display:grid; grid-template-columns:auto auto; gap:5px 16px; font-family:var(--mono); font-size:12.5px; color:var(--paper-dim); margin:14px 0;}
 .readout b{color:var(--paper); font-weight:600;}
 .resultMsg{font-size:14.5px; font-weight:600; margin:10px 0; min-height:22px;}
@@ -121,11 +130,28 @@ h1,h2,h3{font-family:var(--display); font-weight:600; line-height:1.25;}
           <div class="placeholder" id="dropPlaceholder">Your track will build up here</div>
         </div>
 
+        <div class="codeReveal hidden" id="codeReveal">
+          <div class="codeRevealLabel">This is the real code your blocks just built — the compiler runs exactly this, nothing more:</div>
+          <pre id="codeRevealText"></pre>
+        </div>
+
+        <div class="sandboxControls hidden" id="sandboxControls">
+          <div class="sandboxGrid">
+            <label>Gravity <input type="number" id="sbGravity" value="9.8" step="0.1"></label>
+            <label>Point 1 (start) <input type="number" id="sbP1" value="80"></label>
+            <label>Point 2 <input type="number" id="sbP2" value="75"></label>
+            <label>Point 3 (the drop) <input type="number" id="sbP3" value="10"></label>
+            <label>Point 4 (end) <input type="number" id="sbP4" value="45"></label>
+          </div>
+          <button class="runBtn" id="sandboxRunBtn">▶ Test my ride</button>
+        </div>
+
         <div class="readout" id="readout"></div>
         <div class="resultMsg" id="resultMsg"></div>
 
         <button class="runBtn hidden" id="runBtn">▶ Test the ride</button>
         <button class="runBtn ghost hidden" id="continueBtn">Continue →</button>
+        <button class="runBtn ghost hidden" id="sandboxContinueBtn">See the big reveal →</button>
       </div>
     </div>
   </div>
@@ -413,12 +439,15 @@ const STEPS = [
 let stepIndex = 0;
 let placedBlocks = []; // {text, code}
 
+const TOTAL_STEPS = STEPS.length + 1; // +1 for the free-play sandbox step
 function renderProgress(){
   const el = document.getElementById('progressDots');
-  el.innerHTML = STEPS.map((_,i)=>{
+  const dots = [];
+  for(let i=0; i<TOTAL_STEPS; i++){
     const cls = i < stepIndex ? 'done' : (i === stepIndex ? 'active' : '');
-    return `<div class="dot ${cls}"></div>`;
-  }).join('');
+    dots.push(`<div class="dot ${cls}"></div>`);
+  }
+  el.innerHTML = dots.join('');
 }
 
 function renderStep(){
@@ -436,6 +465,10 @@ function renderStep(){
 
   document.getElementById('runBtn').classList.add('hidden');
   document.getElementById('continueBtn').classList.add('hidden');
+  document.getElementById('codeReveal').classList.add('hidden');
+  document.getElementById('sandboxControls').classList.add('hidden');
+  document.getElementById('sandboxContinueBtn').classList.add('hidden');
+  document.getElementById('dropzone').classList.remove('hidden');
   document.getElementById('resultMsg').textContent = '';
 }
 
@@ -485,10 +518,20 @@ dropzone.addEventListener('drop', e=>{
 
   const step = STEPS[stepIndex];
   if(step.showRun){
-    document.getElementById('runBtn').classList.remove('hidden');
+    const generatedCode = 'on start:\n' + placedBlocks.map(b=>b.code).join('\n');
+    document.getElementById('codeRevealText').textContent = generatedCode;
+    document.getElementById('codeReveal').classList.remove('hidden');
+    const rb = document.getElementById('runBtn');
+    rb.classList.remove('hidden');
+    rb.disabled = false; // was left disabled from a previous run -- this is the actual fix
   } else {
-    stepIndex++;
-    renderStep();
+    // A short, satisfying pause before revealing the next block rather than
+    // an instant snap -- part of giving this room to breathe over 5 minutes.
+    document.getElementById('resultMsg').textContent = '✓ Nice.';
+    setTimeout(()=>{
+      stepIndex++;
+      renderStep();
+    }, 900);
   }
 });
 
@@ -501,13 +544,9 @@ function renderReadout(height, v, jolt, thrill, tick){
     <span>total thrill</span><b>${thrill.toFixed(0)}</b>`;
 }
 
-document.getElementById('runBtn').addEventListener('click', async ()=>{
-  const btn = document.getElementById('runBtn');
-  const face = document.getElementById('riderFace');
-  const msg = document.getElementById('resultMsg');
-  btn.disabled = true; msg.textContent = ''; face.textContent = '🙂';
-
-  const source = 'on start:\n' + placedBlocks.map(b=>b.code).join('\n');
+// Shared by both the guided steps and the free-play sandbox -- one real
+// run of the interpreter, drawn the same way every time.
+async function runCoasterSource(source, faceEl){
   const ast = parseLoomScript(source.split('\n'));
   const env = {};
   const canvas = document.getElementById('coasterCanvas');
@@ -519,6 +558,7 @@ document.getElementById('runBtn').addEventListener('click', async ()=>{
   const groundY = canvas.height - 12;
   const toCanvasY = h => groundY - 15 - h*scaleY;
   let currentFace = '🙂';
+  if(faceEl) faceEl.textContent = currentFace;
 
   function drawPylon(x,y){
     ctx.strokeStyle = 'rgba(185,182,201,0.5)'; ctx.lineWidth = 2;
@@ -561,13 +601,25 @@ document.getElementById('runBtn').addEventListener('click', async ()=>{
         currentFace = thrill > 55 ? '🤢' : thrill > 30 ? '😲' : thrill > 12 ? '😃' : '🙂';
         drawCart(x,y,jolt>8);
         renderReadout(val, newV, jolt, thrill, tick+1);
-        face.textContent = currentFace;
+        if(faceEl) faceEl.textContent = currentFace;
         prevHeight = val; prevV = newV;
       }
       tick++;
-      await sleep(450);
+      await sleep(700);
     }
   });
+
+  return thrill;
+}
+
+document.getElementById('runBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('runBtn');
+  const face = document.getElementById('riderFace');
+  const msg = document.getElementById('resultMsg');
+  btn.disabled = true; msg.textContent = ''; face.textContent = '🙂';
+
+  const source = 'on start:\n' + placedBlocks.map(b=>b.code).join('\n');
+  const thrill = await runCoasterSource(source, face);
 
   const step = STEPS[stepIndex];
   if(step.showRun === 'first'){
@@ -586,11 +638,51 @@ document.getElementById('runBtn').addEventListener('click', async ()=>{
 document.getElementById('continueBtn').addEventListener('click', ()=>{
   stepIndex++;
   if(stepIndex >= STEPS.length){
-    document.getElementById('tutorialCard').classList.add('hidden');
-    document.getElementById('celebrationCard').classList.remove('hidden');
+    enterSandbox();
   } else {
     renderStep();
   }
+});
+
+function enterSandbox(){
+  renderProgress();
+  document.getElementById('stepLabel').textContent = 'Step 6 of 6';
+  document.getElementById('stepText').textContent = "Now make it yours. Change any of these numbers and test the ride as many times as you like — same real physics, your numbers.";
+  document.getElementById('paletteZone').classList.add('hidden');
+  document.getElementById('dropzone').classList.add('hidden');
+  document.getElementById('codeReveal').classList.add('hidden');
+  document.getElementById('runBtn').classList.add('hidden');
+  document.getElementById('continueBtn').classList.add('hidden');
+  document.getElementById('resultMsg').textContent = '';
+  document.getElementById('sandboxControls').classList.remove('hidden');
+  document.getElementById('sandboxContinueBtn').classList.remove('hidden');
+}
+
+document.getElementById('sandboxRunBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('sandboxRunBtn');
+  const face = document.getElementById('riderFace');
+  const msg = document.getElementById('resultMsg');
+  btn.disabled = true; msg.textContent = ''; face.textContent = '🙂';
+
+  const gravity = Number(document.getElementById('sbGravity').value) || 9.8;
+  const p1 = Number(document.getElementById('sbP1').value) || 0;
+  const p2 = Number(document.getElementById('sbP2').value) || 0;
+  const p3 = Number(document.getElementById('sbP3').value) || 0;
+  const p4 = Number(document.getElementById('sbP4').value) || 0;
+  const source = `on start:\nset gravity = ${gravity}\ntrackPoint(${p1})\ntrackPoint(${p2})\ntrackPoint(${p3})\ntrackPoint(${p4})`;
+
+  const thrill = await runCoasterSource(source, face);
+  msg.textContent = thrill > 55
+    ? `Thrill score: ${thrill.toFixed(0)} — rider's not feeling great. Try smaller changes between points.`
+    : thrill < 12
+    ? `Thrill score: ${thrill.toFixed(0)} — a bit tame. Try a bigger drop.`
+    : `Thrill score: ${thrill.toFixed(0)} — thrilling, and the rider kept their lunch!`;
+  btn.disabled = false;
+});
+
+document.getElementById('sandboxContinueBtn').addEventListener('click', ()=>{
+  document.getElementById('tutorialCard').classList.add('hidden');
+  document.getElementById('celebrationCard').classList.remove('hidden');
 });
 
 document.getElementById('startBtn').addEventListener('click', ()=>{
